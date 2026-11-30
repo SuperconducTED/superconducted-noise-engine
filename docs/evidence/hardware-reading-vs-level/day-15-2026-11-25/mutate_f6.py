@@ -11,8 +11,15 @@ the lines mutated here.
 
 A mutant is `killed` only when pytest exits 1 ("tests were collected and some failed"). Exit 0 is
 `survived`. Any other exit is `harness error`. pytest runs without `-x`, so a module that does not
-import exits 2 and cannot count as killed; the control `S00` shows that path. The output lists the
-failing tests per mutant. The script exits 1 when any outcome differs from its prediction.
+import cannot count as killed; the control `S00` shows that path. Here it exits 4, not 2: two of
+the selections are node ids, and a node id whose module does not import is a usage error ("found no
+collectors"), where a file path would be a collection error (exit 2). `control_probe.sh` shows both
+(2026-12-01). The output lists the failing tests per mutant. The script exits 1 when any outcome
+differs from its prediction.
+
+S00's prediction was "exit 2" in the first run (`mutate_f6.out.txt`, at `33eeeabb`). It was changed
+to "exit 4" on 2026-12-01, after that run's outcome and after the probe, so it is not a blind
+prediction; the record says so.
 """
 
 from __future__ import annotations
@@ -37,8 +44,9 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
         "S00 control: the module does not import",
         "import numpy as np\n",
         "import numpy as np\nimport no_such_module_f6\n",
-        "harness error (pytest exit 2)",
-        "collection fails; without -x pytest exits 2",
+        "harness error (pytest exit 4)",
+        "the module does not import, so pytest finds no collectors for the two node ids: a usage "
+        "error, exit 4 (exit 2 for a file path; control_probe.sh). Written after the first run",
     ),
     (
         "U01 the report never says 'submit unconfirmed'",

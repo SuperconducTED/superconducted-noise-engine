@@ -112,18 +112,21 @@ MUTANTS: tuple[Mutant, ...] = (
     ),
     # --- hardware_submit.py: what closed unscored ------------------------------------------------
     Mutant(
+        # S07 and S08 were retargeted on 2026-12-01 at the two lines F6 extended (`bc4a34b4`): the
+        # same swap of awaits_score and check_awaits_score, the same prediction. At `aa4fe26f` they
+        # read '"days": [f.name for f in folders if awaits_score(f)],' and its t1_checks twin.
         "S07 days lists the checks",
         SUBMIT,
-        '"days": [f.name for f in folders if awaits_score(f)],',
-        '"days": [f.name for f in folders if check_awaits_score(f)],',
+        '"days": [f.name for f in folders if awaits_score(f) or submit_unconfirmed(f)],',
+        '"days": [f.name for f in folders if check_awaits_score(f) or submit_unconfirmed(f)],',
         "caught",
         "the test with the job scored and its check not",
     ),
     Mutant(
         "S08 t1_checks lists the jobs",
         SUBMIT,
-        '"t1_checks": [f.name for f in folders if check_awaits_score(f)],',
-        '"t1_checks": [f.name for f in folders if awaits_score(f)],',
+        "f.name for f in folders if check_awaits_score(f) or check_submit_unconfirmed(f)",
+        "f.name for f in folders if awaits_score(f) or check_submit_unconfirmed(f)",
         "caught",
         "the same test, from the other side",
     ),
