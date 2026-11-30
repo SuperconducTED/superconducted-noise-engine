@@ -1148,3 +1148,99 @@ it was seen once. What it showed is a gap in the record, which this section clos
 - It does not explain the crash. Whether it recurs is checked by re-running step 11 alone, on an otherwise idle
   machine (on 2026-11-25 an Android emulator held most of the laptop's memory during a suite run that timed out).
 - A native crash ends the process, so no code in this script can run after it; the record is all that can carry it.
+
+## 2026-12-01, before the code: F6's control, main merged in, S07 and S08 retargeted, and criterion 53's runs
+
+Appended; nothing above is edited. The F6 section above has its plan (`6b8fd33f`), its tests (`efe81d87`), its code
+(`bc4a34b4`) and one mutation run (`33eeeabb`), and no results. This section states what is left and how each part
+will be measured, before any of it runs.
+
+### Where F6 stood on 2026-11-25
+
+- `mutate_f6.py` ran once (`mutate_f6.out.txt`): U01 to U06 killed, U07 survived as predicted (equivalent), and the
+  control S00 came back `harness error (pytest exit 4)` against its prediction `harness error (pytest exit 2)`, so
+  the script exited 1.
+- Not done: the record of which of F6's 8 tests (five functions, one with four cases) fail at `883c061b`. The
+  subject of `efe81d87` says "4 of 8", but no output was kept, so the count is measured again below, not inherited.
+  Also not done: the re-measures of criteria 45 to 48 that criterion 53 asks for, and a results section.
+
+### The control's exit code, explained before anything changes
+
+Probed on 2026-12-01 in a throwaway worktree of `33eeeabb`, with S00's edit applied (`import no_such_module_f6`
+after `import numpy as np` in `scripts/hardware_submit.py`), the exact pins, `-o addopts=`:
+
+| Selection | pytest exit | What pytest printed |
+| --- | --- | --- |
+| `mutate_f6.py`'s three selections (one file, two node ids) | 4 | `ERROR: found no collectors for ...`, once per node id |
+| `tests/test_hardware_day_15.py` alone | 2 | `Interrupted: 1 error during collection` |
+| one of the node ids alone | 4 | `found no collectors` |
+| the three files as paths, narrowed by `-k` | 2 | `Interrupted: 3 errors during collection` |
+
+A node id whose module cannot be imported is a usage error (exit 4); a file path whose module cannot be imported is
+a collection error (exit 2). The prediction "exit 2" was carried over from `mutate_day_15.py`, whose selections are
+file paths. The control did what it is there for: a module that does not import was not counted as killed. The
+probe is committed beside the script as `control_probe.sh` with its output, so the table can be re-run.
+
+**Decision.** S00's prediction becomes `harness error (pytest exit 4)`, with this reason in its entry, and the
+docstring's sentence about exit 2 is corrected. The selection is not changed: taking the two files whole would add
+the tests that run Aer, which the script leaves out on purpose. **The corrected prediction is written after the
+first run's outcome and after the probe, so it is not a blind prediction**, and the results will say so. The first
+run's output, `mutate_f6.out.txt`, is kept as it is; the re-run writes `mutate_f6.run2.out.txt`.
+
+### Main merged in (the lead's decision, 2026-12-01)
+
+`main` @ `95886511` is merged as `6130a92c`: #160, #162 and #164 (`types.py`'s read-only training results, 7 tests,
+two NC-021 records). No file is changed on both sides. The reason: every run below and Burak's runbook pin one head,
+and that head should be the tree #142 would land. The ruleset does not require an up-to-date branch.
+
+### S07 and S08 retargeted (beyond the list in criterion 53)
+
+At the F6 head, 31 of the 33 mutants of `day-15-2026-11-23/mutate_day_15.py` still occur exactly once in their
+files; S07 and S08 occur zero times (counted by loading the script and searching, without running pytest), because
+F6 extended the two lines of `closed_unscored` they mutate. Each is retargeted at its extended line with the same
+swap of `awaits_score` and `check_awaits_score` and the same prediction, caught by the test whose job is scored and
+whose check is not. The script stops at a missing pattern, and the runbook runs it at the new head, so the change is
+needed although criterion 53 names criteria 45 to 48 only for gates, suite and rehearsal. Stage 3's script (42
+mutants), 2026-11-20's (16) and F6's (8 entries) all occur exactly once at the F6 head.
+
+F6's six new executable lines each have a mutant: `submit_unconfirmed`'s return (U04, U06),
+`check_submit_unconfirmed`'s (U05), the closure's day list (U02) and check list (U03), and `_day_status`'s new branch
+(U01, U07). No mutant is added. Not mutated on its own: the first operand of `check_submit_unconfirmed`, the file it
+keys on, which has no counterpart of U06; that line is checked through U05 and U03.
+
+### What will be measured, at one head
+
+The head is the commit after the two script corrections. Every `.py` file is committed before the first run, and
+the results commit after it changes only documents and outputs, so what is measured holds at the final head by tree
+identity. Clean clone at `C:\t1d`, made from this repository because the head is not pushed, with `calibration-data`
+fetched into it; two venvs outside it, built from the pins: `C:\t1d-env\venv`, and `C:\t1d-env\venv-t1` with
+`qiskit-experiments==0.14.2` and the four packages the 2026-11-20 runbook adds. The two `pip freeze` lists are
+compared so that no pin moved. Outputs go to `C:\t1d-out` and are copied into `day-15-2026-11-25/`.
+
+| Criterion | Run | Expected |
+| --- | --- | --- |
+| 50 to 52 | F6's 8 tests at the head | all pass (inside the full suite below) |
+| 53, first part | F6's 8 tests from the head against the scripts of `883c061b`, in a throwaway worktree | the tests of new behaviour fail; the count goes in `old-commit.txt` |
+| 53, mutation | `mutate_f6.py` | U01 to U06 killed, U07 survives, S00 `harness error (pytest exit 4)`; none against the prediction; exit 0 |
+| 46 | `mutate_day_15.py`, then `--selftest` | 30 caught; 3 survive (S02, S13, D06); no harness error; none against the prediction; the self-test passes |
+| runbook step 11 | `mutate_stage_3.py`, `mutate_merge.py` | 42: 38 caught, 4 survived, 1 against (P19, recorded 2026-11-09); 16: 16 caught, none against |
+| 48 | ruff, `ruff format --check`, `mypy --strict`, `check_ids.py`, `pytest tests/` | clean; `superconducted.__file__` inside `C:\t1d\src`; the count recorded against 1774 plus F6's 8 plus the merge's 7, with the same 2 skips |
+| 37 (runbook step 9) | `merge-2026-11-20/dry_run.sh` | `compare_dry_run exit 0`, `8 identical, 1 differ` (`dry-run.log`). `scripts/hardware_reading_vs_level.py` is unchanged since `1ec698f8`, but `src/` changed with the merge, so the dry run is re-run instead of argued |
+| 47 (runbook step 10) | `rehearsal-2026-11-08/rehearse_1d.sh`, then `check_rehearsal.py` | every stage exit 0 and `RUN END`; `all checks pass`, same check names and verdicts as `merge-2026-11-20/rehearsal.check.out.txt`; the day-15 report equal to `../rehearsal-report-day-15.json`; `closed.json` with two empty lists |
+
+### A rule for a crash, fixed before the runs
+
+On 2026-12-01, before any of this, a full run of `main`'s suite on this laptop stopped about 4% in with "Windows
+fatal exception: access violation" inside Aer's `cpp_execute_circuits` (`harness.py` line 160, in
+`test_aer_serialises_once.py::test_the_harness_serialises_once_per_member_and_circuit`), with about 3 GB of 15.6 GB
+free. That file then passed 28 runs of 28 on its own, and the next full run passed (1439, none skipped, 291 s). F6's
+crash of 2026-11-24 has the same exception code (0xC0000005) during a local Aer run, but no stack was kept then, so
+whether the two have one cause is not known. The rule: heavy runs go one at a time on an otherwise idle laptop, with
+free memory written at the start; a native crash is recorded with its dump and the run is repeated once; both are
+reported; a crash is not a test failure and is not read as one. The 2026-12-01 dump is committed with the results,
+with the user-profile part of its paths replaced by `<clone>` and `<python>` (the only edit).
+
+### What this does not do
+
+Nothing runs on the QPU or on the desktop; every figure is laptop and provisional. Burak's run of the runbook pinned
+to the new head is criterion 9. The cause of the access violation is not looked for.
