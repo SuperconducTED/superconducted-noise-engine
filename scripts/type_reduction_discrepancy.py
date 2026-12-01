@@ -16,6 +16,14 @@ can print "overflow encountered in matmul" or "overflow encountered in add" from
 the plain first attempt before the fallback in :func:`_weighted_average` or the
 halved-bounds retry; the result does not depend on it.
 
+Since 2026-12-01 the exhaustive route, which the sweep's band comes from, is exact: each
+switch vertex's average is computed in rationals and rounded once
+(:func:`_weighted_average_exact`), so each endpoint is the exact endpoint rounded to the
+nearest double. Burak's review of ``ae8d2bf9`` found it returning ``0.0`` where the exact
+answer was 0.2 and 1e-92. The iterative route, BMM and Nie-Tan stay float, because ADR-011
+studies them as float implementations; their error stays within ``64 R eps max|c|``, which
+on inputs near the largest double is wide.
+
 The module lives in ``scripts/`` and never in ``src/``: ADR-011's "no iterative
 numerical defuzzification at bootstrap" stands, and this is a reference that
 judges the shipped reducer, not a replacement for it. The FR-3 sweep that uses it
@@ -170,6 +178,7 @@ import sys
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Literal
 
@@ -291,6 +300,23 @@ def _weighted_average(weights: FloatArray, values: FloatArray) -> float:
         return math.copysign(sys.float_info.max, quotient)
 
 
+def _weighted_average_exact(weights: FloatArray, values: FloatArray) -> float:
+    """``sum w c / sum w`` in exact rationals, rounded once to the nearest double.
+
+    The exhaustive route's average since 2026-12-01 (Burak's review of ``ae8d2bf9``). Every
+    finite double is an exact rational, so the two sums and the quotient carry no rounding,
+    and ``float`` of the quotient is the double nearest the true value. The float
+    :func:`_weighted_average` cancelled to ``0.0`` on values ``[1e308, 1e308, -1e308,
+    -1e308, 1.0]`` with equal weights (exact 0.2), and underflowed to ``0.0`` on weights
+    ``[1e-200, 1e200]`` with values ``[1e308, 0.0]`` (exact 1e-92). The float routes keep
+    :func:`_weighted_average`. Every caller passes finite weights with ``sum w > 0``.
+    """
+    pairs = zip(weights.tolist(), values.tolist(), strict=True)
+    numerator = sum((Fraction(w) * Fraction(c) for w, c in pairs), Fraction(0))
+    denominator = sum((Fraction(w) for w in weights.tolist()), Fraction(0))
+    return float(numerator / denominator)
+
+
 def _switch_vertex(
     lower: FloatArray, upper: FloatArray, k: int, side: Literal["left", "right"]
 ) -> FloatArray:
@@ -381,15 +407,18 @@ def exhaustive_type_reduce(
 ) -> tuple[float, float]:
     """Return ``(y_l, y_r)`` by evaluating all ``n_rules + 1`` switch vertices per endpoint.
 
-    Exact up to the rounding of each weighted average (module docstring), with
-    no iteration and no stop rule. The sweep's band comes from it, and it is the check
-    on :func:`karnik_mendel_type_reduce`; the tests check it in turn against exact
-    rational vertex enumeration. Same contract and errors. Pure.
+    Each endpoint is the exact endpoint rounded once to the nearest double. Every switch
+    vertex's average is exact before its one rounding (:func:`_weighted_average_exact`), and
+    rounding to nearest is monotone, so the minimum and maximum of the rounded averages are
+    the rounded minimum and maximum (module docstring). No iteration and no stop rule. The
+    sweep's band comes from it, and it is the check on :func:`karnik_mendel_type_reduce`;
+    the tests check it bit for bit against exact rational enumeration of all ``2^n``
+    vertices. Same contract and errors. Pure.
     """
     lo, hi, c = _sorted_by_value(*_validated(lower, upper, values))
-    switch_points = range(c.size + 1)
-    y_l = min(_weighted_average(_switch_vertex(lo, hi, k, "left"), c) for k in switch_points)
-    y_r = max(_weighted_average(_switch_vertex(lo, hi, k, "right"), c) for k in switch_points)
+    points = range(c.size + 1)
+    y_l = min(_weighted_average_exact(_switch_vertex(lo, hi, k, "left"), c) for k in points)
+    y_r = max(_weighted_average_exact(_switch_vertex(lo, hi, k, "right"), c) for k in points)
     return y_l, y_r
 
 
