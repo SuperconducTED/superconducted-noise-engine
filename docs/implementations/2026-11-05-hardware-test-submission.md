@@ -1370,3 +1370,16 @@ the canonical one.
 - **The live mornings.** For the 14 mornings, the observation is this: the morning routine ran clean with the heavy
   applications closed. Whether "close them before 06:45" becomes an operator step, and whether the laptop is fit
   for the run at all (criterion 8), stays the lead's decision before the freeze.
+
+## 2026-12-02, review follow-up: unconfirmed submissions and partial scores
+
+- A main job with `submission.json` but no job id, and a T1 check with `t1-sealed.json` but no id,
+  refuse another submission. The operator must investigate the tagged job; the files are not overwritten
+  and the script does not query the device or decide whether to retry.
+- `report` reads scores only for days with `operations.json`. An interrupted score can leave partial
+  files in the sealed folder, but those files do not affect either arm or the final decision. The
+  completion marker is written to a temporary file and renamed only after the score is complete;
+  an already scored job cannot be scored again over its completed files.
+- The new failure-path tests use a scripted device and no hardware. Criterion 9's desktop
+  reproduction, the rehearsal and the mutation runs must be repeated at the new code head; earlier
+  results do not establish them for these changes.

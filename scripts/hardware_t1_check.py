@@ -49,6 +49,7 @@ from scripts.hardware_submit import (
     _sha256,
     check_frozen,
     check_rep_delay,
+    check_submit_unconfirmed,
     ibm_device,
     pinned_options,
     read_circuits,
@@ -146,6 +147,8 @@ def run_submit(*, job_dir: Path, device: T1Device, local: bool) -> None:
         raise RefusedError("this job folder is a rehearsal's; a real check needs a real job")
     if (job_dir / "t1-job_id.txt").exists():
         raise RefusedError(f"the check was already submitted for {job_dir.name}")
+    if check_submit_unconfirmed(job_dir):
+        raise RefusedError(f"the check has an unconfirmed submit for {job_dir.name}: no re-run")
     submission = _read_json(job_dir / "submission.json")
     number = int(submission["job_number"])
     if number not in T1_JOBS:

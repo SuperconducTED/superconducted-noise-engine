@@ -334,6 +334,12 @@ def test_a_check_whose_submit_dies_is_named_by_the_closure(
     assert not (job_dir / "t1-job_id.txt").exists()
     day = datetime.strptime(job_dir.name, "%Y-%m-%d").date()
     assert hs.closed_unscored(job_dir.parent, [day])["t1_checks"] == [job_dir.name]
+    original = (job_dir / "t1-sealed.json").read_bytes()
+    retry = StubDevice(live_doc)
+    with pytest.raises(hs.RefusedError, match="unconfirmed"):
+        _submit(job_dir, retry)
+    assert retry.submitted == []
+    assert (job_dir / "t1-sealed.json").read_bytes() == original
 
 
 # --- score --------------------------------------------------------------------------------------

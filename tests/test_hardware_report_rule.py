@@ -356,6 +356,7 @@ def test_the_report_computes_the_descriptive_figures_from_sealed_forecasts(tmp_p
         "band_hi": {str(q): [t * 1.3, t, 0.02, 0.01] for q, t in levels.items()},
     }
     write_json_lf(folder / "sealed.json", {"sources": sources})
+    write_json_lf(folder / "operations.json", {"status": "scored"})
     rows = []
     for q, t1 in levels.items():
         truth = QubitSource(t1 * 1.1, t1, 0.02, 0.01)
@@ -605,6 +606,7 @@ def _sealed_day(
         "band_hi": {str(q): [t * 1.3, t, 0.02, 0.01] for q, t in levels.items()},
     }
     write_json_lf(folder / "sealed.json", {"sources": sources})
+    write_json_lf(folder / "operations.json", {"status": "scored"})
     rows = []
     for q, t1 in levels.items():
         truth = QubitSource(t1 * truth_factor, t1, 0.02, 0.01)

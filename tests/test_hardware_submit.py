@@ -475,6 +475,13 @@ def test_a_submit_that_dies_leaves_a_day_the_report_calls_unconfirmed(
         "days": [job_dir.name],
         "t1_checks": [],
     }
+    original = (job_dir / "submission.json").read_bytes()
+    retry = ScriptedDevice(live_doc)
+    with pytest.raises(hs.RefusedError, match="unconfirmed"):
+        _build(tmp_path, controls_file, retry, archive_docs)
+    assert retry.captures == 0
+    assert retry.submitted == []
+    assert (job_dir / "submission.json").read_bytes() == original
 
 
 def test_reading_comes_from_the_live_document_and_its_hash_is_recorded(
@@ -891,6 +898,109 @@ def test_score_adds_the_control_from_the_archive_and_scores_both_arms(
     back = json.loads((job_dir / "inputs-read-back.json").read_text(encoding="utf-8"))
     assert back["options"]["execution"]["rep_delay"] == hs.REP_DELAY_S
     assert (job_dir / "properties-at-execution.json").exists()
+
+
+def test_incomplete_score_is_excluded_from_the_final_report(
+    tmp_path: Path,
+    controls_file: Path,
+    live_doc: dict[str, Any],
+    archive_docs: list[tuple[str, dict[str, Any]]],
+    props: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = ScriptedDevice(live_doc)
+    job_dir = _build(tmp_path, controls_file, device, archive_docs)
+    later = [
+        *archive_docs,
+        ("snapshots/after.json", _state_at(props, 42, T_EXECUTE + timedelta(minutes=5))),
+    ]
+    sealed = tmp_path / "scores"
+
+    def fail_arm_b(*args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("arm B scoring failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(hs, "score_arm_b", fail_arm_b)
+        with pytest.raises(RuntimeError, match="arm B scoring failed"):
+            hs.run_score(
+                job_dir=job_dir,
+                device=device,
+                archive=lambda: later,
+                now=lambda: AFTER,
+                sealed_dir=sealed,
+            )
+    assert (sealed / job_dir.name / "arm-a.tsv").exists()
+    assert not (job_dir / "operations.json").exists()
+    (sealed / job_dir.name / "arm-b.json").write_text('{"partial": true}', encoding="utf-8")
+    first_day = T_S.date() - timedelta(days=1)
+    report = hs.run_report(
+        job_dir.parent,
+        first_day=first_day,
+        today=first_day + timedelta(days=14),
+        scores_dir=sealed,
+    )
+    assert report["closed_unscored"]["days"] == [job_dir.name]
+    assert report["days"][1]["status"] == "submitted, not scored"
+    assert report["arm_a"]["rows"] == {"discriminating": 0, "control": 0}
+    assert report["arm_a"]["completed_days"] == 0
+    assert report["arm_b"]["jobs"] == 0
+
+    write_json = hs.write_json_lf
+
+    def interrupted_marker(path: Path, value: Any) -> None:
+        if path.name == "operations.json.tmp":
+            path.write_text("{", encoding="utf-8")
+            raise OSError("marker write interrupted")
+        write_json(path, value)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(hs, "write_json_lf", interrupted_marker)
+        with pytest.raises(OSError, match="marker write interrupted"):
+            hs.run_score(
+                job_dir=job_dir,
+                device=device,
+                archive=lambda: later,
+                now=lambda: AFTER,
+                sealed_dir=sealed,
+            )
+    assert not (job_dir / "operations.json").exists()
+    report = hs.run_report(
+        job_dir.parent,
+        first_day=first_day,
+        today=first_day + timedelta(days=14),
+        scores_dir=sealed,
+    )
+    assert report["closed_unscored"]["days"] == [job_dir.name]
+    assert report["arm_a"]["completed_days"] == 0
+    assert report["arm_b"]["jobs"] == 0
+
+    assert (
+        hs.run_score(
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: later,
+            now=lambda: AFTER,
+            sealed_dir=sealed,
+        )
+        == 0
+    )
+    report = hs.run_report(
+        job_dir.parent,
+        first_day=first_day,
+        today=first_day + timedelta(days=14),
+        scores_dir=sealed,
+    )
+    assert report["closed_unscored"]["days"] == []
+    assert report["arm_a"]["completed_days"] == 1
+    assert report["arm_b"]["jobs"] == 1
+    with pytest.raises(hs.RefusedError, match="already scored"):
+        hs.run_score(
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: later,
+            now=lambda: AFTER,
+            sealed_dir=sealed,
+        )
 
 
 # --- sealing (amendment 27, criterion 23) -----------------------------------------------------
@@ -1513,6 +1623,7 @@ def _scored_day(
     _write_tsv(folder / "arm-a.tsv", rows)
     if arm_b is not None:
         (folder / "arm-b.json").write_text(json.dumps(arm_b), encoding="utf-8")
+    (folder / "operations.json").write_text('{"status": "scored"}', encoding="utf-8")
 
 
 def _arm_b(measured: list[float], **predicted: list[float | None]) -> dict[str, Any]:

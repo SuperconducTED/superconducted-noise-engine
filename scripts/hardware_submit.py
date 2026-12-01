@@ -541,6 +541,8 @@ def run_build(
         raise RefusedError(f"a job was already submitted for {t_s:%Y-%m-%d}")
     if (job_dir / "missed.json").exists():
         raise RefusedError(f"{t_s:%Y-%m-%d} was recorded missed: no re-run (amendment 18)")
+    if submit_unconfirmed(job_dir):
+        raise RefusedError(f"{t_s:%Y-%m-%d} has an unconfirmed submit: no re-run")
     opens, closes = window_for(t_s)
     if enforce_window:
         if t_s >= closes:
@@ -689,10 +691,12 @@ def run_score(
     printed. Without ``sealed_dir`` everything stays in the job's folder, as tests do.
 
     A failed job, or one still queued at the next day's submission (then cancelled), is an empty
-    day: ``failed.json`` records it and nothing is re-run.
+    day: ``failed.json`` records it and nothing is re-run. An already scored job is refused.
     """
     if not (job_dir / "job_id.txt").exists():
         raise RefusedError(f"{job_dir} holds no submitted job")
+    if (job_dir / "operations.json").exists():
+        raise RefusedError(f"{job_dir} was already scored")
     job_id = (job_dir / "job_id.txt").read_text(encoding="utf-8").strip()
     submission = _read_json(job_dir / "submission.json")
     for name, key in (
@@ -780,7 +784,10 @@ def run_score(
         "quantum_seconds": summary["quantum_seconds"],
         "rows": {"arm_a": len(a_rows), "arm_b_layouts": len(b_score["measured"]) if b_score else 0},
     }
-    write_json_lf(job_dir / "operations.json", operations)
+    marker = job_dir / "operations.json"
+    temporary = marker.with_suffix(".json.tmp")
+    write_json_lf(temporary, operations)
+    temporary.replace(marker)
     print(json.dumps(operations))
     return 0
 
@@ -842,7 +849,7 @@ def closed_unscored(jobs_dir: Path, days: Iterable[date]) -> dict[str, list[str]
 
 
 def _day_status(job_dir: Path) -> str:
-    if (job_dir / "operations.json").exists() or (job_dir / "arm-a.tsv").exists():
+    if (job_dir / "operations.json").exists():
         return "scored"
     if (job_dir / "failed.json").exists():
         return "failed"
@@ -1283,7 +1290,7 @@ def run_report(
     14 days have passed the result is marked interim: it is not the decision, and it must not stop
     or extend the run. Scores are read from ``scores_dir`` (the sealed folder of amendment 27,
     the jobs folder when not given), and each day's forecasts from ``sealed.json`` in the jobs
-    folder.
+    folder. Only days with an ``operations.json`` completion marker contribute scores.
     """
     if not jobs_dir.is_dir():
         raise RefusedError(f"{jobs_dir} is not a folder")
@@ -1312,12 +1319,14 @@ def run_report(
     arm_b_jobs: list[tuple[date, dict[str, Any]]] = []
     states: dict[date, dict[str, Any]] = {}
     for day in calendar:
+        if day not in named or not (named[day] / "operations.json").exists():
+            continue
         folder = scores / day.isoformat()
         if (folder / "arm-a.tsv").exists():
             rows.extend(_read_rows(folder / "arm-a.tsv", day))
         if (folder / "arm-b.json").exists():
             arm_b_jobs.append((day, _read_json(folder / "arm-b.json")))
-        if day in named and (named[day] / "sealed.json").exists():
+        if (named[day] / "sealed.json").exists():
             states[day] = _read_json(named[day] / "sealed.json")
     discriminating = [r for r in rows if r["stratum"] == "discriminating"]
     control = [r for r in rows if r["stratum"] == "control"]
