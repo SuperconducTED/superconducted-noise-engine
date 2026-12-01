@@ -1,0 +1,118 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.7.0
+rootdir: <clone>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, cov-7.1.0
+collected 1439 items
+
+tests\calibration\test_features_missing_fields.py ..........             [  0%]
+tests\calibration\test_loader.py ..................                      [  1%]
+tests\calibration\test_vectorizer_units.py ............................. [  3%]
+...                                                                      [  4%]
+python.exe : Windows fatal exception: access violation
+At line:1 char:487
++ ... StartNew(); & .\.venv\Scripts\python.exe -m pytest tests/ -q -p no:ca ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Windows fatal e...ccess violation:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Current thread 0x00004598 (most recent call first):
+  File "<clone>\.venv\Lib\site-packages\qiskit_aer\backends\b
+ackend_utils.py", line 446 in cpp_execute_circuits
+  File "<clone>\.venv\Lib\site-packages\qiskit_aer\backends\a
+er_simulator.py", line 906 in _execute_circuits
+  File "<clone>\.venv\Lib\site-packages\qiskit_aer\backends\a
+erbackend.py", line 474 in _execute_circuits_job
+  File "<python>\Lib\concurrent\futures\thread.py", line 59 in run
+  File "<python>\Lib\concurrent\futures\thread.py", line 93 in _worker
+  File "<python>\Lib\threading.py", line 1012 in run
+  File "<python>\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "<python>\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x00014c70 (most recent call first):
+  File "<python>\Lib\threading.py", line 355 in wait
+  File "<python>\Lib\concurrent\futures\_base.py", line 451 in result
+  File 
+"<clone>\.venv\Lib\site-packages\qiskit_aer\jobs\aerjob.py", 
+line 96 in result
+  File 
+"<clone>\.venv\Lib\site-packages\qiskit_aer\jobs\utils.py", 
+line 38 in _wrapper
+  File "<clone>\src\superconducted\benchmarks\harness.py", 
+line 160 in _run_engine_transpiled
+  File "<clone>\src\superconducted\benchmarks\harness.py", 
+line 299 in simulate_engine
+  File "<clone>\tests\test_aer_serialises_once.py", line 214 
+in <lambda>
+  File "<clone>\tests\test_aer_serialises_once.py", line 50 
+in during
+  File "<clone>\tests\test_aer_serialises_once.py", line 213 
+in test_the_harness_serialises_once_per_member_and_circuit
+  File "<clone>\.venv\Lib\site-packages\_pytest\python.py", 
+line 166 in pytest_pyfunc_call
+  File 
+"<clone>\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147 in _multicall
+  File "<clone>\.venv\Lib\site-packages\pluggy\_manager.py", 
+line 183 in _hookexec
+  File "<clone>\.venv\Lib\site-packages\pluggy\_caller.py", 
+line 197 in __call__
+  File "<clone>\.venv\Lib\site-packages\_pytest\python.py", 
+line 1720 in runtest
+  File "<clone>\.venv\Lib\site-packages\_pytest\runner.py", 
+line 179 in pytest_runtest_call
+  File 
+"<clone>\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147 in _multicall
+  File "<clone>\.venv\Lib\site-packages\pluggy\_manager.py", 
+line 183 in _hookexec
+  File "<clone>\.venv\Lib\site-packages\pluggy\_caller.py", 
+line 197 in __call__
+  File "<clone>\.venv\Lib\site-packages\_pytest\runner.py", 
+line 245 in <lambda>
+  File "<clone>\.venv\Lib\site-packages\_pytest\runner.py", 
+line 353 in from_call
+  File "<clone>\.venv\Lib\site-packages\_pytest\runner.py", 
+line 244 in call_and_report
+  File "<clone>\.venv\Lib\site-packages\_pytest\runner.py", 
+line 137 in runtestprotocol
+  File "<clone>\.venv\Lib\site-packages\_pytest\runner.py", 
+line 118 in pytest_runtest_protocol
+  File 
+"<clone>\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147 in _multicall
+  File "<clone>\.venv\Lib\site-packages\pluggy\_manager.py", 
+line 183 in _hookexec
+  File "<clone>\.venv\Lib\site-packages\pluggy\_caller.py", 
+line 197 in __call__
+  File "<clone>\.venv\Lib\site-packages\_pytest\main.py", 
+line 396 in pytest_runtestloop
+  File 
+"<clone>\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147 in _multicall
+  File "<clone>\.venv\Lib\site-packages\pluggy\_manager.py", 
+line 183 in _hookexec
+  File "<clone>\.venv\Lib\site-packages\pluggy\_caller.py", 
+line 197 in __call__
+  File "<clone>\.venv\Lib\site-packages\_pytest\main.py", 
+line 372 in _main
+  File "<clone>\.venv\Lib\site-packages\_pytest\main.py", 
+line 318 in wrap_session
+  File "<clone>\.venv\Lib\site-packages\_pytest\main.py", 
+line 365 in pytest_cmdline_main
+  File 
+"<clone>\.venv\Lib\site-packages\pluggy\_execution.py", line 
+147 in _multicall
+  File "<clone>\.venv\Lib\site-packages\pluggy\_manager.py", 
+line 183 in _hookexec
+  File "<clone>\.venv\Lib\site-packages\pluggy\_caller.py", 
+line 197 in __call__
+  File "<clone>\.venv\Lib\site-packages\_pytest\config\__init
+__.py", line 199 in main
+  File "<clone>\.venv\Lib\site-packages\_pytest\config\__init
+__.py", line 223 in console_main
+  File "<clone>\.venv\Lib\site-packages\pytest\__main__.py", 
+line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main

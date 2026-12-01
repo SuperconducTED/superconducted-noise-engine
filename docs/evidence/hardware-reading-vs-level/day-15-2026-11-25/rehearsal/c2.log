@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "C:\t1d\scripts\hardware_submit.py", line 1595, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\t1d\scripts\hardware_submit.py", line 1569, in main
+    job_dir = run_build(
+              ^^^^^^^^^^
+  File "C:\t1d\scripts\hardware_submit.py", line 561, in run_build
+    collected = collect(archive(), backend=device.name, until=t_s)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t1d\scripts\hardware_test_predictors.py", line 209, in collect
+    for path, doc in docs:
+                     ^^^^
+  File "C:\t1d\src\superconducted\training\dataset.py", line 107, in iter_archive
+    doc = json.loads(_git(repo, "show", f"{sha}:{path}"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t1d\src\superconducted\training\dataset.py", line 73, in _git
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True).stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '.', 'show', '5828b4a29fabc245aa096e530852249a3496dc5b:snapshots/2026-07/ibm_fez/20260712T220551000000Z.json']' returned non-zero exit status 128.

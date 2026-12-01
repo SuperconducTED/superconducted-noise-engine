@@ -1244,3 +1244,69 @@ with the user-profile part of its paths replaced by `<clone>` and `<python>` (th
 
 Nothing runs on the QPU or on the desktop; every figure is laptop and provisional. Burak's run of the runbook pinned
 to the new head is criterion 9. The cause of the access violation is not looked for.
+
+### Results, 2026-12-01 (laptop, provisional)
+
+Measured at `609fc67b`, where every `.py` file of this section was already committed. The commit that adds these results
+changes only documents and outputs: `scripts/`, `src/` and `tests/` are the objects of `609fc67b`. Clean clone at
+`C:\t1d`, import from `C:\t1d\src`; the two venvs' `pip freeze` lists differ only by the five packages the `T1` venv
+adds (`pip-freeze.txt`, `pip-freeze-t1.txt`). Times are UTC; the evening of 2026-11-30 UTC is the night of 2026-12-01 in
+Istanbul. Outputs are in `docs/evidence/hardware-reading-vs-level/day-15-2026-11-25/`, with the user-profile part of
+any path replaced by `<clone>` or `<python>`. Two drivers, `gates.sh` and `old_commit.sh`, were written for these runs
+and are committed with the results; they are not part of the measured tree. `gates.sh` ran with one more line than
+it is committed with, a removal of the pytest base folder before the suite; it was taken out afterwards because pytest
+clears its `--basetemp` folder itself, and nothing in `gates.txt` depends on it.
+
+| # | Result |
+| --- | --- |
+| 50 to 52 | **Hold.** F6's 8 tests pass at the head, inside the full suite (criterion 48). |
+| 53, first part | **Holds.** F6's 8 tests from the head against the scripts of `883c061b`: 4 fail and 4 pass. The 4 that fail test the new behaviour (the folder with no id, the closure naming an unconfirmed day and check, the dying check, the dying build); the 4 that pass are behaviours that already held (the with-id, missed and empty-folder cases, and scored days that keep their submission files). That is the "4 of 8" of `efe81d87`'s subject, now with its output. `old-commit.txt`. |
+| 53, mutation | **Holds, with the control's prediction written after the first run** (section above). U01 to U06 killed, U07 survived as the predicted equivalent, S00 `harness error (pytest exit 4)`; none against the prediction; the script exits 0, and `scripts/hardware_submit.py` is restored byte for byte. `mutate_f6.run2.out.txt`; the first run's `mutate_f6.out.txt` is kept. |
+| 46 | **Holds.** `mutate_day_15.py`, S07 and S08 retargeted: 33 mutants, 30 caught, 3 survived as predicted (S02, S13, D06), no harness error, none against the prediction. S07 is caught by 2 failing tests and S08 by 1. The self-test passes: the module that does not parse is a harness error (pytest exit 2). `mutation-day-15.tsv`, `mutation-day-15.selftest.txt`. |
+| runbook step 11 | **As expected.** Stage 3: 42 mutants, 38 caught, 4 survived (H02, P11, P14, P16), 1 against the prediction (P19, as recorded on 2026-11-09). 2026-11-20's: 16 of 16 caught. `mutation-stage-3.tsv`, `mutation-merge.tsv`. |
+| 48 | **Holds.** Clean tree before and after; ruff clean; `ruff format --check` 172 files; `mypy --strict` no issue in 54 files; `check_ids.py` clean; `pytest tests/` 1789 passed, 2 skipped (both need `qiskit_experiments`, as before), in 430 s. 1789 is 1774 plus F6's 8 plus the merge's 7. Free memory at the start: 1.8 of 15.6 GB. `gates.txt`. |
+| 37 | **Holds.** The dry run at `609fc67b`: `dry run exit 0`, `compare_dry_run exit 0` with every MUST MATCH row holding, `8 identical, 1 differ` (`dry-run.log`, as before), 18 minutes, tree clean. `dry-run.status.txt`, `dry-run.compare.txt`. |
+| 47 | **Not measured. Three runs; none completed.** Details below. |
+
+**The three rehearsals.** All three at `609fc67b`, from the same clone, with the same command
+(`rehearsal-2026-11-08/rehearse_1d.sh`).
+
+| Run | Start | Memory at the start | What happened |
+| --- | --- | --- | --- |
+| 1 | 2026-11-30 23:02 | 2.7 of 15.6 GB free | The criterion 2 build exits 1: a `git show` of an archive file inside `iter_archive` exits 128, and the same command succeeds when run by hand afterwards. Day 1's `build` and `report` both exit 0xC0000005 within 10 seconds. Day 3's `build` exits 0xC0000005 inside `device.submit`. The checker stops at the missing `sealed.json`. `rehearsal/` |
+| 2 | 2026-11-30 23:10 | 2.6 GB free; commit 6.6 of 32.8 GB free | The criterion 2 build exits 0. Day 1's `build` exits 0xC0000005 after 5 minutes. Day 3's `build` exits 1 on a Python `MemoryError` raised while Qiskit deep-copies a circuit in the local Aer device (`rehearsal-2/routine-2026-11-04.log`). The checker gives 17 pass and 7 FAIL, all on the missing scores, then stops at a missing `metrics.json`. `rehearsal-2/` |
+| 3 | 2026-12-01 03:41 | 4.6 GB free; commit 4.0 of 24.1 GB free | Run after the lead closed the heavy applications: a third run, against this section's own rule of one repeat, on the lead's decision, with run 2's `MemoryError` as the reason. The criterion 2 build ends in a segmentation fault (exit 139) after 5 minutes. Every `build` and `report` step of every morning then exits 0xC0000005 within seconds, day 15's `report` included; day 15's `unseal` exits 0. `rehearsal-3/` |
+
+**What the failures are not, and what they are.** The code the rehearsal runs is, in every path that holds memory, the
+code that passed this rehearsal on this laptop on 2026-11-23 (`aa4fe26f`): F6 changes four marker-reading functions,
+and the merge changes `types.py` only. The failures include a process that reads only JSON files (`report`, in runs 1
+and 3) and a `git` subprocess. After run 3, 10 fresh processes each imported `scripts.hardware_submit` without a crash.
+The suite's crash on `main` (`aer-crash-2026-12-01.txt`) is the `python.exe` crash that Windows' application log
+records at 2026-11-30 21:47:31, the second its log stops; within eight seconds the same log records crashes of the
+telemetry service (21:47:28) and of the audio device host (21:47:36, in a Realtek module), and one more `python.exe`
+crash at 21:46:33 whose process is not identified. No resource-exhaustion event is logged between about 20:15 on
+2026-11-30 and 03:50 on 2026-12-01, the span read. Disk space is not short (755 GB free), and the page file is system-managed. Reading: on this
+laptop, as it stands after its reset, the rehearsal's heavy build is followed by a burst of native crashes in whatever
+starts during it, and one run raised `MemoryError`. Memory pressure is consistent with all of it and is not
+established; RAM, drivers and the Windows build (26300) are not checked.
+
+**F6 on a real crash.** Runs 1 and 2 are the first time F6's path ran on a process that really died inside
+`device.submit`, not on a test's raised exception. In run 1, day 3's folder holds `submission.json` without `t_submit`
+and no `job_id.txt`; the interim report reads `submit unconfirmed` for 2026-11-04; day 15's report is complete with
+`closed_unscored` `{"days": ["2026-11-04"], "t1_checks": []}`, and `closed.json` and the morning's record carry the same
+lists. In run 2 both days are named that way. At `883c061b` such a folder read `empty` and the run closed without
+naming it. This is an observation from a failed rehearsal, not a criterion.
+
+**What follows.**
+
+- **Criterion 47 is open at this head.** Burak's run (criterion 9) carries the rehearsal. The runbook compares his
+  checker output with the last laptop pass of the same, unchanged checker: `day-15-2026-11-23/second-design/`
+  `rehearsal.check.out.txt` (`aa4fe26f`), since there is none at this head.
+- **The laptop and the live run.** Criterion 8 puts the 14 mornings on this laptop. Today's crashes hit steps that run
+  no simulator. Whether the laptop is fit for the run, or a second machine is named, is the lead's decision before the
+  freeze; it is not decided here.
+- **F6's operator step is not written anywhere.** The F6 section says that looking a job up by its tag is "the
+  operator's step (the runbook says so)". No document in the repository says it: the live run's operator notes do not
+  exist yet. It is carried to the freeze, together with the question it opens: what is done with a day whose job did
+  run on the device but has no id in the folder. The code scores only days with an id.
+- Not done: CI on the new head (the branch is not pushed); Burak's run.
