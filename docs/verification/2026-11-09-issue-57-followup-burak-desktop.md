@@ -46,3 +46,10 @@ PYTHONPATH=src "$VENV/bin/python" -m pytest -q -p no:cacheprovider tests/trainin
 ```
 
 Results: 93 passed in 2.03s; Ruff check passed; 13 files already formatted; mypy found no issues in 7 source files. The full suite was not re-run for this follow-up.
+
+## As of 2026-12-01
+
+Appended; nothing above is edited, and this verification's results stand as run on their date. The
+conclusion above says the closure audit tracks the `types.py` fix in #148. That fix is on `main`:
+PR #162, merged as `1869d858` on 2026-11-23, makes `TrainingDiagnostics` and `TrainingResult` keep private read-only copies of their arrays, as `TrainingSet` does. It was not verified on this desktop; its record is `docs/implementations/2026-11-20-issue-148-freeze-training-results.md`, with a laptop run, and CI ran on
+the merge commit.
