@@ -1261,10 +1261,11 @@ clears its `--basetemp` folder itself, and nothing in `gates.txt` depends on it.
 | --- | --- |
 | 50 to 52 | **Hold.** F6's 8 tests pass at the head, inside the full suite (criterion 48). |
 | 53, first part | **Holds.** F6's 8 tests from the head against the scripts of `883c061b`: 4 fail and 4 pass. The 4 that fail test the new behaviour (the folder with no id, the closure naming an unconfirmed day and check, the dying check, the dying build); the 4 that pass are behaviours that already held (the with-id, missed and empty-folder cases, and scored days that keep their submission files). That is the "4 of 8" of `efe81d87`'s subject, now with its output. `old-commit.txt`. |
+| 53, the re-measure of 45 to 48 | **Open on its rehearsal clause.** 45 (the day-15 tests pass at the head, inside 48), 46 and 48 are re-measured and hold; 47, the rehearsal, is not measured (below). Criterion 53 as a whole does not hold yet. |
 | 53, mutation | **Holds, with the control's prediction written after the first run** (section above). U01 to U06 killed, U07 survived as the predicted equivalent, S00 `harness error (pytest exit 4)`; none against the prediction; the script exits 0, and `scripts/hardware_submit.py` is restored byte for byte. `mutate_f6.run2.out.txt`; the first run's `mutate_f6.out.txt` is kept. |
 | 46 | **Holds.** `mutate_day_15.py`, S07 and S08 retargeted: 33 mutants, 30 caught, 3 survived as predicted (S02, S13, D06), no harness error, none against the prediction. S07 is caught by 2 failing tests and S08 by 1. The self-test passes: the module that does not parse is a harness error (pytest exit 2). `mutation-day-15.tsv`, `mutation-day-15.selftest.txt`. |
 | runbook step 11 | **As expected.** Stage 3: 42 mutants, 38 caught, 4 survived (H02, P11, P14, P16), 1 against the prediction (P19, as recorded on 2026-11-09). 2026-11-20's: 16 of 16 caught. `mutation-stage-3.tsv`, `mutation-merge.tsv`. |
-| 48 | **Holds.** Clean tree before and after; ruff clean; `ruff format --check` 172 files; `mypy --strict` no issue in 54 files; `check_ids.py` clean; `pytest tests/` 1789 passed, 2 skipped (both need `qiskit_experiments`, as before), in 430 s. 1789 is 1774 plus F6's 8 plus the merge's 7. Free memory at the start: 1.8 of 15.6 GB. `gates.txt`. |
+| 48 | **Holds.** Clean tree before and after; ruff clean; `ruff format --check` 172 files; `mypy --strict` no issue in 54 files; `check_ids.py` clean; `pytest tests/` 1789 passed, 2 skipped (both need `qiskit_experiments`, as before), in 430 s. 1789 is 1774 plus F6's 8 plus the merge's 7. `pytest --collect-only` at the head: 1791 collected, exit 0 (run afterwards, from the working repository, whose `tests/` are the objects of `609fc67b`). Free memory at the start: 1.8 of 15.6 GB. `gates.txt`. |
 | 37 | **Holds.** The dry run at `609fc67b`: `dry run exit 0`, `compare_dry_run exit 0` with every MUST MATCH row holding, `8 identical, 1 differ` (`dry-run.log`, as before), 18 minutes, tree clean. `dry-run.status.txt`, `dry-run.compare.txt`. |
 | 47 | **Not measured. Three runs; none completed.** Details below. |
 
@@ -1273,9 +1274,9 @@ clears its `--basetemp` folder itself, and nothing in `gates.txt` depends on it.
 
 | Run | Start | Memory at the start | What happened |
 | --- | --- | --- | --- |
-| 1 | 2026-11-30 23:02 | 2.7 of 15.6 GB free | The criterion 2 build exits 1: a `git show` of an archive file inside `iter_archive` exits 128, and the same command succeeds when run by hand afterwards. Day 1's `build` and `report` both exit 0xC0000005 within 10 seconds. Day 3's `build` exits 0xC0000005 inside `device.submit`. The checker stops at the missing `sealed.json`. `rehearsal/` |
-| 2 | 2026-11-30 23:10 | 2.6 GB free; commit 6.6 of 32.8 GB free | The criterion 2 build exits 0. Day 1's `build` exits 0xC0000005 after 5 minutes. Day 3's `build` exits 1 on a Python `MemoryError` raised while Qiskit deep-copies a circuit in the local Aer device (`rehearsal-2/routine-2026-11-04.log`). The checker gives 17 pass and 7 FAIL, all on the missing scores, then stops at a missing `metrics.json`. `rehearsal-2/` |
-| 3 | 2026-12-01 03:41 | 4.6 GB free; commit 4.0 of 24.1 GB free | Run after the lead closed the heavy applications: a third run, against this section's own rule of one repeat, on the lead's decision, with run 2's `MemoryError` as the reason. The criterion 2 build ends in a segmentation fault (exit 139) after 5 minutes. Every `build` and `report` step of every morning then exits 0xC0000005 within seconds, day 15's `report` included; day 15's `unseal` exits 0. `rehearsal-3/` |
+| 1 | 2026-11-30 23:02 | 2.7 of 15.6 GB free | The criterion 2 build exits 1: a `git show` of an archive file inside `iter_archive` exits 128, and the same command succeeds when run by hand afterwards. Day 1's `build` and `report` both exit 0xC0000005 within 10 seconds. Day 3's `build` exits 0xC0000005 inside `device.submit`. The checker stops at the missing `sealed.json`. **Not on an idle machine:** in its first minutes this session ran, beside it, three commands of `pytest --collect-only` (six collections, each importing the test modules and so Qiskit and Aer), the first from inside `C:\t1d` itself. None of them printed anything, and their exit codes were not kept. That breaks this section's own rule, and the run's first failures fall in that window. `rehearsal/` |
+| 2 | 2026-11-30 23:10 | 2.6 GB free; commit 6.6 of 32.8 GB free | The criterion 2 build exits 0. Day 1's `build` exits 0xC0000005 after 5 minutes. Day 3's `build` exits 1 on a Python `MemoryError` raised inside `device.submit`, where `qiskit_ibm_runtime`'s local service (`fake_provider/local_service.py`, a rehearsal's stand-in for IBM's service) deep-copies the job's circuits (`rehearsal-2/routine-2026-11-04.log`). The checker gives 17 pass and 7 FAIL, all on the missing scores, then stops at a missing `metrics.json`. Beside it, this session only read run 1's files. `rehearsal-2/` |
+| 3 | 2026-12-01 03:41 | 4.6 GB free; commit 4.0 of 24.1 GB free | Run after the lead closed the heavy applications: a third run, against this section's own rule of one repeat, on the lead's decision, with run 2's `MemoryError` as the reason. The criterion 2 build ends in a segmentation fault (exit 139) after 5 minutes. Every `build` and `report` step of every morning then exits 0xC0000005 within seconds, day 15's `report` included; day 15's `unseal` exits 0. It started with less commit headroom than run 2 (4.0 of 24.1 GB free against 6.6 of 32.8 GB): closing the applications raised free physical memory, but the system-managed page file had shrunk in between, so this run did not test more memory. Nothing of this session ran beside it; Edge stayed open. `rehearsal-3/` |
 
 **What the failures are not, and what they are.** The code the rehearsal runs is, in every path that holds memory, the
 code that passed this rehearsal on this laptop on 2026-11-23 (`aa4fe26f`): F6 changes four marker-reading functions,
@@ -1288,7 +1289,8 @@ crash at 21:46:33 whose process is not identified. No resource-exhaustion event 
 2026-11-30 and 03:50 on 2026-12-01, the span read. Disk space is not short (755 GB free), and the page file is system-managed. Reading: on this
 laptop, as it stands after its reset, the rehearsal's heavy build is followed by a burst of native crashes in whatever
 starts during it, and one run raised `MemoryError`. Memory pressure is consistent with all of it and is not
-established; RAM, drivers and the Windows build (26300) are not checked.
+established; RAM, drivers and the Windows build (26300) are not checked. No run met the condition "an otherwise idle
+laptop": run 1 had this session's collections beside it, and all three had the user's applications open.
 
 **F6 on a real crash.** Runs 1 and 2 are the first time F6's path ran on a process that really died inside
 `device.submit`, not on a test's raised exception. In run 1, day 3's folder holds `submission.json` without `t_submit`
@@ -1309,4 +1311,11 @@ naming it. This is an observation from a failed rehearsal, not a criterion.
   operator's step (the runbook says so)". No document in the repository says it: the live run's operator notes do not
   exist yet. It is carried to the freeze, together with the question it opens: what is done with a day whose job did
   run on the device but has no id in the folder. The code scores only days with an id.
-- Not done: CI on the new head (the branch is not pushed); Burak's run.
+- Not done: CI on the new head (the branch is not pushed); Burak's run; a rehearsal on the laptop after a clean
+  restart with nothing else open, the condition this section's rule names and no run met.
+
+**Corrections before the push.** This section was first committed in `07567ad5`, whose subject says "criteria 50 to
+53 ... hold". Criterion 53 holds in its first part and its mutation; its re-measure of 45 to 48 is open on the
+rehearsal, as the table now says. Corrected in the same commit as this paragraph, before the branch was pushed: run 1
+was not on an idle machine; run 3 started with less commit headroom, not more; the `MemoryError` was raised in the
+runtime's local service, not in Aer itself; and the collected count is added to row 48.
