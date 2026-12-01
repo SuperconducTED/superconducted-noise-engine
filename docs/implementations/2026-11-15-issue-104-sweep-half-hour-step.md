@@ -303,3 +303,78 @@ This results commit changes only `docs/`.
 **Not changed by this section.** NC-021: the merge measures 1,438 against `main`'s 1,432 (the 6 new tests). That is a
 trial merge, not a merge commit, so the register is re-measured at this PR's merge under Rule 6. Burak's desktop run
 is still owed.
+
+## Amendment 3, 2026-12-01: what "the sweep ran" means, and P1 counts the sweep (Baha's review 6043186254)
+
+Appended; nothing above is edited. Written before this PR merged, so no sweep has run at 0.5 h and no figure after the
+change exists. `main` (`95886511`) was merged into the branch first, as `184fa221`, without conflicts. This section is
+the plan; the code follows it.
+
+**The two findings, reproduced first** (laptop, provisional; `calibration-data` at `1e87fb12` and `d08263a9`, and the
+Actions runs API, read on 2026-12-01):
+
+1. **A sweep that returns one document reads as "did not run".** `sweep_days.py` takes a poll time with more than one
+   ledger row as a sweep (`classify_polls`). A sweep files one row per distinct document it returned, already-archived
+   ones included (decision `duplicate`). So a sweep whose 48 h window held a single document files one row.
+   - **A real case.** The scheduled sweeps of 2026-11-16 and 2026-11-17 ran, inside the 112-hour gap in IBM's
+     documents. Their logs read `Backfill sweep: 2026-11-14T13:06:30Z .. 2026-11-16T13:06:30Z every 1h` and
+     `Backfill sweep: 2026-11-15T13:48:30Z .. 2026-11-17T13:48:30Z every 1h`. Each filed one row, a `duplicate` of
+     `20261113T162759000000Z`.
+   - **What the rule does with it.** `classify_polls` calls both polls hourly, so amendment 2's rule would mark
+     2026-11-15 and 2026-11-16 uncovered. The capture record has both as `no_documents` days, so P1's count would not
+     have changed on those two days; E's make-up would have, and the rule reads "ran" wrongly.
+   - **Not checked.** One-row sweeps before 2026-11-14 are not looked for, beyond the span B5 re-reads below.
+2. **P1 credits the sweep with what the hourly poll caught.** P1 counts a document as held when any scheduled path
+   retrieved it (`HELD`: `captured`, `archived_not_served`). Over the baseline (`d08263a9`, documents stamped
+   2026-09-30 to 2026-11-11), 789 documents have a known lifetime of 0.5 h or more. Of these, **60 appear in no
+   scheduled sweep's ledger rows**: 44 are P1's misses (NC-101), and the other 16 were held through another path.
+   - **What that means.** At 1 h, the sweep alone missed 60, not 44, and P1 as written could pass with a sweep that
+     missed documents an hourly poll happened to catch.
+   - **How the sweeps were counted here.** Poll times with more than one row, inside a run of the committed
+     scheduled-runs file. Dispatched backfills, 21 multi-row poll times outside those runs, are left out.
+   - **The backfill half of the finding does not hold.** A document recovered only by a manual backfill is
+     `backfilled`, which `MISSED_BY_PIPELINE` counts as missed (`scripts/capture_record.py`). So a backfill cannot make
+     P1 pass.
+
+**The lead's decisions, 2026-12-01.**
+
+- **"The sweep ran" is read from its log.** D+1 had a scheduled sweep when a scheduled run of `calibration-poll.yml`
+  that started on D+1 (UTC) logged `Backfill sweep: <start> .. <end> every <step>h`. That is the line the prediction
+  section already uses to define S. Logs expire after 90 days, so the list is fetched when it is read and saved beside
+  the scripts as a file. The ledger's row count is no longer used for this, and `classify_polls` in `scripts/` is left
+  as it is, since earlier registered figures rest on it.
+- **P1 counts the sweep.** P1 becomes: among the documents of E with a known lifetime of 0.5 h or more, **0 appear in
+  no scheduled 0.5 h sweep's ledger rows.**
+  - A sweep's rows are the ledger rows whose poll time falls inside a run of the saved list.
+  - Amendment 1a's caveat applies unchanged.
+  - Its baseline at the 1 h step is 60 of 789, which gets a new register row, its id allocated at merge.
+  - The pipeline-level count, NC-101's, is still printed and reported, with no bar.
+  - The prediction section's "If P1 holds" now follows from P1. Amendment 1c's correction still stands for the
+    baseline, whose 0 of 250 (NC-100) is the pipeline's.
+
+**The code.**
+
+- **`sweep_runs.py`, new.** Lists the scheduled runs of `calibration-poll.yml` in a date range through `gh api`, reads
+  each run's log, and writes the runs whose log has the sweep line, with the logged window and step. The line's parser
+  is a pure function and is tested; the fetch is not.
+- **`sweep_days.py`.** Reads that file instead of the ledger and the runs file, and prints each day's sweeps with their
+  step. `--step` keeps one step only, 0.5 for E.
+- **`capture_lifetimes.py`.** `--sweep-runs <file>` adds the sweep-level P1 line, from the ledger at the same `--ref`
+  and the rows inside the listed runs. Without the flag, the output does not change.
+- **Unchanged.** `scheduled-runs-2026-09-27_11-15.tsv` stays as committed, as amendment 2's input.
+
+| # | Criterion |
+| --- | --- |
+| B1 | The parser returns the window and step for a log with the sweep line (`1h` and `0.5h`), and nothing for a log without it. |
+| B2 | `sweep_days.py`, on a synthetic sweep-runs file, reports a day with a listed run as having a sweep and a day without one as having none. With `--step 0.5`, a 1 h sweep does not count. |
+| B3 | `capture_lifetimes.py --sweep-runs`, on a synthetic record and ledger, counts in the sweep-level line a held document that appears only in a poll's rows outside the listed runs, and does not count it in the pipeline line. A document in a listed run's rows is not counted, even when that run filed a single row. |
+| B4 | Without `--sweep-runs`, the baseline command at `d08263a9` gives output byte-identical to the committed `baseline-2026-09-30_11-11.out.txt` (A1 again). |
+| B5 | The tests for B1 to B3 are committed before the code, and fail at `184fa221` where they test new behaviour. |
+| B6 | `sweep_runs.py`, fetched for 2026-09-30 to 2026-11-19, lists one sweep run on every one of those days, among them 2026-11-16 and 2026-11-17 with step 1 and the windows above. The file is committed. |
+| B7 | `sweep_days.py` on that file finds a scheduled sweep on every day from 2026-10-01 to 2026-11-15, so amendment 2's A5 still holds under the new rule, and on 2026-11-16 and 2026-11-17. |
+| B8 | `capture_lifetimes.py --ref d08263a9 --sweep-runs <B6 file>` prints the sweep-level line as 60 of 789, and the pipeline line unchanged at 44 of 789. |
+| B9 | Every new line is mutation-checked, with predictions committed before the run. ruff, `ruff format --check`, `mypy --strict`, `check_ids.py` and `pytest tests/` pass on the head, with the exact pins. |
+
+**Not changed by this section.** NC-099 to NC-101 keep their values. NC-101's note changes from "the baseline of
+#104's P1" to the pipeline-level count, beside the new row. The workflow comment, the evidence README and the PR body
+restate P1 the same way.
