@@ -10,6 +10,7 @@
 | --- | --- |
 | `window_counts.py` | The rows each window holds at `calibration-data` @ `5828b4a2`: fit, calibration and test change pairs per horizon and component, the pairs straddling 2026-08-10, the test days, the rolling conformal window's size at each test row, the archive files on either side of 2026-08-10, and the committed training set's states per window. Counts only: no band, no score, no model. It imports the pairing of `../persistence-band/measure_persistence_band.py` and stops if its test counts differ from `pairs.tsv`'s. |
 | `window_counts.out.txt` | Its standard output. Progress lines on standard error are not kept. |
+| `gates.txt` | ruff, `ruff format --check`, `mypy --strict`, `check_ids.py` and the full suite in a clean clone at `a979a413`, the pre-registration's commit. |
 
 **Provenance.**
 

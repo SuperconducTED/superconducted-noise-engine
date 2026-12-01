@@ -107,6 +107,37 @@ written relative to `y(t)`.
    passes on the head. No test is added, so NC-021 is unchanged.
 6. **#161 stays open.** No commit subject or PR text puts a closing keyword next to #161.
 
+## Results, 2026-12-01 (laptop, provisional)
+
+The laptop's pinned environment: Python 3.12.10, numpy 2.4.4. The commits, each with Bengisu as co-author:
+
+| Commit | What it holds |
+| --- | --- |
+| `4bf0bdec` | This plan. |
+| `8d8817cc` | `window_counts.py`, with no output. |
+| `9dce51ec` | Its output and the folder's README. |
+| `a979a413` | The pre-registration. |
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** Every figure in the pre-registration falls into one of three kinds: a protocol constant (`alpha`, the 0.90 margin, the `r` grid, the null simulation's parameters, the seeds, window lengths and minimums); a row count from `window_counts.out.txt`, `pairs.tsv` or the training set; or a figure already committed elsewhere, cited with its source (26.6% from persistence README §3.3; `||E_k||` 53.7 and 4.55 from PR-A1's acceptance output). None was computed from a fuzzy model or a member ensemble. |
+| 2 | **Holds.** Two runs of `window_counts.py` at `8d8817cc` printed the same bytes. The test change pairs are 327 at 24 h and 344 at 168 h, equal to `pairs.tsv`'s. The calibration window holds 69 and 59 change pairs. 12 fit pairs straddle 2026-08-10 at 168 h, and none at 24 h. No rolling window falls below 20 pairs: the minimum is 69 at 24 h and 59 at 168 h. |
+| 3 | **Holds.** Each row of section 2 of the pre-registration names a comment, the phase-4 plan, a README section, or the lead's decisions recorded here. |
+| 4 | **Holds.** `8d8817cc` adds the script alone; its output is in `9dce51ec`. |
+| 5 | **Holds.** In a clean clone at `a979a413`: `ruff check`, `ruff format --check` (150 files), `mypy --strict` (51 source files) and `check_ids.py` are clean. `pytest tests/` gives 1,439 passed, `main`'s count, since no test is added (`gates.txt`). |
+| 6 | **Holds.** No commit subject or body puts a closing keyword before `#161`. |
+
+**One point beyond the plan.** The plan fits `r_j` on the re-centred band and names no other use. The
+pre-registration also uses the same `r_j` for the as-built row, so one fit per component serves every band built
+from members. Nothing else departs from the plan.
+
+**Not done here.**
+
+- Burak's agreement to the conditions on #60's fit (pre-registration section 4).
+- `null_values.py` and its output.
+- The scoring script, with its plan.
+- #60's fit.
+
 ## Related docs
 
 #161 and its comments 7037945584, 7102611064, 7302978214, 7311315557; PR #167
