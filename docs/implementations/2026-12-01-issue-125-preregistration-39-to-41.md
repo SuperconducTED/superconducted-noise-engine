@@ -90,6 +90,24 @@ These are laptop figures, provisional, with no register row, as their sources sa
    lists no file under `src/`, `scripts/` or `tests/`.
 6. Every commit cited resolves in this repository, and every comment cited resolves on GitHub.
 
+## Results, 2026-12-01
+
+Checked on the branch after the pre-registration commit. The comparisons in criteria 2 and 3 were made by a throwaway
+script on the laptop, with the comments' text fetched from GitHub; the other criteria are the commands shown.
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** `git diff origin/main -- docs/roadmap/2026-10-24-issue-125-preregistration.md` has no removed line. |
+| 2 | **Holds.** Amendment items in sections 3.7 to 3.15 number 1 to 41, each once. |
+| 3 | **Holds.** With whitespace and the blockquote marks normalised, amendment 40's first paragraph equals comment 7047937649's proposed text. Amendment 39's equals comment 7047051597's with the one sentence removed, and amendment 39 quotes that sentence. |
+| 4 | **Holds.** Section 2 gains three rows (39, 40, 41); sections 3.15 and 6.5 are appended; nothing above them changes (criterion 1). |
+| 5 | **Holds.** `check_ids.py`: no duplicate or colliding identifier. `ruff check .` and `ruff format --check .` are clean. No file under `src/`, `scripts/` or `tests/` differs from `main`. |
+| 6 | **Holds.** Commits `1ec698f8`, `883c061b`, `609fc67b`, `cfe6353f` and `0971c143`, and `calibration-data` `5d958ab2`, resolve in this repository. The first four are on PR #142's branch, not yet on `main`. Comments 7047051597, 7047937649 and 7102582590 resolve on issue #125, and PR #149 is merged. |
+
+Not done here: the test suite was not run, since no code, test or package file changes, so CI on the PR is its record.
+Bengisu's answer on amendment 39's power question is still owed. The evidence paths that amendment 41 cites
+(`day-15-2026-11-25/`) exist only on PR #142's branch until it merges.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590
