@@ -13,6 +13,7 @@ rounding error of about ``2 n eps max|c|``; ``_tolerance`` allows 32 times that.
 """
 
 import csv
+import decimal
 import itertools
 import math
 import runpy
@@ -250,7 +251,11 @@ def test_wu_mendel_2019_worked_example() -> None:
     half_unit = 5e-5
 
     y_l, y_r = karnik_mendel_type_reduce(lower, upper, values)
-    assert (y_l, y_r) == exhaustive_type_reduce(lower, upper, values)
+    # Within the stated tolerance, not bit for bit: since 2026-12-01 the exhaustive route is
+    # exact and rounded once, and the iterative route is float (it differed in the last bit).
+    exhaustive_l, exhaustive_r = exhaustive_type_reduce(lower, upper, values)
+    assert abs(y_l - exhaustive_l) <= _tolerance(values)
+    assert abs(y_r - exhaustive_r) <= _tolerance(values)
     assert abs(y_l - -0.8846) <= half_unit
     assert abs(y_r - 0.0058) <= half_unit
     assert abs(nie_tan_reduce(lower, upper, values) - -0.4794) <= half_unit
@@ -1005,3 +1010,88 @@ def test_weighted_average_is_unchanged_where_the_old_formula_was_finite() -> Non
         scaled = weights / float(weights.max())
         old = float(scaled @ values) / float(scaled.sum())
         assert _weighted_average(weights, values) == old
+
+
+# --- @BurakOztekin's review of ae8d2bf9 (2026-11-20): the reference is exact ----------------------
+# docs/implementations/2026-12-01-issue-61-pr143-exact-reference.md. The exhaustive route's averages
+# are exact rationals rounded once; the iterative route, BMM and Nie-Tan stay float, as ADR-011 studies
+# them. Expectations here come from 1000-digit Decimal, independent of the Fraction the script uses.
+
+REVIEW_CASES = (
+    pytest.param([1.0] * 5, [1.0] * 5, [1e308, 1e308, -1e308, -1e308, 1.0], 0.2, id="cancelling"),
+    pytest.param([1e-200, 1e200], [1e-200, 1e200], [1e308, 0.0], 1e-92, id="weights-1e-200-1e200"),
+)
+
+
+def _decimal_average(weights: npt.ArrayLike, values: npt.ArrayLike) -> float:
+    """``sum w c / sum w`` to 1000 significant digits, then the nearest double."""
+    with decimal.localcontext() as context:
+        context.prec = 1000
+        w = [decimal.Decimal(float(x)) for x in np.asarray(weights, dtype=np.float64)]
+        c = [decimal.Decimal(float(x)) for x in np.asarray(values, dtype=np.float64)]
+        numerator = sum((wi * ci for wi, ci in zip(w, c, strict=True)), decimal.Decimal(0))
+        return float(numerator / sum(w, decimal.Decimal(0)))
+
+
+def _extreme_boxes(
+    seed: int, *, degenerate: bool
+) -> list[tuple[FloatArray, FloatArray, FloatArray]]:
+    """Firing from 1e-300 to 1e300 and values of either sign from 1e-300 to 1e308."""
+    rng = np.random.default_rng(seed)
+    boxes = []
+    for n_rules in RULE_COUNTS:
+        for _ in range(40):
+            upper = 10.0 ** rng.uniform(-300.0, 300.0, n_rules)
+            lower = upper.copy() if degenerate else upper * rng.uniform(0.0, 1.0, n_rules)
+            values = rng.choice([-1.0, 1.0], n_rules) * 10.0 ** rng.uniform(-300.0, 308.0, n_rules)
+            boxes.append((lower, upper, values))
+    return boxes
+
+
+DEGENERATE_EXTREME_BOXES = _extreme_boxes(20261201, degenerate=True)
+EXTREME_BOXES = _extreme_boxes(20261202, degenerate=False)
+
+
+@pytest.mark.parametrize(("lower", "upper", "values", "expected"), REVIEW_CASES)
+def test_the_reference_is_exact_on_the_review_inputs(
+    lower: list[float], upper: list[float], values: list[float], expected: float
+) -> None:
+    """The review's two inputs: the reference returned (0.0, 0.0) on both at ae8d2bf9."""
+    assert _decimal_average(lower, values) == expected
+    assert exhaustive_type_reduce(lower, upper, values) == (expected, expected)
+
+
+@pytest.mark.parametrize("index", range(len(DEGENERATE_EXTREME_BOXES)))
+def test_on_a_degenerate_footprint_both_endpoints_are_the_exact_average(index: int) -> None:
+    """Criterion 2: with lower == upper the band is one point, the exact average, rounded once."""
+    lower, upper, values = DEGENERATE_EXTREME_BOXES[index]
+    exact = _decimal_average(lower, values)
+    assert exhaustive_type_reduce(lower, upper, values) == (exact, exact)
+
+
+@pytest.mark.parametrize("index", range(len(EXTREME_BOXES)))
+def test_the_reference_is_the_correctly_rounded_exact_band(index: int) -> None:
+    """Criterion 3: bit for bit the rounded min and max over all 2^n vertices (another algorithm)."""
+    lower, upper, values = EXTREME_BOXES[index]
+    exact_l, exact_r = _exact_vertex_extremes(lower, upper, values)
+    assert exhaustive_type_reduce(lower, upper, values) == (float(exact_l), float(exact_r))
+
+
+@pytest.mark.parametrize(("lower", "upper", "values", "expected"), REVIEW_CASES)
+def test_the_float_routes_stay_within_the_stated_tolerance_on_the_review_inputs(
+    lower: list[float], upper: list[float], values: list[float], expected: float
+) -> None:
+    """Criterion 4: the float routes' promise is 64 R eps max|c|, which these inputs make wide.
+
+    This held at ae8d2bf9 too; it records the float routes' limits on the review's inputs, by the
+    bound and not by literals, which can differ by platform.
+    """
+    tolerance = _tolerance(np.asarray(values, dtype=np.float64))
+    y_l, y_r = karnik_mendel_type_reduce(lower, upper, values)
+    for name, y in (
+        ("karnik-mendel y_l", y_l),
+        ("karnik-mendel y_r", y_r),
+        ("bmm", bmm_half_reduce(lower, upper, values)),
+        ("nie-tan", nie_tan_reduce(lower, upper, values)),
+    ):
+        assert abs(y - expected) <= tolerance, name
