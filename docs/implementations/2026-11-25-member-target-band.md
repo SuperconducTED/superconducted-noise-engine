@@ -88,3 +88,44 @@ step, and it waits on Bengisu's answer.
 
 #161 and comment 7102611064; #64 and PR #155 (`docs/implementations/2026-11-09-issue-64-pr-a1-perturbation-and-band.md`);
 `docs/evidence/persistence-band/README.md` section 2; skill lessons L-042, L-086 and L-100.
+
+## Results, 2026-12-01 (laptop, provisional)
+
+Appended; the plan above is not edited. Its status line was written before the code; the tests and the code followed
+on 2026-11-25, in this order:
+
+| Commit | What it holds |
+| --- | --- |
+| `217e04ed`, `3f4d89d1` | The tests, before the script. The second adapts criterion 6, see below. |
+| `28218c0b` | `scripts/fuzzy_band_members.py`. |
+| `6f11973e` | The mutation script, before its run. |
+| `49835514` | The mutation run. |
+| `eb4c7bc4` | The probe behind the plan's timing table, committed from its throwaway copy. |
+
+On 2026-12-01 `main` (`95886511`, PR #164's records only) was merged in as `8555d2a4`. The gates and the suite ran on
+a clean clone of that merge, with the exact pins (Python 3.12.10) and `superconducted.__file__` inside the clone.
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** The identity member's `crisp_params[:2]` equals `ProbabilityClip` of the trainer's prediction within rtol 1e-12, on a rule base fitted by `HybridANFISTrainer`; a rule base without two outputs is refused (`test_identity_member_matches_the_trainers_prediction`, `test_a_rule_base_without_two_outputs_is_refused`). |
+| 2 | **Holds.** `member_targets` equals the members' own `crisp_params[:2]`, and one seed gives one ensemble even when reused (`test_member_targets_are_the_members_own_crisp_params`, `test_one_seed_gives_one_ensemble_even_when_reused`). |
+| 3 | **Holds.** `target_band` equals `numpy.quantile` per component, for both methods tested, and a control table shows that the edge test can fail. It refuses `N < 2`, `alpha` outside `[0, 0.5)`, an unknown method, non-finite values and values outside `[0, 1]`. Its arrays are read-only copies. |
+| 4 | **Holds.** Members at 0 and at 1 are both counted, per component. |
+| 5 | **Holds.** The centre is the archive-unit extractor's output; a centre in other units is refused by the engine; a vanishing jitter reproduces the trainer's point. |
+| 6 | **Holds, as adapted before the script.** The committed fixture has no `configuration` section at all, so "the same fixture with `configuration` null" could not be the live case. `3f4d89d1`, still before the script, builds a stand-in live document and checks that both build the same members. The test asserts the fixture still has no such section. |
+| 7 | **Holds.** The tests read the committed fixture of 2026-05-13 or synthetic data, and the fixture loader asserts the fixture is dated before 2026-09-01. |
+| 8 | **Holds.** 14 mutants and a control, predictions committed first (`6f11973e`): 13 killed, 1 survived as predicted, and the control a harness error (pytest exit 2), as predicted; none against the prediction (`mutate.out.txt`). The survivor is M14, the finite check dropped, predicted equivalent: `numpy.quantile` returns NaN for a column holding NaN, which `TargetBand` refuses as not finite, and an infinity fails the `[0, 1]` check first. |
+| 9 | **Holds.** ruff, `ruff format --check` (153 files), `mypy --strict` (52 source files, `scripts/` included) and `check_ids.py` are clean. `pytest tests/` gives 1,466 passed, none failed or skipped, which is `main`'s 1,439 plus this branch's 27 (`gates.txt`). |
+
+**The tests before the script.** At `3f4d89d1` the test module stops at collection with `ModuleNotFoundError` for
+`scripts.fuzzy_band_members` (pytest exit 2; `tests-before-script.txt`, run on 2026-12-01). Every test is new
+behaviour, so none could pass. It is a collection error, not 27 failing assertions.
+
+**Not done here.**
+
+- The conformal step, and Bengisu's proposals on the six open points of #161, before the pre-registration commit.
+- The scoring script, which reads the archive and the ladder rows, after that commit.
+- The correction on #161 that this plan says is owed (comment 7102611064 says nothing on `main` returns per-member
+  `(gamma, lambda)`), which waits on Mert's word.
+- NC-021 at this branch's merge, under Rule 6.
+- Burak's desktop run.
