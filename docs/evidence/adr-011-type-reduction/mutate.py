@@ -2,20 +2,37 @@
 
 Usage, from the repository root:
     PYTHONPATH=src python docs/evidence/adr-011-type-reduction/mutate.py all
+    PYTHONPATH=src python docs/evidence/adr-011-type-reduction/mutate.py --selftest
 
 Each mutant is an exact text replacement in scripts/type_reduction_discrepancy.py, or, since
 2026-11-13, in the file OTHER_TARGETS names for it. The file is copied to a backup first and
 restored from that copy after every run (never from git), and its SHA-256 is checked against
-the original before the next mutant. A mutant is KILLED when the test file fails, SURVIVED
-when it passes; a killed mutant's line names the first test that failed. A replacement that
-does not match exactly once is reported as NOT APPLIED (until 2026-11-13 this said "aborts the
-run", which the code never did): a mutant that was never applied must not be reported as a
-survivor.
+the original before the next mutant. A replacement that does not match exactly once is reported
+as NOT APPLIED (until 2026-11-13 this said "aborts the run", which the code never did): a mutant
+that was never applied must not be reported as a survivor.
+
+The rule since 2026-12-01 (@BurakOztekin's review of ``ae8d2bf9``: with an invalid
+``PYTEST_ADDOPTS`` pytest never ran, yet M1 read ``KILLED ((no output)) by ?`` and the script
+exited 0):
+
+- A mutant is KILLED only when pytest exits 1: tests were collected and some failed. Exit 0 is
+  SURVIVED. Any other exit (2 interrupted, 3 internal error, 4 usage error, 5 no tests collected)
+  is a HARNESS ERROR, because the tests did not judge the mutant.
+- pytest runs without ``-x``: with ``-x`` a collection error counts toward the first failure and
+  exits 1, so a module that does not import would read as a kill.
+- The script exits 1 unless every mutant is KILLED: a survivor, a harness error or a mutant NOT
+  APPLIED fails the run. Every mutant here is predicted to be killed.
+- It refuses to start while ``PYTEST_ADDOPTS`` is set (exit 2, before any file is touched): the
+  options are this script's, and ``-x`` or an invalid option there would change what an exit
+  code means.
+- ``--selftest`` applies one mutant that stops the test module from importing, and passes only
+  when it is reported as a harness error.
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
@@ -119,12 +136,43 @@ MUTANTS: dict[str, tuple[str, str]] = {
         "    if scale == math.inf:\n",
         "    if False:\n",
     ),
+    # Review of ae8d2bf9 (2026-11-20): the exhaustive route's exact average. Each is predicted
+    # killed by the tests of 2026-12-01: the review's inputs, the degenerate footprints and the
+    # bit-for-bit comparison with exact enumeration of all 2^n vertices.
+    "M19 the left endpoint takes the float average": (
+        'y_l = min(_weighted_average_exact(_switch_vertex(lo, hi, k, "left"), c)',
+        'y_l = min(_weighted_average(_switch_vertex(lo, hi, k, "left"), c)',
+    ),
+    "M20 the right endpoint takes the float average": (
+        'y_r = max(_weighted_average_exact(_switch_vertex(lo, hi, k, "right"), c)',
+        'y_r = max(_weighted_average(_switch_vertex(lo, hi, k, "right"), c)',
+    ),
+    "M21 the exact denominator drops the last weight": (
+        "denominator = sum((Fraction(w) for w in weights.tolist()), Fraction(0))",
+        "denominator = sum((Fraction(w) for w in weights.tolist()[:-1]), Fraction(1))",
+    ),
+    "M22 each product rounded to a double before the sum": (
+        "numerator = sum((Fraction(w) * Fraction(c) for w, c in pairs), Fraction(0))",
+        "numerator = sum((Fraction(w * c) for w, c in pairs), Fraction(0))",
+    ),
+    "M23 the quotient taken in doubles": (
+        "    return float(numerator / denominator)\n",
+        "    return float(numerator) / float(denominator)\n",
+    ),
 }
 
 # Mutants of a file other than TARGET. M12 puts back the read of the column that 1b8f6089 had,
 # which skipped rows without it (second review, item b), so a file without the column passes again.
 OTHER_TARGETS: dict[str, Path] = {
     "M12 compare_sweep back to 1b8f6089's filtered read": COMPARE,
+}
+
+# The self-test's one mutant: the module stops importing, so pytest cannot collect the tests.
+SELFTEST: dict[str, tuple[str, str]] = {
+    "X00 the script does not import": (
+        "from fractions import Fraction\n",
+        "from fractions import Fraction\nimport no_such_module_x00\n",
+    ),
 }
 
 
@@ -140,8 +188,31 @@ def first_failure(stdout: str) -> str:
     return "?"
 
 
-def main(labels: list[str]) -> int:
-    chosen = list(MUTANTS) if labels == ["all"] else labels
+def classify(returncode: int) -> str:
+    """pytest's exit code: 1 is a kill, 0 a survivor, anything else a harness error."""
+    if returncode == 1:
+        return "KILLED"
+    if returncode == 0:
+        return "SURVIVED"
+    return "HARNESS ERROR"
+
+
+def exit_code(outcomes: list[str]) -> int:
+    """0 only when every mutant was killed; a survivor, harness error or NOT APPLIED fails."""
+    return 0 if outcomes and all(o.startswith("KILLED") for o in outcomes) else 1
+
+
+def main(argv: list[str]) -> int:
+    if os.environ.get("PYTEST_ADDOPTS"):
+        print(
+            "refusing to run: PYTEST_ADDOPTS is set; unset it, because this script chooses "
+            "pytest's options itself and an exit code means nothing under other options",
+            file=sys.stderr,
+        )
+        return 2
+    selftest = argv == ["--selftest"]
+    mutants = SELFTEST if selftest else MUTANTS
+    chosen = list(mutants) if selftest or argv == ["all"] else argv
     targets = sorted({OTHER_TARGETS.get(label, TARGET) for label in chosen}, key=str)
     original = {target: sha(target) for target in targets}
     backups = {target: target.with_suffix(".py.mutbak") for target in targets}
@@ -150,7 +221,7 @@ def main(labels: list[str]) -> int:
     results = []
     try:
         for label in chosen:
-            old, new = MUTANTS[label]
+            old, new = mutants[label]
             target = OTHER_TARGETS.get(label, TARGET)
             text = target.read_text(encoding="utf-8")
             if text.count(old) != 1:
@@ -158,7 +229,7 @@ def main(labels: list[str]) -> int:
                 continue
             target.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
             run = subprocess.run(
-                [sys.executable, "-m", "pytest", TESTS, "-q", "-x", "-p", "no:cacheprovider"],
+                [sys.executable, "-m", "pytest", TESTS, "-q", "-p", "no:cacheprovider"],
                 capture_output=True,
                 text=True,
             )
@@ -166,10 +237,13 @@ def main(labels: list[str]) -> int:
             if sha(target) != original[target]:
                 raise RuntimeError(f"restore failed after {label}")
             last = (run.stdout.strip().splitlines() or ["(no output)"])[-1]
-            if run.returncode != 0:
+            kind = classify(run.returncode)
+            if kind == "KILLED":
                 outcome = f"KILLED  ({last}) by {first_failure(run.stdout)}"
-            else:
+            elif kind == "SURVIVED":
                 outcome = f"SURVIVED  ({last})"
+            else:
+                outcome = f"HARNESS ERROR (pytest exit {run.returncode})  ({last})"
             results.append((label, outcome))
     finally:
         for target in targets:
@@ -180,7 +254,23 @@ def main(labels: list[str]) -> int:
     print(f"tests {TESTS}")
     for label, outcome in results:
         print(f"{label:52} {outcome}")
-    return 0
+    outcomes = [outcome for _, outcome in results]
+    if selftest:
+        passed = len(outcomes) == 1 and outcomes[0].startswith("HARNESS ERROR")
+        print(
+            "self-test passes: a run pytest could not judge is not counted as killed"
+            if passed
+            else "SELF-TEST FAILS: a broken collection was not reported as a harness error"
+        )
+        return 0 if passed else 1
+    killed = sum(o.startswith("KILLED") for o in outcomes)
+    print(
+        f"{len(outcomes)} mutants: {killed} killed, "
+        f"{sum(o.startswith('SURVIVED') for o in outcomes)} survived, "
+        f"{sum(o.startswith('HARNESS ERROR') for o in outcomes)} harness errors, "
+        f"{sum(o.startswith('NOT APPLIED') for o in outcomes)} not applied"
+    )
+    return exit_code(outcomes)
 
 
 if __name__ == "__main__":
