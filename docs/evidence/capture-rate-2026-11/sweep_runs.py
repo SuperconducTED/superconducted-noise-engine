@@ -23,6 +23,7 @@ import argparse
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
 from pathlib import Path
 
 REPO = "SuperconducTED/superconducted-noise-engine"
@@ -38,17 +39,31 @@ def sweep_line(log: str) -> tuple[str, str, str] | None:
 
 
 def scheduled_runs(repo: str, first: str, last: str) -> list[list[str]]:
-    """Every run of the workflow with ``event=schedule`` created from ``first`` to ``last``."""
+    """Every run of the workflow with ``event=schedule`` created from ``first`` to ``last``.
+
+    The API returns at most 1,000 runs for a query filtered by ``created``, so the range is asked
+    a week at a time, and a week that reaches the cap stops the script instead of being cut short.
+    """
     jq = ".workflow_runs[] | [.id, .run_started_at, .updated_at, .conclusion] | @tsv"
-    out = subprocess.run(
-        [
-            "gh", "api", "-X", "GET", f"repos/{repo}/actions/workflows/{WORKFLOW}/runs",
-            "-f", "event=schedule", "-f", f"created={first}..{last}", "-f", "per_page=100",
-            "--paginate", "--jq", jq,
-        ],
-        capture_output=True, text=True, encoding="utf-8", check=True,
-    ).stdout  # fmt: skip
-    return [line.split("\t") for line in out.splitlines() if line.strip()]
+    start, end = date.fromisoformat(first), date.fromisoformat(last)
+    seen: dict[str, list[str]] = {}
+    while start <= end:
+        stop = min(start + timedelta(days=6), end)
+        out = subprocess.run(
+            [
+                "gh", "api", "-X", "GET", f"repos/{repo}/actions/workflows/{WORKFLOW}/runs",
+                "-f", "event=schedule", "-f", f"created={start}..{stop}", "-f", "per_page=100",
+                "--paginate", "--jq", jq,
+            ],
+            capture_output=True, text=True, encoding="utf-8", check=True,
+        ).stdout  # fmt: skip
+        week = [line.split("\t") for line in out.splitlines() if line.strip()]
+        if len(week) >= 1000:
+            raise SystemExit(f"{start}..{stop}: {len(week)} runs, the API's cap; narrow the query")
+        for run in week:
+            seen[run[0]] = run
+        start = stop + timedelta(days=1)
+    return list(seen.values())
 
 
 def run_log(repo: str, run_id: str) -> str | None:
