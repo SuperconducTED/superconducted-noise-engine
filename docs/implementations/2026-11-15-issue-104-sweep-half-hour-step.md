@@ -378,3 +378,33 @@ Actions runs API, read on 2026-12-01):
 **Not changed by this section.** NC-099 to NC-101 keep their values. NC-101's note changes from "the baseline of
 #104's P1" to the pipeline-level count, beside the new row. The workflow comment, the evidence README and the PR body
 restate P1 the same way.
+
+### Results of amendment 3, 2026-12-01 (laptop, provisional)
+
+Run with the exact pins (Python 3.12.10). The commits:
+
+| Commit | What it holds |
+| --- | --- |
+| `2d9ad315` | The plan above. |
+| `35c6fc2e` | The tests. |
+| `0864c524`, `394b1074` | The code; the second makes the fetch ask a week at a time. |
+| `9baaf0d8`, `4f724d2b` | The mutation script and one retargeted mutant, both before its run. |
+| `61481c58` | The runs' outputs and P1's wording. |
+
+The suite ran on a clean clone of `61481c58`. This results commit changes only `docs/`.
+
+| # | Result |
+| --- | --- |
+| B1 | **Holds.** `sweep_line` returns the window and step for the 1 h and the 0.5 h line, behind the runner's timestamp column, and `None` for a log without it. |
+| B2 | **Holds.** On a synthetic list, a day with a listed run has a sweep, whatever its ledger rows, and a day without has none; with `--step 0.5` a 1 h sweep does not count. |
+| B3 | **Holds.** On a synthetic record and ledger, the document held only through a poll outside the listed runs is counted by the sweep-level line (1 of 5) and not by the pipeline line (0 of 5). The document in a listed run that filed a single row is not counted. |
+| B4 | **Holds.** Without `--sweep-runs`, the baseline command at `d08263a9` gives output identical to `baseline-2026-09-30_11-11.out.txt` (line endings normalised). |
+| B5 | **Holds.** At `35c6fc2e`, on the code of `184fa221`: 6 of the 7 new tests fail, each on the missing file or option. The seventh, without the flag, already held, as it should (`amendment-3-tests-before-code.txt`). |
+| B6 | **Holds.** `sweep_runs.py` for 2026-09-30 to 2026-11-19 read 949 scheduled runs and no log was unreadable. It found 51 sweep runs, one a day, all `success`, all at 1 h, and among them 2026-11-16 and 2026-11-17 with the windows above (`sweep-runs-2026-09-30_11-19.tsv`, `.out.txt`). |
+| B7 | **Holds.** `sweep_days.py` on that list finds a scheduled sweep on 51 of 51 days, 2026-10-01 to 2026-11-15 among them, so A5 holds under the new rule, and 2026-11-16 and 2026-11-17 too (`sweep-days-2026-09-30_11-19.out.txt`). |
+| B8 | **Holds.** `capture_lifetimes.py --ref d08263a9 --sweep-runs` prints the baseline's output byte for byte, then: 51 listed runs, 1,979 ledger rows inside them, and the sweep-level line **60 of 789**. 44 of the 60 are marked missed by the pipeline too, and the pipeline line is unchanged at 44 of 789 (`baseline-sweep-level-2026-09-30_11-11.out.txt`). |
+| B9 | **Holds, with one repeat under the crash rule.** The mutation run gives 21 mutants: 16 killed, 5 survived as predicted (R05 to R07, the untested fetch; C04 and C06, which the synthetic record cannot tell apart, each with its reason), no harness error and none against its prediction (`mutation-amendment-3.tsv`). ruff, `ruff format --check` (156 files), `mypy --strict` (51 source files) and `check_ids.py` are clean. The first full suite gave 1,450 passed and 2 failed, both on `MemoryError: bad allocation` inside matplotlib's renderer, with 4.5 GB of 15.6 GB free; the driver did not name the two tests (`gates-amendment-3.txt`). The suite run again on the same clone gave 1,452 passed, none failed or skipped (`suite-repeat-amendment-3.txt`). 1,452 is `main`'s 1,439 plus this PR's 13 tests. |
+
+**Not done here.** CI on the new head. Baha's re-review. P1's reading after the change. NC-021 at this PR's merge,
+under Rule 6. The pending register row's id at merge. The two `MemoryError` failures were not looked into; this
+laptop's memory failures are recorded on PR #142.
