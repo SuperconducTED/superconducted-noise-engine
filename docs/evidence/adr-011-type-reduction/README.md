@@ -262,3 +262,43 @@ reference's weighted average, which now gives a finite result on every finite in
 | `reducer_positions_and_cost.at-bede3887.out.txt` | The cost script at the first form of the fix, which shifted the values on every call: arithmetic ratio 9.0, below the committed range, so the final form shifts only on overflow. |
 | `overflow_probe.py` | The design's figures: bit identity with `0d53fc60`'s expression where it is finite, a control that can fire, and the top edge (`overflow_probe.out.txt`). |
 | `reducer_positions_and_cost.run4.out.txt` | A fourth run, at the final form: 3.4 (public) and 9.9 (arithmetic), inside runs 1 to 3's range. |
+
+## 2026-12-01: an exact reference, and a strict mutation runner (review of `ae8d2bf9`)
+
+`2026-12-01-e5410b77.tsv` is the current file. The sections above describe the earlier files and stay as written; where
+they disagree with this one, this one is current. The record is
+`docs/implementations/2026-12-01-issue-61-pr143-exact-reference.md`; the findings' section 18 has the summary.
+
+| | |
+| --- | --- |
+| **Code commit** | `e5410b77afe054a1dbd33c45bb4b89f14c57e507` (`main` merged in as `8d4ad0ba`) |
+| **Survey** | as above, `calibration-data` @ `3d1569d` |
+| **Machine** | Mert's laptop: Windows 11, Python 3.12.10, numpy 2.4.4. **Provisional**; the canonical run is Burak's desktop. |
+| **Runtime** | 290 s and 292 s for two runs (61 s before): the exhaustive route's averages are now exact rationals |
+| **SHA-256** | `2f78c26c51f00ea7165dccc5d9e0ae0c93eb82ad18a2338d269bab9180d3021f`; the two runs were byte-identical |
+
+What changed, and what did not:
+
+- **The band is exact.** The exhaustive route computes each switch vertex's average in rationals and rounds it once, so
+  each endpoint is the exact endpoint rounded to the nearest double. @BurakOztekin's review found the float average
+  returning `0.0` where the exact value was 0.2 (values `[1e308, 1e308, -1e308, -1e308, 1.0]`, equal weights) and 1e-92
+  (weights `[1e-200, 1e200]`, values `[1e308, 0.0]`).
+- **The float routes are unchanged.** The iterative route, BMM and Nie-Tan keep the float average, as ADR-011 studies
+  them. Their error stays within `64 R eps max|c|`, which on those inputs is about `1e294`, and the tests now record
+  their limits there by that bound.
+- **The data rows agree with `2026-11-11-35da0446.tsv` to rounding.** `compare_sweep.py` exits 0, with a largest
+  relative difference of 1.363e-11 (`compare-2026-12-01.txt`). `km_passes_max`, `km_passes_mean` and `km_guard_stops` are
+  unchanged in every row. The route-gap columns move in 92 rows, as they must when the reference moves in its last bits:
+  the largest `km_route_gap_max` is 8.757e-15 (8.771e-15 before, same cell) and the largest
+  `km_route_gap_over_tolerance_max` 0.0228 (0.0229). Every invariant above still holds.
+- **`mutate.py` runs 24 mutants under the strict rule.** A mutant is killed only by pytest exit 1, without `-x`; anything
+  else fails the run; the runner refuses to start while `PYTEST_ADDOPTS` is set; `--selftest` checks that a broken
+  collection is a harness error. All 24 are killed, M19 to M23 being this round's (`mutate.out.txt`), and the self-test
+  passes (`mutate.selftest.out.txt`). The run of 2026-11-20 is kept as `mutate.at-ae8d2bf9.out.txt`.
+
+| Output | What it answers |
+| --- | --- |
+| `run-2026-12-01.status.txt` | The run's stages: the mutation run, the self-test, the two sweeps and the four scripts below, in one clean clone. |
+| `file02_rule_by_point_set.py`, `survey_reversal_check.py`, `km_cycle_sensitivity.py` | Re-run at `e5410b77`: their outputs are identical to the committed ones, line for line. |
+| `reducer_positions_and_cost.at-e5410b77.out.txt` | Re-run at `e5410b77`: every line but the timings is identical to `reducer_positions_and_cost.out.txt`. The public `exhaustive_type_reduce` now costs about 455 times Nie-Tan on this run (26 before), because it is exact; the closed forms and the iterative route move only by the run-to-run spread recorded above. |
+| `tests-before-code.2026-12-01.txt` | The new tests on the code before the change: 66 failing cases. |

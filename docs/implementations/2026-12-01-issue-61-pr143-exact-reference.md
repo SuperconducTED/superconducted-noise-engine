@@ -109,3 +109,34 @@ Not changed: `_weighted_average`, the iterative route, BMM, Nie-Tan, `compare_sw
 
 PR #143, review of 2026-11-20 (CHANGES_REQUESTED, `ae8d2bf9`); #61; `docs/findings/2026-11-07-nie-tan-vs-karnik-mendel.md`;
 `docs/implementations/2026-11-20-issue-61-pr143-overflow.md`; `docs/evidence/adr-011-type-reduction/README.md`.
+
+## Results, 2026-12-01 (laptop, provisional)
+
+Laptop, exact pins (Python 3.12.10, numpy 2.4.4). The commits, each with Bengisu as co-author:
+
+| Commit | What it holds |
+| --- | --- |
+| `8d4ad0ba` | `main` (`95886511`) merged in. |
+| `5224509d` | This plan. |
+| `85a3828b` | The tests. |
+| `2ca42ada` | The exact reference. |
+| `e5410b77` | The strict runner, with M19 to M23 and their predictions, before its run. |
+
+Everything was measured at `e5410b77`, in clean clones. The results commit changes only documents and outputs.
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** The exhaustive route returns `(0.2, 0.2)` and `(1e-92, 1e-92)` on the review's two inputs, the 1000-digit `Decimal` values. |
+| 2 | **Holds.** On 200 degenerate boxes (firing from `1e-300` to `1e300`, values of either sign up to `1e308`), both endpoints equal the `Decimal`-exact average, rounded. |
+| 3 | **Holds.** On 200 such boxes that are not degenerate, the endpoints equal bit for bit the rounded min and max over all `2^n` vertices from the `Fraction` enumeration. |
+| 4 | **Holds.** On the review's inputs, KM, BMM and Nie-Tan lie within `64 R eps max|c|` of the exact value. The worked example's iterative and exhaustive endpoints agree within that tolerance, and differ in the last bit of `y_l`. |
+| 5 | **Holds.** Before the code (the script and runner of `ae8d2bf9` with `main` merged), 66 new cases fail and 620 pass: both review inputs, 19 of the 200 degenerate boxes, 38 of the 200 extreme boxes, and the 8 runner tests (`tests-before-code.2026-12-01.txt`). Criterion 4's test and the restated worked example pass there, as planned. |
+| 6 | **Holds.** 24 mutants under the strict rule (the 19 of 2026-11-20 and M19 to M23): all 24 killed, none survived, no harness error, none not applied. The script exits 0 (`mutate.out.txt`). The self-test passes, with the broken collection a harness error (`mutate.selftest.out.txt`). The runner's 8 tests run it from an empty folder. |
+| 7 | **Holds.** Two sweeps at `e5410b77`, 290 s and 292 s, are byte-identical, SHA-256 `2f78c26c...`, committed as `2026-12-01-e5410b77.tsv`. `compare_sweep.py` against `2026-11-11-35da0446.tsv` exits 0, with a largest relative difference of 1.363e-11 (`compare-2026-12-01.txt`). `km_passes_max`, `km_passes_mean` and `km_guard_stops` are unchanged in every row. The route-gap columns move in 92 rows, and their largest values are 8.757e-15 and 0.0228 (8.771e-15 and 0.0229 before). Every invariant of the file holds. |
+| 8 | **Holds, with the one exception planned for.** `file02_rule_by_point_set.py`, `survey_reversal_check.py` and `km_cycle_sensitivity.py` print exactly what they printed. `reducer_positions_and_cost.py` prints the same positions. Its public `exhaustive_type_reduce` costs about 455 times Nie-Tan on this run (26 in the committed run); the closed forms and the iterative route move within the recorded run-to-run spread (`reducer_positions_and_cost.at-e5410b77.out.txt`). No figure quoted in the findings' sections 1 to 17 moves except the exhaustive route's cost, which section 18 records. |
+| 9 | **Holds.** ruff, `ruff format --check` (160 files), `mypy --strict` (52 source files) and `check_ids.py` are clean. `pytest tests/` gives 2,125 passed, `main`'s 1,439 plus this branch's 686, with one warning: NumPy's overflow notice from the float routes on the review's first input, which the module docstring says can print (`gates-2026-12-01.txt`). |
+
+All runs are in `run-2026-12-01.status.txt`. The clone's tree was clean before and after them.
+
+**Not done here.** The manual derivation Burak's review asks for. NC-021 at the merge commit. Burak's desktop run of this
+head.

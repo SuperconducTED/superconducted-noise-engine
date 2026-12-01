@@ -465,3 +465,44 @@ this round.
 **17.4 Outside this PR.** The shipped `fuzzy/defuzzification.py` forms the same unscaled `firing * consequents` sum, and the
 `1e-322` underflow that 15.2 fixed here. Real firing strengths and consequents are far from these magnitudes; it is noted for
 an issue of its own, not changed here.
+
+
+## 18. 2026-12-01: an exact reference (review of `ae8d2bf9`)
+
+Appended; the sections above stay as written. Record: `docs/implementations/2026-12-01-issue-61-pr143-exact-reference.md`.
+
+**18.1 The finding.** @BurakOztekin's review of `ae8d2bf9` found the reference wrong on valid finite inputs.
+
+- **Cancellation.** With `lower = upper = [1.0] * 5` and values `[1e308, 1e308, -1e308, -1e308, 1.0]` the exact weighted
+  average is 0.2. The exhaustive and iterative routes returned `(0.0, 0.0)`: the shifted fallback of 17 lost the `1.0`
+  to cancellation in sorted order.
+- **Underflow.** With weights `[1e-200, 1e200]` and values `[1e308, 0.0]` the exact value is 1e-92, and every route
+  returned 0.0: dividing by the largest weight underflowed `1e-200` to zero.
+- **Why the tests passed.** Both errors lie inside the stated tolerance, `64 R eps max|c|`, about `1e294` there. The
+  reference promised an error scaled by the largest consequent, not a correctly rounded result.
+
+**18.2 The change.** The exhaustive route, which the band comes from, computes each switch vertex's average in exact
+rationals and rounds it once. Rounding to nearest is monotone, so each endpoint is the exact endpoint, correctly rounded
+(P2 of section 4 gives the switch-vertex argument). The tests check it bit for bit against exact enumeration of all
+`2^n` vertices on 200 boxes whose firing spans `1e-300` to `1e300` and whose values reach `1e308`. They also check it on
+200 degenerate boxes, and on the review's two inputs, against 1000-digit `Decimal`.
+
+**18.3 What did not change.** The iterative route, BMM and Nie-Tan stay float: they are what ADR-011 decides between. A
+spike that made every route exact changed what this file measures about them: the float cycle of section 7 and the
+guard cases disappeared, guard stops changed in 22 sweep rows, and their cost became that of rational arithmetic. On
+the review's inputs they stay within `64 R eps max|c|`, and the tests record that by the bound.
+
+**18.4 Figures.**
+
+- No figure quoted in sections 1 to 17 moves, except the exhaustive route's cost.
+- The sweep's data rows agree with `2026-11-11-35da0446.tsv` to a largest relative difference of 1.363e-11.
+- The iteration's diagnostics are unchanged in every row.
+- Iterative against exhaustive over the sweep: largest gap 8.757e-15, in the same `unit-spread` cell (8.771e-15 in
+  `2026-11-11-35da0446.tsv`; section 7's 8.743e-15 is the file of 2026-11-07).
+- `file02_rule_by_point_set.py`, `survey_reversal_check.py` and `km_cycle_sensitivity.py` print exactly what they
+  printed.
+- `reducer_positions_and_cost.py` prints the same positions. Its public `exhaustive_type_reduce` now costs about 455
+  times Nie-Tan on one run (section 6 says 8 to 12). It is the reference, not a candidate, so section 6's comparison of
+  Nie-Tan, BMM and KM is unaffected.
+
+Laptop, provisional.
