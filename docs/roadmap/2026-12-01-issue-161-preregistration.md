@@ -49,6 +49,24 @@ else: whether the article's drift claim stands.
 | Type-reduced row | none: #143 is not merged before this commit | decision 1 |
 | Per-qubit ladder | the chip band broadcast to every qubit, information only, its expected loss stated | decision 4 |
 
+### 2.1 Filled in while drafting (2026-12-01), open to review
+
+The rules below were written while drafting this document, to leave nothing to choose at scoring time. No
+decision above chose them. They bind as written unless a reviewer objects before the merge.
+
+| Section | Rule |
+| --- | --- |
+| 3 | The per-qubit ladder's broadcast chip band is taken to log space and scored as that ladder scores its bands. |
+| 4 | Until Burak agrees, the conditions on #60's fit bind this document (what it may score), not his fit. |
+| 5.2 | If no grid value reaches 80%, the largest is used and flagged. A fit pair where the re-centred band cannot be computed counts as not covered. |
+| 5.2, 5.3 | The same `r_j` serves every band built from members, the as-built row included. |
+| 5.5 | If a negative `c(t)` makes the lower edge exceed the upper, the band is the zero-width band at their midpoint. |
+| 5.5, 8 | A conformal window needs at least 20 pairs; bootstrap blocks run over calendar days; the window is `t - 30 d < t' + H <= t` with `t' >= 2026-08-10` (these three were filled in while drafting Bengisu's proposals and adopted by the lead). |
+| 6 | The resampling mechanics: `ceil(D / 3)` blocks, the first `D` days kept, each resample's statistic the sum of the row differences over the rows on the drawn days. The seed `SeedSequence(20261201)`, one child per component and horizon. |
+| 7 | The null simulation's seed, `SeedSequence(1611201)`. |
+| 8 | `Q_0.50 <= 0` is a failure cause. The 5% cap applies to the re-centred row at 24 h, in either component. |
+| 12 | The amendment rule. |
+
 ## 3. The rows
 
 **Test rows.** The `change` rows of `pairs.tsv`, at both horizons, exactly as committed. No row is selected and
@@ -126,8 +144,9 @@ For component `j`, `r_j` is the smallest value on the grid
 `{0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5}`
 
 at which the re-centred band of section 5.4, before the conformal step, covers at least 80% of the fit change pairs
-at 24 h. If no grid value reaches 80%, the largest is used and flagged. The same `r_j` is used at 168 h and for every
-band built from members.
+at 24 h. If no grid value reaches 80%, the largest is used and flagged. A fit pair where the re-centred band cannot
+be computed (section 8's causes) counts as not covered. The same `r_j` is used at 168 h and for every band built
+from members.
 
 - **An amendment to File 03 Q2a**, which asked for one scalar per arm. On the untrained engine, gamma's and lambda's
   elasticity norms differed twelvefold (`||E_k||` 53.7 against 4.55; PR-A1 acceptance). One scalar would leave one
