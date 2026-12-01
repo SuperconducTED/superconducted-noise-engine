@@ -19,12 +19,20 @@ drops a day of that selection whose covering sweep was skipped (amendment 2: the
 dated the day after it did not run, read by ``sweep_days.py``): its documents leave the selection
 and the weekly table, but stay successors for lifetimes. An excluded day outside the selection, or
 given twice, is refused. The line starting ``P1`` is the count the prediction in
-``docs/implementations/2026-11-15-issue-104-sweep-half-hour-step.md`` reads. Prints only; exits 0.
+``docs/implementations/2026-11-15-issue-104-sweep-half-hour-step.md`` read up to amendment 3: a
+document missed by the pipeline, through any path.
+
+``--sweep-runs <file>`` (amendment 3) takes ``sweep_runs.py``'s list of scheduled sweep runs and
+adds the line starting ``P1, sweep-level``, which P1 now reads: among the documents with a known
+lifetime of 0.5 h or more, those in no listed sweep's rows of the ADR-025 ledger at the same
+``--ref``. A sweep's rows are the ledger rows whose poll time falls inside a listed run, whatever
+their count. Without the flag the output does not change. Prints only; exits 0.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import statistics
 import subprocess
@@ -33,9 +41,11 @@ from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from scripts.capture_rate_analysis import parse_iso, read_ledger
 from scripts.capture_record import HELD, MISSED_BY_PIPELINE, NO_DOCUMENTS, read_capture
 
 RECORD = "health/capture.tsv"
+BACKEND = "ibm_fez"
 BUCKETS = (
     (0.0, 0.25, "under 0.25 h"),
     (0.25, 0.5, "0.25 to 0.5 h"),
@@ -68,6 +78,7 @@ def main() -> int:
     parser.add_argument(
         "--exclude-day", dest="exclude", type=date.fromisoformat, action="append", default=[]
     )
+    parser.add_argument("--sweep-runs", dest="sweep_runs", type=Path, default=None)
     args = parser.parse_args()
 
     commit = git("rev-parse", "--verify", f"{args.ref}^{{commit}}").decode().strip()
@@ -192,6 +203,37 @@ def main() -> int:
     )
     for stem in p1:
         print(f"  {stem}  lifetime {lifetime[stem]:.3f} h")
+
+    if args.sweep_runs is not None:
+        with args.sweep_runs.open(encoding="utf-8", newline="") as handle:
+            listed = list(csv.DictReader(handle, delimiter="\t"))
+        runs = [(parse_iso(r["run_started_at"]), parse_iso(r["updated_at"])) for r in listed]
+        steps = Counter(r["step_hours"] for r in listed)
+        inside = [
+            row
+            for row in read_ledger(Path("."), commit, BACKEND)
+            if any(start <= parse_iso(row.poll_time) <= end for start, end in runs)
+        ]
+        returned = {row.stem for row in inside}
+        swept = [
+            stem for stem in known if (lifetime[stem] or 0.0) >= P1_STEP and stem not in returned
+        ]
+        by_step = ", ".join(
+            f"{s} h: {n}" for s, n in sorted(steps.items(), key=lambda kv: float(kv[0]))
+        )
+        print(
+            f"\nlisted sweep runs: {len(listed)} ({by_step}); "
+            f"ledger rows inside them: {len(inside)}"
+        )
+        print(
+            "P1, sweep-level (amendment 3): in no listed sweep's ledger rows, among documents "
+            f"with a known lifetime of {P1_STEP} h or more: {len(swept)} of {p1_all}"
+        )
+        for stem in swept:
+            also = "" if held[stem] else ", missed by the pipeline too"
+            print(
+                f"  {stem}  lifetime {lifetime[stem]:.3f} h  (not in a listed sweep's rows{also})"
+            )
     return 0
 
 

@@ -1,21 +1,18 @@
-"""Issue #104, amendment 2: which UTC days had a scheduled sweep run, read from the ledger.
+"""Issue #104, amendments 2 and 3: which UTC days had a scheduled sweep, read from the sweeps' logs.
 
-    PYTHONPATH=. python docs/evidence/capture-rate-2026-11/sweep_days.py --ref <commit>
-        --runs docs/evidence/capture-rate-2026-11/scheduled-runs-2026-09-27_11-15.tsv
-        --from YYYY-MM-DD --to YYYY-MM-DD                              (cwd: the repository root)
+    python docs/evidence/capture-rate-2026-11/sweep_days.py --sweeps <file>
+        --from YYYY-MM-DD --to YYYY-MM-DD [--step 0.5]
 
-A sweep run is a ledger poll time with more than one row, the rule of
-``scripts.capture_rate_analysis.classify_polls`` (a sweep files one row per distinct document its
-window returned; an hourly poll files one). A dispatched backfill makes the same shape, so a sweep
-poll time counts as **scheduled** only when it falls inside a scheduled run of
-``calibration-poll.yml``, between that run's ``run_started_at`` and ``updated_at`` in ``--runs``
-(the Actions runs API with ``event=schedule``, saved as a file so the reading can be repeated after
-GitHub expires the history). The workflow's concurrency group serialises its runs, so a dispatch
-cannot run inside a scheduled run's interval.
+``<file>`` is ``sweep_runs.py``'s output: the scheduled runs of ``calibration-poll.yml`` whose log
+has the sweep line, with the logged window and step. A day has a scheduled sweep when a listed run
+started on it (UTC). With ``--step``, only runs whose logged step equals it count; E is read with
+``--step 0.5``.
 
 Amendment 2's rule reads this for E: day D is uncovered when the day after it, D+1, had no
-scheduled sweep, because only D+1's 48 h window covers D entirely. Prints one line per day and the
-days with none. Reads only; exits 0.
+scheduled sweep, because only D+1's 48 h window covers D entirely. Amendment 3 replaced the earlier
+reading, a ledger poll time with more than one row: a sweep whose window held a single document
+files one row, so it read as not having run (Baha's review 6043186254 on PR #156). Prints one line
+per day and the days with none. Reads only; exits 0.
 """
 
 from __future__ import annotations
@@ -26,42 +23,31 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from scripts.capture_rate_analysis import SWEEP, classify_polls, parse_iso, read_ledger
-
-
-def scheduled_intervals(path: Path) -> list[tuple[datetime, datetime]]:
-    with path.open(encoding="utf-8", newline="") as handle:
-        return [
-            (parse_iso(row["run_started_at"]), parse_iso(row["updated_at"]))
-            for row in csv.DictReader(handle, delimiter="\t")
-        ]
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--ref", required=True, help="a calibration-data commit")
-    parser.add_argument("--runs", type=Path, required=True)
+    parser.add_argument("--sweeps", type=Path, required=True)
     parser.add_argument("--from", dest="first", type=date.fromisoformat, required=True)
     parser.add_argument("--to", dest="last", type=date.fromisoformat, required=True)
-    parser.add_argument("--backend", default="ibm_fez")
+    parser.add_argument("--step", type=float, default=None)
     args = parser.parse_args()
 
-    rows = read_ledger(Path("."), args.ref, args.backend)
-    sizes: dict[str, int] = defaultdict(int)
-    for row in rows:
-        sizes[row.poll_time] += 1
-    intervals = scheduled_intervals(args.runs)
-    by_day: dict[date, list[tuple[str, int]]] = defaultdict(list)
-    for poll, kind in classify_polls(rows).items():
-        when = parse_iso(poll)
-        if kind == SWEEP and any(start <= when <= end for start, end in intervals):
-            by_day[when.date()].append((when.strftime("%H:%M:%S"), sizes[poll]))
-    print(f"calibration-data {args.ref}; {len(rows)} ledger rows; {len(intervals)} scheduled runs")
+    with args.sweeps.open(encoding="utf-8", newline="") as handle:
+        runs = list(csv.DictReader(handle, delimiter="\t"))
+    kept = [run for run in runs if args.step is None or float(run["step_hours"]) == args.step]
+    by_day: dict[date, list[str]] = defaultdict(list)
+    for run in kept:
+        started = datetime.fromisoformat(run["run_started_at"].replace("Z", "+00:00"))
+        by_day[started.date()].append(
+            f"{started:%H:%M:%S} ({run['step_hours']} h) window {run['window_start']} .. "
+            f"{run['window_end']}"
+        )
+    only = "" if args.step is None else f"; step {args.step:g} h only"
+    print(f"{args.sweeps.name}: {len(runs)} sweep runs listed{only}")
     days = [args.first + timedelta(days=k) for k in range((args.last - args.first).days + 1)]
     for day in days:
         found = sorted(by_day.get(day, []))
-        text = ", ".join(f"{t} ({n} rows)" for t, n in found) or "none"
-        print(f"{day}  scheduled sweep: {text}")
+        print(f"{day}  scheduled sweep: {', '.join(found) or 'none'}")
     without = [str(d) for d in days if d not in by_day]
     print(f"days with a scheduled sweep: {len(days) - len(without)} of {len(days)}")
     print(f"days without one: {', '.join(without) or 'none'}")
