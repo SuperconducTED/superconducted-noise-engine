@@ -1,0 +1,24 @@
+baseline: 13 passed in 5.10s
+mutant	file	prediction	outcome	matches
+R01 a fractional step is not read	sweep_runs.py	killed	killed	True
+R02 the line needs no space	sweep_runs.py	killed	killed	True
+R03 start and end swapped	sweep_runs.py	killed	killed	True
+R04 the step keeps its unit	sweep_runs.py	killed	killed	True
+R05 a failed sweep is written	sweep_runs.py	survived: the fetch is not under test; B6's run and output are its check	survived	True
+R06 weeks overlap by a day	sweep_runs.py	survived: the fetch is not under test; B6's run and output are its check	survived	True
+R07 an unread log exits 0	sweep_runs.py	survived: the fetch is not under test; B6's run and output are its check	survived	True
+D01 the step filter is dropped	sweep_days.py	killed	killed	True
+D02 a sweep is dated by its window's start	sweep_days.py	killed	killed	True
+D03 a day with none says something else	sweep_days.py	killed	killed	True
+D04 the days without are inverted	sweep_days.py	killed	killed	True
+D05 every day is counted as having one	sweep_days.py	killed	killed	True
+C01 rows outside the runs taken instead	capture_lifetimes.py	killed	killed	True
+C02 nothing counts as returned	capture_lifetimes.py	killed	killed	True
+C03 the pipeline's held stands in for the sweep	capture_lifetimes.py	killed	killed	True
+C04 the lifetime bar is dropped	capture_lifetimes.py	survived: every known lifetime in the synthetic record is 12 h; the bar removes none	survived	True
+C05 the ledger is read for another backend	capture_lifetimes.py	killed	killed	True
+C06 documents counted for rows	capture_lifetimes.py	survived: each ledger row inside the synthetic runs names a different document	survived	True
+C07 the flag's gate inverted	capture_lifetimes.py	killed	killed	True
+C08 every listed document says missed	capture_lifetimes.py	killed	killed	True
+C09 the step's unit dropped	capture_lifetimes.py	killed	killed	True
+21 mutants: 16 killed, 5 survived, 0 harness errors, 0 against the prediction

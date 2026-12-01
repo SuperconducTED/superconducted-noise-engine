@@ -61,8 +61,10 @@ on:
 #           (#104, 2026-11-15; 1 h before). Over 2026-09-30..11-11 no document
 #           that lived 1 h or more was missed, and every miss lived under 1 h
 #           (NC-100). A step s always samples a document that lives s or
-#           longer; at 1 h, 44 of the 789 documents that lived 0.5 h or more
-#           were missed (NC-101), and #104's P1 tests that 0.5 h misses none.
+#           longer; at 1 h, 60 of the 789 documents that lived 0.5 h or more
+#           were in no sweep's ledger rows (44 of them missed by the whole
+#           pipeline, NC-101), and #104's P1 (amendment 3) tests that at 0.5 h
+#           none is.
 #           CAPTURE_STEP_HOURS in calibration-health.yml must stay strictly
 #           finer (tests/test_capture_record.py). A post-outage recovery still
 #           goes through workflow_dispatch, as the input description advises.
