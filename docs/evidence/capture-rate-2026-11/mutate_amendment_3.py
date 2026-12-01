@@ -89,7 +89,13 @@ MUTANTS: tuple[Mutant, ...] = (
         'datetime.fromisoformat(run["window_start"]',
         "killed",
     ),
-    Mutant("D03 a day with none says something else", DAYS, "or 'none'}", "or '-'}", "killed"),
+    Mutant(
+        "D03 a day with none says something else",
+        DAYS,
+        "join(found) or 'none'}",
+        "join(found) or '-'}",
+        "killed",
+    ),
     Mutant(
         "D04 the days without are inverted",
         DAYS,
