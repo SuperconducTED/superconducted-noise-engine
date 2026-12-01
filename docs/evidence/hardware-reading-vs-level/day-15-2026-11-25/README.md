@@ -22,6 +22,7 @@ replaced by `<clone>` or `<python>`; nothing else is edited.
 | `gates.sh`, `gates.txt` | Criterion 48: ruff, format, mypy, `check_ids.py` and the full suite (1789 passed, 2 skipped). |
 | `dry-run.status.txt`, `dry-run.compare.txt`, `dry-run.memory.txt` | Criterion 37: the dry run against `dry-run-2026-11-16/`. |
 | `rehearsal/`, `rehearsal-2/`, `rehearsal-3/` | Criterion 47's three runs, none completed: each run's stage status, memory at the start, the routine's records, the reports and `closed.json` where written, and the checker's output. |
+| `rehearsal-4/` | Criterion 47's fourth run, 2026-12-01 evening, at `cfe6353f` after a restart with the heavy applications closed: every stage exits 0 and the checker reads "all checks pass". The same files as run 3, and `memory.txt` adds the boot time, the exit codes and the memory at the end. |
 | `aer-crash-2026-12-01.txt` | The full suite on `main` @ `95886511` stopping in an access violation inside Aer, 2026-11-30 21:47:31. |
 | `pip-freeze.txt`, `pip-freeze-t1.txt` | The two venvs; they differ only by the five packages the `T1` venv adds. |
 

@@ -1319,3 +1319,54 @@ naming it. This is an observation from a failed rehearsal, not a criterion.
 rehearsal, as the table now says. Corrected in the same commit as this paragraph, before the branch was pushed: run 1
 was not on an idle machine; run 3 started with less commit headroom, not more; the `MemoryError` was raised in the
 runtime's local service, not in Aer itself; and the collected count is added to row 48.
+
+## 2026-12-01, evening: the rehearsal after a restart (run 4)
+
+Appended; nothing above is edited. This is the run the section above lists as not done: "a rehearsal on the laptop
+after a clean restart with nothing else open". It was run on the lead's word.
+
+**Conditions.**
+
+- **Boot.** The laptop last booted at 2026-12-01T15:08:41Z. Between the boot and the run, this session ran only
+  light commands (`git`, `gh`, reading files); nothing imported Qiskit or Aer.
+- **Applications.** Before the start the lead closed Chrome, Edge and WhatsApp. WD Discovery (about 250 MB) and
+  Copilot (about 160 MB) stayed running in the background. The Claude app was open, since this session runs in it.
+- **Nothing else.** Nothing of this session ran beside the rehearsal.
+- **Memory at the start:** 7.5 of 15.6 GB free, commit 24.1 of 34.6 GB free. Runs 1 to 3 started with 2.6 to 4.6 GB
+  free, and commit 6.6 and 4.0 GB free for runs 2 and 3.
+
+**The command** was runs 1 to 3's: `rehearsal-2026-11-08/rehearse_1d.sh`, then `check_rehearsal.py`. Both scripts
+were copied out of `cfe6353f` before the run, so the clone's checkout could not change a script bash was reading. The
+clean clone `C:\t1d` was checked out at `cfe6353f`, the PR's head, whose code equals `609fc67b`'s (no change under
+`scripts/`, `src/` or the rehearsal folder between them).
+
+**Result: criterion 47 holds at `cfe6353f` on the laptop (provisional).** Measured against the bar of runbook step 10
+(criterion 53's table):
+
+| Part of the bar | Run 4 |
+| --- | --- |
+| Every stage exits 0, `RUN END` | **Holds.** 18:51:26 to 19:16:20 UTC. The criterion 2 build took 4.6 minutes, day 1's morning 7, day 3's morning 9.2, and the day 3 score 3.9. |
+| `all checks pass`, with the same names and verdicts as the last passes | **Holds.** 66 checks, 0 FAIL. Against `day-15-2026-11-23/second-design/rehearsal.check.out.txt` (`aa4fe26f`) and `day-15-2026-11-23/rehearsal.check.out.txt` (`d62e3a60`), every name and verdict is the same. Two details differ: the T1 check's local job id, which is random per run, and the output folder in `report`'s stdout. |
+| The day-15 report equals the recorded one | **Holds.** `sealed/report.json` is byte-identical to `day-15-2026-11-23/rehearsal-report-day-15.json`, and to its unsealed copy in `jobs/sealed/`. It is `complete: true`, with `closed_unscored` two empty lists. The interim report's `closed_unscored` is `null`. |
+| `closed.json` with two empty lists | **Holds.** It is in the jobs repository's day-15 commit (`data(issue-125): morning of 2026-11-16`), with `closed_on` 2026-11-16. |
+
+- **The clone** stayed clean (no file changed).
+- **Windows' logs** hold no Application Error, hang or WER event, and no resource-exhaustion event, from 18:50 to
+  19:21 UTC. The only Application Error events since the boot are three at 15:09 to 15:10 UTC, before the run: two
+  name `HxTsr.exe`, the mail client's sync process, and the third names no application. Memory at the end: 7.8 GB
+  free, commit 24.1 GB free.
+
+**Criterion 53** now holds as a whole, on the laptop: its first part, its mutation, and the re-measure of 45 to 48.
+That last part is 45 to 48 from the section above plus this run's 47. Burak's desktop run (criterion 9) remains
+the canonical one.
+
+**What this does and does not establish.**
+
+- **The code passes on this laptop.** The rehearsal's code passes when the laptop starts with about 7.5 GB free and
+  the heavy applications closed. Runs 1 to 3, all failed, had 2.6 to 4.6 GB free, and the user's applications
+  open in all three.
+- **The cause is not established.** One pass fits memory pressure as the cause of runs 1 to 3's crashes, and
+  does not establish it. RAM, drivers and the Windows build are still not checked.
+- **The live mornings.** For the 14 mornings, the observation is this: the morning routine ran clean with the heavy
+  applications closed. Whether "close them before 06:45" becomes an operator step, and whether the laptop is fit
+  for the run at all (criterion 8), stays the lead's decision before the freeze.
