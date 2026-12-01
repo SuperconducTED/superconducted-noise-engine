@@ -99,3 +99,104 @@ def test_an_exclusion_outside_the_selection_or_given_twice_is_refused(
     assert done.returncode != 0
     assert message in done.stderr
     assert "selected documents" not in done.stdout
+
+
+# --- amendment 3: P1 counts the sweep (Baha's review 6043186254) -----------------------------------
+
+LEDGER_HEADER = "poll_time_utc\tbackend\tlast_update_date\tdecision"
+RUNS_HEADER = "run_id\trun_started_at\tupdated_at\twindow_start\twindow_end\tstep_hours"
+ONLY_POLLED = "20261118T060000000000Z"  # held through a poll outside any listed sweep
+ONE_ROW_SWEEP = "20261117T180000000000Z"  # in the rows of a listed sweep that filed only it
+
+
+@pytest.fixture(scope="module")
+def swept(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Six documents, all held, at 06:00 and 18:00 on 2026-11-16 to 2026-11-18.
+
+    The ledger has a listed sweep with three rows, a listed sweep with one row (the case of the
+    finding), and a poll outside every listed run, which alone names ``ONLY_POLLED``. The last
+    document has no successor, so five have a known lifetime (12 h each).
+    """
+    repo = tmp_path_factory.mktemp("swept")
+    rows = [HEADER]
+    stems = []
+    for k in range(3):
+        day = date(2026, 11, 16) + timedelta(days=k)
+        for hour in ("06", "18"):
+            stem = f"{day:%Y%m%d}T{hour}0000000000Z"
+            stems.append(stem)
+            rows.append(
+                "\t".join([day.isoformat(), stem, "yes", "yes", "yes", "captured", "0.25", "1"])
+            )
+    (repo / "health").mkdir()
+    (repo / "health" / "capture.tsv").write_text(
+        "\n".join(rows) + "\n", encoding="utf-8", newline="\n"
+    )
+    ledger = [LEDGER_HEADER]
+    ledger += [f"2026-11-17T13:00:00Z\tibm_fez\t{s}\tduplicate" for s in stems[:3]]
+    ledger += [f"2026-11-18T13:00:00Z\tibm_fez\t{ONE_ROW_SWEEP}\tduplicate"]
+    ledger += [f"2026-11-18T19:07:00Z\tibm_fez\t{ONLY_POLLED}\tnew"]
+    ledger += ["2026-11-18T19:07:00Z\tibm_other\t20261118T190000000000Z\tnew"]
+    (repo / "ledger").mkdir()
+    (repo / "ledger" / "2026-11.tsv").write_text(
+        "\n".join(ledger) + "\n", encoding="utf-8", newline="\n"
+    )
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "-c", "core.autocrlf=false", "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "synthetic record and ledger"], check=True)
+    runs = tmp_path_factory.mktemp("runs") / "sweep-runs.tsv"
+    runs.write_text(
+        "\n".join(
+            [
+                RUNS_HEADER,
+                "1\t2026-11-17T12:59:00Z\t2026-11-17T13:02:00Z\t2026-11-15T12:59:30Z\t2026-11-17T12:59:30Z\t0.5",
+                "2\t2026-11-18T12:59:00Z\t2026-11-18T13:02:00Z\t2026-11-16T12:59:30Z\t2026-11-18T12:59:30Z\t0.5",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return repo, runs
+
+
+def _run_swept(repo: Path, *extra: str) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+    command = [sys.executable, str(SCRIPT), "--ref", "HEAD", *extra]
+    return subprocess.run(
+        command, cwd=repo, env=env, capture_output=True, text=True, encoding="utf-8"
+    )
+
+
+def test_the_sweep_level_line_counts_what_only_a_poll_held(swept: tuple[Path, Path]) -> None:
+    """B3: held by a poll, in no listed sweep's rows: counted by P1, sweep-level, not by the pipeline line."""
+    repo, runs = swept
+    done = _run_swept(repo, "--sweep-runs", str(runs))
+    assert done.returncode == 0, done.stderr
+    assert (
+        "P1: missed among documents with a known lifetime of 0.5 h or more: 0 of 5" in done.stdout
+    )
+    assert (
+        "P1, sweep-level (amendment 3): in no listed sweep's ledger rows, among documents with a "
+        "known lifetime of 0.5 h or more: 1 of 5" in done.stdout
+    )
+    assert f"  {ONLY_POLLED}  lifetime 12.000 h  (not in a listed sweep's rows)" in done.stdout
+    assert "listed sweep runs: 2 (0.5 h: 2); ledger rows inside them: 4" in done.stdout
+
+
+def test_a_one_row_sweep_still_counts_as_the_sweep(swept: tuple[Path, Path]) -> None:
+    """B3: the finding's case; read by row count, run 2 would be a poll and its document counted."""
+    repo, runs = swept
+    done = _run_swept(repo, "--sweep-runs", str(runs))
+    assert done.returncode == 0, done.stderr
+    assert ONE_ROW_SWEEP not in done.stdout
+
+
+def test_without_sweep_runs_there_is_no_sweep_level_line(swept: tuple[Path, Path]) -> None:
+    """B4's shape on the synthetic record: the flag adds lines and changes no other."""
+    repo, _ = swept
+    done = _run_swept(repo)
+    assert done.returncode == 0, done.stderr
+    assert "sweep-level" not in done.stdout
+    assert "listed sweep runs" not in done.stdout
