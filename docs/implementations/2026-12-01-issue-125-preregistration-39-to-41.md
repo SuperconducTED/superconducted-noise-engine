@@ -104,6 +104,19 @@ script on the laptop, with the comments' text fetched from GitHub; the other cri
 | 5 | **Holds.** `check_ids.py`: no duplicate or colliding identifier. `ruff check .` and `ruff format --check .` are clean. No file under `src/`, `scripts/` or `tests/` differs from `main`. |
 | 6 | **Holds.** Commits `1ec698f8`, `883c061b`, `609fc67b`, `cfe6353f` and `0971c143`, and `calibration-data` `5d958ab2`, resolve in this repository. The first four are on PR #142's branch, not yet on `main`. Comments 7047051597, 7047937649 and 7102582590 resolve on issue #125, and PR #149 is merged. |
 
+**The code claims, read at `cfe6353f` and not run.** The six criteria check the text's form, not whether PR #142
+does what the amendments say. So after the first edit, three claims were checked against the code, and two changed the
+text (a second commit, with the criteria re-run and holding):
+
+- **40's count after day 15 has no code.** `run_score` writes `properties-at-execution.json`, and only tests read it.
+  Amendment 40 now says the count is owed before day 15's report, and section 6.5 lists it.
+- **41 holds only if the morning is not run again.** `build` refuses a day only when `job_id.txt` or `missed.json`
+  exists, and the `T1` check only when `t1-job_id.txt` exists. A morning run again inside the submission window would
+  submit a second job, which would get an id and be scored. Amendment 41 now states the no-re-run rule as the
+  operator's and says the code does not stop it. The plan's design note ("the code already behaves that way") holds
+  only with that rule.
+- **The `T1` check's tag** is `issue-125-t1-NN`, not `issue-125-job-NN`. Amendment 41 and its section 2 row now name it.
+
 Not done here: the test suite was not run, since no code, test or package file changes, so CI on the PR is its record.
 Bengisu's answer on amendment 39's power question is still owed. The evidence paths that amendment 41 cites
 (`day-15-2026-11-25/`) exist only on PR #142's branch until it merges.

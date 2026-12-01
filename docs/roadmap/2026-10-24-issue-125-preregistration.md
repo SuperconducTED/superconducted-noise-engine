@@ -61,7 +61,7 @@ draft stays unfrozen until the rest of section 6 is done.
 | Predictor implementation, the commit, for the control test | `scripts/hardware_test_predictors.py` at PR #142's merge commit, named at the freezing commit; it replaces `5c98f264` because amendment 37's control test is built in `--mode controls` | PR #142; section 3.14 | **amendment 38, 2026-11-09**; moves amendment 14's pin |
 | Day 15 is final | a job the day-15 routine cannot score (still running, or no archived file after its `t_execute`) is a failed day, never scored later or added by hand; likewise the last job's `T1` check; `closed.json` closes the run | section 3.15 | **amendment 39, 2026-12-01** (the lead's decision of 2026-11-23); open to Bengisu's objection on power until the freezing commit |
 | Where the control is read | `reading_at_execution` from the latest file at or before `t_execute` in the archive as fetched when the job is scored; a later file changes nothing; `properties-at-execution.json` compared after day 15, as a description | section 3.15 | **amendment 40, 2026-12-01** (the lead's decision of 2026-11-23) |
-| A submit that dies before its job id is written | a day with `submission.json` and no `job_id.txt`, or a `T1` check with `t1-sealed.json` and no `t1-job_id.txt`, is a failed day, never scored; the operator looks the job up by its tag and cancels it if still queued | section 3.15 | **amendment 41, 2026-12-01** (the lead's decision of 2026-12-01) |
+| A submit that dies before its job id is written | a day with `submission.json` and no `job_id.txt`, or a `T1` check with `t1-sealed.json` and no `t1-job_id.txt`, is a failed day, never scored; the morning is not run again; the operator looks the job up by its tag (`issue-125-job-NN`, or `issue-125-t1-NN` for a check) and cancels it if still queued | section 3.15 | **amendment 41, 2026-12-01** (the lead's decision of 2026-12-01) |
 
 ## 3. The four proposals
 
@@ -783,23 +783,33 @@ section 2's foot gains a row for each. The code that states them is PR #142, nam
     differs on 1, 0, 3 and 5 of them. **One limit**, read from PR #142's `run_score` at `cfe6353f`: the score does not
     record which archive commit it read. What a scoring morning held can be reconstructed from the data branch's history
     by each file's arrival time, as the evidence folder's `archive_timing.py` does.
+
+    **Not built yet.** `run_score` writes `properties-at-execution.json`, and no script reads it back (PR #142 at
+    `cfe6353f`; only its tests do). So the count after day 15 has no code. It is owed before day 15's report
+    (section 6.5). Being a description, it changes no score.
 41. **A submit that dies before its job id is written is a failed day.** A morning's `build` writes `submission.json`
     before `device.submit` and `job_id.txt` after it, so a process that dies between the two leaves the first file
     without the second, and a job tagged `issue-125-job-NN` may exist on the device. Such a day counts as a failed day in
     amendment 18's sense: it stays on the calendar with no rows, it is not scored, and it is not added by hand. The same
-    holds for a `T1` check whose `t1-sealed.json` exists without its `t1-job_id.txt`. Before the next morning's routine,
-    the operator looks the job up on IBM's service by its tag. A job still queued is cancelled. A job that ran is left as
-    it is: its results are never fetched, and its QPU time is reported with the run's costs (section 4). Nothing is
-    written into the day's folder.
+    holds for a `T1` check whose `t1-sealed.json` exists without its `t1-job_id.txt`; its tag is `issue-125-t1-NN`, with
+    `NN` the main job's number. The morning is not run again that day, as amendment 18 allows no re-runs. Before the next
+    morning's routine, the operator looks the job up on IBM's service by its tag. A job still queued is cancelled. A job
+    that ran is left as it is: its results are never fetched, and its QPU time is reported with the run's costs
+    (section 4). Nothing is written into the day's folder.
 
     This is the lead's decision of 2026-12-01. **How the code states it** (PR #142, its F6 change, at `cfe6353f`):
     - the report reads such a day `submit unconfirmed`, where at `883c061b` it read `empty`, the word for a day with no
       folder at all;
     - day 15's closure names it in `closed_unscored`, beside the days whose job has an id and no outcome;
     - the scorers score only days with an id;
-    - the morning that crashed exits non-zero, so the scheduled task's last result shows it.
+    - the morning that crashed exits non-zero, so the scheduled task's last result shows it;
+    - **it does not stop a second run.** `build` refuses a day only when `job_id.txt` or `missed.json` exists, and the
+      `T1` check refuses only when `t1-job_id.txt` exists. A morning run again inside the submission window would
+      therefore submit a second job, which would get an id and be scored. That the morning is not run again is the
+      operator's rule, not the code's.
 
-    **Why.** It is the same rule as amendment 39, and the code already behaves this way. Recovering the id by hand would
+    **Why.** It is the same rule as amendment 39, and it needs no change to the code as long as the morning is not run
+    again. Recovering the id by hand would
     keep the day, and the scores are still sealed at that point. But it would add a manual step to a protocol that has
     none, and it would need code and tests showing that a hand-written id is scored as a built one. **Seen on real
     crashes:** in two Aer rehearsals on 2026-11-30, a submit died inside `device.submit`, and the report and the closure
@@ -906,6 +916,7 @@ Appended; the tables above are not edited.
 | The offline half (PR #140) | Mert; Burak reproduced | **done**: merged as `0971c143` on 2026-11-20, with Burak's desktop record (PR #149) |
 | The submission script (PR #142) | Mert; Burak reviews and reproduces | at `cfe6353f`: Burak's two findings of 2026-11-20 fixed, F6 added, `main` merged in. The laptop results are in its record, with the rehearsal not completed on the laptop. Burak's desktop run (criterion 9) asked for on 2026-12-01 |
 | Amendments 39 to 41 | Mert; Bengisu reviews | section 3.15; 39 open to her objection on power until the freezing commit |
+| Amendment 40's count after day 15 | Mert | no code yet; owed before day 15's report, not before the freezing commit |
 | The laptop for the 14 mornings | Mert | three rehearsals at `609fc67b` did not complete on the laptop (PR #142's record); its fitness, or a second machine, is decided before the freezing commit |
 | The controls re-run at the freezing ref (proposal D, with amendment 37's test) | Mert | after PR #142 merges |
 | The IBM token in the run's clone, the data branch `data/hardware-125`, the scheduled task | Mert | to be set up on the laptop again before job 1 |
