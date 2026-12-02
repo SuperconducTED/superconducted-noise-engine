@@ -1,0 +1,6 @@
+tests/test_fuzzy_band_members.py at 3f4d89d1, the commit before the script (28218c0b); laptop, exact pins, 2026-12-01
+ImportError while importing test module 'C:\t1d-161old\tests\test_fuzzy_band_members.py'.
+E   ModuleNotFoundError: No module named 'scripts.fuzzy_band_members'
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.43s
+pytest exit 2
