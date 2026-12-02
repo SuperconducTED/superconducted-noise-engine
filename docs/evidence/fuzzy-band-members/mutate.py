@@ -89,7 +89,7 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "M08 no perturbation",
-        "        perturbation=perturbation,\n",
+        "        perturbation=_ClampedPerturbation(perturbation, extractor, domain_box),\n",
         "        perturbation=None,\n",
         "killed",
         "member_targets requires 8 distinct members",
@@ -111,7 +111,7 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
     (
         "M11 the parser's validation skipped",
         "    parsed = parse_snapshot(document, source=source)\n",
-        '    parsed = type("P", (), {"backend_name": str(document["backend"])})\n',
+        '    parsed = parse_snapshot({**document, "properties": {"qubits": []}}, source=source)\n',
         "killed",
         "test_snapshot_from_document_applies_the_parsers_validation",
     ),

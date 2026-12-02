@@ -129,3 +129,19 @@ behaviour, so none could pass. It is a collection error, not 27 failing assertio
   `(gamma, lambda)`), which waits on Mert's word.
 - NC-021 at this branch's merge, under Rule 6.
 - Burak's desktop run.
+
+## PR #167 review follow-up
+
+The plan and results above describe the original implementation and its recorded runs, not this
+follow-up. `ensemble_for_state` now requires `domain_box=(lo, hi)` in archive units. The caller
+must derive it from fit rows only (#161, comment 7102611064); this helper does not read the data
+or verify that provenance. It draws and physically bounds the perturbation at the original state,
+then clamps the perturbed vector to the fit box using `ClampingFeatureExtractor` as the outer
+wrapper. Thus the member input is `clip(x + r|x| * z_k, lo, hi)`, not the original plan's
+unclamped input. The supplied bounds are validated and copied.
+
+`snapshot_from_document` now uses the parser's timestamp, including the fallback to
+`properties.last_update_date` and UTC normalization. Regression tests cover the fallback and
+normalization, an out-of-domain centre, perturbations crossing the box, and an invalid box.
+The mutation script's M08 and M11 replacements were updated for the wrapper and parsed timestamp;
+the recorded 2026-12-01 mutation output remains evidence of the original run only.

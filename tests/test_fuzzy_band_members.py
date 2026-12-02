@@ -34,7 +34,7 @@ from superconducted.calibration.features import (
 )
 from superconducted.calibration.loader import CalibrationParseError
 from superconducted.fuzzy.defuzzification import NieTanDefuzzifier, WeightedAverageDefuzzifier
-from superconducted.fuzzy.membership import GaussianMF, IntervalGaussianMF
+from superconducted.fuzzy.membership import GaussianMF, IntervalGaussianMF, TriangularMF
 from superconducted.fuzzy.squashing import ProbabilityClip
 from superconducted.fuzzy.tsk import TSKRule, TSKRuleBase
 from superconducted.integration.aer_factory import FuzzyNoiseModelEnsemble
@@ -71,6 +71,13 @@ def snapshot() -> CalibrationSnapshot:
 
 def _archive_x(snapshot: CalibrationSnapshot) -> npt.NDArray[np.float64]:
     return np.asarray(ArchiveUnitFeatureExtractor().extract(snapshot), dtype=np.float64)
+
+
+def _wide_domain(
+    snapshot: CalibrationSnapshot,
+) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+    x = _archive_x(snapshot)
+    return 0.1 * x, 2.0 * x
 
 
 def _fitted(snapshot: CalibrationSnapshot, *, interval: bool) -> tuple[TSKRuleBase, Defuzzifier]:
@@ -164,6 +171,7 @@ def test_a_rule_base_without_two_outputs_is_refused(snapshot: CalibrationSnapsho
             r=0.05,
             size=4,
             seed=np.random.SeedSequence(161),
+            domain_box=_wide_domain(snapshot),
         )
 
 
@@ -181,6 +189,7 @@ def test_member_targets_are_the_members_own_crisp_params(
         r=0.05,
         size=8,
         seed=np.random.SeedSequence(161),
+        domain_box=_wide_domain(snapshot),
     )
     got = member_targets(ensemble)
     expected = np.stack([member.crisp_params[:2] for member in ensemble])
@@ -208,6 +217,7 @@ def test_one_seed_gives_one_ensemble_even_when_reused(
                 r=0.05,
                 size=6,
                 seed=seed_sequence,
+                domain_box=_wide_domain(snapshot),
             )
         )
 
@@ -237,6 +247,7 @@ def test_a_vanishing_jitter_reproduces_the_trainers_point(
             r=1e-9,
             size=4,
             seed=np.random.SeedSequence(161),
+            domain_box=_wide_domain(snapshot),
         )
     )
     x = _archive_x(snapshot)
@@ -291,14 +302,16 @@ def test_a_backfilled_document_builds_the_same_members(
     assert snapshot_from_document(live, source="live").configuration is not None
 
     def members(document: dict[str, Any]) -> npt.NDArray[np.float64]:
+        state = snapshot_from_document(document, source="fixture")
         return member_targets(
             ensemble_for_state(
-                snapshot_from_document(document, source="fixture"),
+                state,
                 rule_base=rule_base,
                 defuzzifier=defuzzifier,
                 r=0.05,
                 size=4,
                 seed=np.random.SeedSequence(161),
+                domain_box=_wide_domain(state),
             )
         )
 
@@ -322,6 +335,90 @@ def test_snapshot_from_document_applies_the_parsers_validation() -> None:
     document["properties"] = ["not", "a", "dict"]
     with pytest.raises(CalibrationParseError):
         snapshot_from_document(document, source="malformed")
+
+
+@pytest.mark.parametrize("timestamp", [None, "2026-05-13T12:13:22", "2026-05-13T14:13:22+02:00"])
+def test_snapshot_timestamp_follows_parser_fallback_and_utc(timestamp: str | None) -> None:
+    document = _document()
+    if timestamp is None:
+        del document["timestamp"]
+    else:
+        document["timestamp"] = timestamp
+    snapshot = snapshot_from_document(document, source="fixture")
+    assert snapshot.timestamp == datetime(2026, 5, 13, 12, 13, 22, tzinfo=UTC)
+    assert snapshot.timestamp.tzinfo == UTC
+
+
+@pytest.mark.parametrize("outside_centre", [False, True])
+def test_members_clamp_after_perturbation(
+    snapshot: CalibrationSnapshot,
+    fitted_t1: tuple[TSKRuleBase, Defuzzifier],
+    outside_centre: bool,
+) -> None:
+    rule_base, defuzzifier = fitted_t1
+    x = _archive_x(snapshot)
+    lo, hi = (0.7 * x, 0.85 * x) if outside_centre else (0.98 * x, 1.02 * x)
+    seed = np.random.SeedSequence(161)
+    children = np.random.SeedSequence(161).spawn(8)
+    draws = np.stack(
+        [
+            x + 0.05 * np.abs(x) * np.random.default_rng(child).standard_normal(x.size)
+            for child in children
+        ]
+    )
+    assert np.all(draws > 0) and np.all(draws[:, 2] < 1)
+    assert np.any((draws < lo) | (draws > hi))
+    expected_inputs = np.clip(draws, lo, hi)
+    expected = ProbabilityClip().squash(anfis._predict(rule_base, expected_inputs))
+
+    ensemble = ensemble_for_state(
+        snapshot,
+        rule_base=rule_base,
+        defuzzifier=defuzzifier,
+        r=0.05,
+        size=8,
+        seed=seed,
+        domain_box=(lo, hi),
+    )
+    lo.fill(0.0)
+    hi.fill(1000.0)
+    got = member_targets(ensemble)
+    np.testing.assert_allclose(got, expected, rtol=PARITY_RTOL, atol=1e-14)
+
+
+def test_clamping_keeps_compact_support_members_evaluable(snapshot: CalibrationSnapshot) -> None:
+    x = _archive_x(snapshot)
+    rule_base = TSKRuleBase.from_grid(
+        per_input_mfs=[[TriangularMF(0.5 * v, 0.75 * v, v)] for v in x],
+        output_dim=2,
+    )
+    ensemble = ensemble_for_state(
+        snapshot,
+        rule_base=rule_base,
+        defuzzifier=WeightedAverageDefuzzifier(),
+        r=0.05,
+        size=8,
+        seed=np.random.SeedSequence(161),
+        domain_box=(0.7 * x, 0.8 * x),
+    )
+    assert np.array_equal(member_targets(ensemble), np.zeros((8, 2)))
+
+
+def test_invalid_fit_domain_is_refused(
+    snapshot: CalibrationSnapshot, fitted_t1: tuple[TSKRuleBase, Defuzzifier]
+) -> None:
+    rule_base, defuzzifier = fitted_t1
+    x = _archive_x(snapshot)
+    with pytest.raises(ValueError, match="strictly less"):
+        ensemble_for_state(
+            snapshot,
+            rule_base=rule_base,
+            defuzzifier=defuzzifier,
+            r=0.05,
+            size=2,
+            seed=np.random.SeedSequence(161),
+            domain_box=(x, x),
+        )
 
 
 # Criteria 3 and 4: the band, and the clip counts.

@@ -21,7 +21,8 @@ Nothing in this module reads the archive or any ladder row; the scoring script t
 after the pre-registration commit (#161, protocol item 1).
 
 No argument here has a default that the pre-registration must fix: ``alpha``, the quantile
-``method``, the member count, the jitter scale ``r`` and each state's seed are all required.
+``method``, the member count, the jitter scale ``r``, each state's seed and the fit domain are
+all required.
 """
 
 from __future__ import annotations
@@ -29,7 +30,6 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime
 from typing import Any, Final
 
 import numpy as np
@@ -39,10 +39,16 @@ from superconducted.calibration.features import ArchiveUnitFeatureExtractor
 from superconducted.calibration.loader import parse_snapshot
 from superconducted.channels.kraus import KrausChannelProjector, NoOpNormalization
 from superconducted.fuzzy.fuzzification import PostGateFuzzification
+from superconducted.fuzzy.parameterization import ClampingFeatureExtractor
 from superconducted.fuzzy.squashing import ProbabilityClip
 from superconducted.integration.aer_factory import FuzzyNoiseModelEnsemble
 from superconducted.integration.perturbation import InputVectorPerturbation
-from superconducted.interfaces import Defuzzifier, RuleBase
+from superconducted.interfaces import (
+    CalibrationFeatureExtractor,
+    Defuzzifier,
+    MemberPerturbation,
+    RuleBase,
+)
 from superconducted.types import CalibrationSnapshot
 
 #: The two targets, in the order of ``crisp_params`` (ADR-027; ``is_identity_damping``).
@@ -55,13 +61,13 @@ def snapshot_from_document(document: Mapping[str, Any], *, source: str) -> Calib
     ``parse_snapshot`` runs first, so a document it refuses raises ``CalibrationParseError``
     here too. The returned snapshot carries the document's own ``properties``, ``target`` and
     ``configuration`` (``None`` on backfilled documents) as ``training/dataset.py::_row`` does.
-    ``timestamp`` is the document's own field; it does not enter the extractor, the rule base or
-    the gate-eligibility parse, so it cannot move a member. ``source`` labels diagnostics. Pure.
+    ``timestamp`` follows the parser's fallback and UTC normalization. ``source`` labels
+    diagnostics. Pure.
     """
     parsed = parse_snapshot(document, source=source)
     return CalibrationSnapshot(
         backend=parsed.backend_name,
-        timestamp=datetime.fromisoformat(str(document["timestamp"]).replace("Z", "+00:00")),
+        timestamp=parsed.timestamp,
         schema_version=str(document.get("schema_version", "1.0.0")),
         properties=document["properties"],
         target=document.get("target"),
@@ -91,6 +97,38 @@ def _dependencies(
     }
 
 
+class _ClampedPerturbation(MemberPerturbation):
+    """Apply the fit domain after the member's physically bounded perturbation."""
+
+    def __init__(
+        self,
+        perturbation: InputVectorPerturbation,
+        extractor: CalibrationFeatureExtractor,
+        domain_box: tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]],
+    ) -> None:
+        self._perturbation = perturbation
+        clamp = ClampingFeatureExtractor(extractor, *domain_box)
+        self._lo, self._hi = clamp.domain_box
+
+    def perturb(
+        self,
+        index: int,
+        rng: np.random.Generator,
+        *,
+        feature_extractor: CalibrationFeatureExtractor,
+        rule_base: RuleBase,
+        defuzzifier: Defuzzifier,
+    ) -> tuple[CalibrationFeatureExtractor, RuleBase, Defuzzifier]:
+        extractor, rule_base, defuzzifier = self._perturbation.perturb(
+            index,
+            rng,
+            feature_extractor=feature_extractor,
+            rule_base=rule_base,
+            defuzzifier=defuzzifier,
+        )
+        return ClampingFeatureExtractor(extractor, self._lo, self._hi), rule_base, defuzzifier
+
+
 def ensemble_for_state(
     snapshot: CalibrationSnapshot,
     *,
@@ -99,12 +137,15 @@ def ensemble_for_state(
     r: float,
     size: int,
     seed: np.random.SeedSequence,
+    domain_box: tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]],
 ) -> FuzzyNoiseModelEnsemble:
     """A perturbed ensemble of ``size`` members around one state's own feature vector.
 
     The centre ``x`` is ``ArchiveUnitFeatureExtractor``'s output on ``snapshot``, bit for bit,
     because the perturbation refuses any other vector; member ``k`` sees
-    ``x + r |x| z_k`` (PR-A1). ``r`` is the dimensionless jitter scale, finite and positive.
+    ``clip(x + r |x| z_k, lo, hi)`` (PR-A1). The caller must supply ``domain_box=(lo, hi)``
+    in archive units, derived from fit rows only. Physical-bound redraw precedes domain clamping.
+    ``r`` is the dimensionless jitter scale, finite and positive.
     ``rule_base`` must have two outputs, ``(gamma, lambda)``; ``defuzzifier`` must accept its
     firing type (``WeightedAverageDefuzzifier`` for T1, ``NieTanDefuzzifier`` for IT2).
 
@@ -113,8 +154,8 @@ def ensemble_for_state(
     advanced. (The ensemble spawns its members' children from the sequence it is given, and
     spawning moves a sequence's counter.)
 
-    Raises ``ValueError`` for a rule base without exactly two outputs, and whatever
-    ``InputVectorPerturbation.relative`` and the ensemble raise for ``r`` and ``size``.
+    Raises ``ValueError`` for an invalid domain box or a rule base without exactly two outputs,
+    and whatever ``InputVectorPerturbation.relative`` and the ensemble raise for ``r`` and ``size``.
     """
     if rule_base.output_dim != len(TARGET_NAMES):
         raise ValueError(
@@ -134,7 +175,7 @@ def ensemble_for_state(
         **dependencies,
         ensemble_size=size,
         rng=np.random.default_rng(own_seed),
-        perturbation=perturbation,
+        perturbation=_ClampedPerturbation(perturbation, extractor, domain_box),
     )
 
 
