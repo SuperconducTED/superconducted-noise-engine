@@ -1,0 +1,7 @@
+16:43:19 at d11a7cb52f32892e5c618bdbaab20efc301bf971, tree: [0] changed
+16:43:19 dry run start
+17:14:28 dry run exit 0
+17:14:28 compare_dry_run exit 0
+17:14:29 byte comparison: 6 identical, 3 differ
+17:14:29 tree after the run: [0] changed
+17:14:29 RUN END

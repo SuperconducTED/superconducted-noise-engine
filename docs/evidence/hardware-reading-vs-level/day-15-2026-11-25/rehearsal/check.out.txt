@@ -1,0 +1,1 @@
+criterion 2: build at a past instant matches the dry run on the same inputs

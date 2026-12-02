@@ -1,0 +1,19 @@
+{
+  "day": "2026-11-16",
+  "job_number": 15,
+  "started": "2026-11-16T03:45:00+00:00",
+  "steps": [
+    {
+      "name": "report",
+      "exit": 3221225477
+    },
+    {
+      "name": "unseal",
+      "exit": 0
+    }
+  ],
+  "closed_unscored": {
+    "days": [],
+    "t1_checks": []
+  }
+}
