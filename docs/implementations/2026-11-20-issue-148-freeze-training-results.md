@@ -265,6 +265,6 @@ Appended; nothing above is edited. Every item of #148's "Done when" holds:
 | An implementation doc | this record |
 
 The note above that three dated documents owe an as-of line is answered in the same PR as this
-section: each now ends with a dated paragraph naming PR #162, and nothing above it is edited. The
+section: each now has a dated paragraph naming PR #162, and nothing above it is edited. The
 issue is closed by hand with a comment, because neither PR carried a closing keyword (the "No
 closing keyword" bullet above).
