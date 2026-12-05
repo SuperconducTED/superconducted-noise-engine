@@ -59,6 +59,10 @@ draft stays unfrozen until the rest of section 6 is done.
 | Minimum completed jobs | at least 10 of 14 Arm A days and 10 of 13 Arm B jobs, and three non-empty batches per arm; otherwise inconclusive | section 3.12 | **amendment 28, 2026-11-08** |
 | Readings, descriptive estimates | every outcome combination read in section 3.12's table; `c` and `s_res` registered as descriptive | section 3.12 | **amendments 29, 30, 2026-11-08** |
 | Predictor implementation, the commit, for the control test | `scripts/hardware_test_predictors.py` at PR #142's merge commit, named at the freezing commit; it replaces `5c98f264` because amendment 37's control test is built in `--mode controls` | PR #142; section 3.14 | **amendment 38, 2026-11-09**; moves amendment 14's pin |
+| Day 15 is final | a job the day-15 routine cannot score (still running, or no archived file after its `t_execute`) is a failed day, never scored later or added by hand; likewise the last job's `T1` check; `closed.json` closes the run | section 3.15 | **amendment 39, 2026-12-01** (the lead's decision of 2026-11-23); open to Bengisu's objection on power until the freezing commit |
+| Where the control is read | `reading_at_execution` from the latest file at or before `t_execute` in the archive as fetched when the job is scored; a later file changes nothing; `properties-at-execution.json` compared after day 15, as a description | section 3.15 | **amendment 40, 2026-12-01** (the lead's decision of 2026-11-23) |
+| A submit that dies before its job id is written | a day with `submission.json` and no `job_id.txt`, or a `T1` check with `t1-sealed.json` and no `t1-job_id.txt`, is a failed day, never scored; the morning is not run again; the operator looks the job up by its tag (`issue-125-job-NN`, or `issue-125-t1-NN` for a check) and cancels it if still queued | section 3.15 | **amendment 41, 2026-12-01** (the lead's decision of 2026-12-01) |
+| What a score records; IBM's read compared | `operations.json` gets the `calibration-data` commit the score read and the control file's path and time; `properties-at-execution.json` always written (the read, the error, or nothing returned); amendment 40's description counts whole days holding all five quantities for every qubit with Arm A rows, out of those days, the rest listed by reason | section 3.16 | **amendment 42, 2026-12-05** (the lead's decision of 2026-12-05, after Burak's review of `e475394e`) |
 
 ## 3. The four proposals
 
@@ -733,6 +737,128 @@ value, and the sections above are not edited.
     2,398 to 2,817 files; section 3.9's four were never the frozen ones. Laptop, provisional. The record is the stage 3
     section of `docs/implementations/2026-11-05-hardware-test-submission.md` on PR #142.
 
+### 3.15 Amendments of 2026-12-01, three cases the sections above are silent on
+
+Appended 2026-12-01, before the freezing commit and before any QPU job. None changes a threshold, a null value or a
+decision rule; each says what happens in a case the rules above do not cover. The sections above are not edited;
+section 2's foot gains a row for each. The code that states them is PR #142, merged as `413786ef` on 2026-12-05 and
+named at the freezing commit. The record is `docs/implementations/2026-12-01-issue-125-preregistration-39-to-41.md`.
+
+39. **Day 15 is final.** A job that the day-15 routine cannot score, because it is still running or because the archive
+    holds no file after its `t_execute`, counts as a failed day in amendment 18's sense: it stays on the calendar with no
+    rows, it is not scored later, and it is not added by hand. The last job's `T1` check, if it is still queued or
+    running that morning, is likewise not scored later. The sealed folder is opened on day 15, as amendment 27 says.
+
+    This is the lead's decision of 2026-11-23 (#125, comment 7102582590): option A of the question in comment
+    7047051597, whose proposed text is the paragraph above. **It stays open to @bengisucvd's objection on power until
+    the freezing commit.** If she objects, option B (the unseal waits, up to a day still to be fixed) replaces it in a
+    later amendment; with no objection, this text is frozen.
+
+    One sentence of the proposed text is left out, because the code changed after it was written: "The report lists such
+    a day as `submitted, not scored`." Since 2026-11-23 (PR #142, after Burak's review of `1ec698f8`), day 15's routine
+    writes `closed.json` in the jobs folder before it opens the sealed folder, naming each unscored day and each unscored
+    `T1` check. The day-15 report carries the same two lists as `closed_unscored`, which is null while the run is open.
+    While `closed.json` exists, both scorers refuse before they reach the archive or the device. A day 15 run again
+    repeats the report, the unseal and the commit, and scores nothing.
+
+    **Why.** The calendar decides, as in amendments 18 and 19. **What it can cost**, from comment 7047051597 (laptop,
+    provisional, no register row): had day 14 fallen on 2026-11-17, the archive's 112.4-hour gap in file time
+    (2026-11-13 16:27 to 2026-11-18 08:49 UTC) would have left jobs 11 to 14 unscorable on day 15's morning, if the
+    device had run them. S1 would keep 10 completed days, amendment 28's floor, and decide on three batches at
+    `t_{0.95,2} = 2.92` instead of `2.35`. Arm B would keep 9 of 13 jobs, below its floor of 10, and be inconclusive,
+    while S1 is still read (amendment 36). How much power S1 loses when its last batch empties is not measured.
+40. **The control is read from the archive as held at scoring.** `reading_at_execution` is the latest archived file at
+    or before `t_execute` in `calibration-data` as fetched when the job is scored. A file that reaches the archive later
+    does not change the score, and no job is scored again. Each job's `properties-at-execution.json`, IBM's historical
+    read at `t_execute`, stays unscored. After day 15 the number of days on which its values for the selected qubits
+    differ from the control's is reported, as a description and not as part of the decision.
+
+    This is the lead's decision of 2026-11-23 (comment 7102582590): option 1 of comment 7047937649, whose proposed text
+    is the paragraph above, unchanged. Added from the same option: where IBM's historical read failed, that day's file
+    holds only the error, and the day is left out of the comparison.
+
+    **The evidence**, in `docs/evidence/hardware-reading-vs-level/archive-timing-2026-11-20/` (laptop, provisional, no
+    register row). Most late files arrive in a daily bulk commit between 08:00 and 14:00 UTC, after scoring at about
+    04:00. A replay of 60 days at queue delays of about 1 minute, 2, 6 and 12 hours finds the file held at scoring
+    different from the file at the pinned commit on 4, 5, 9 and 25 days. One of the five quantities the predictors read
+    differs on 1, 0, 3 and 5 of them. **One limit**, read from PR #142's `run_score` at `cfe6353f`: the score does not
+    record which archive commit it read, and the data branch's history cannot stand in for it. *Corrected 2026-12-05,
+    after @BurakOztekin's review 6157230073:* this paragraph said a scoring morning's archive could be reconstructed from
+    that history by each file's arrival time, as `archive_timing.py` does. It cannot. That script takes a commit's
+    committer time as its files' arrival, and a commit's time is when it was made, not when a fetch could first see it.
+    For the same reason the replay above may count too few days: a file pushed after its commit's time reached a scoring
+    fetch later than the replay assumes. Its figures are not re-run. Amendment 42 makes each score record the commit it
+    read.
+
+    **Not built yet.** `run_score` writes `properties-at-execution.json`, and no script reads it back (PR #142 at
+    `cfe6353f`; only its tests do). So the count after day 15 has no code. It is owed before day 15's report
+    (section 6.5). Being a description, it changes no score.
+41. **A submit that dies before its job id is written is a failed day.** A morning's `build` writes `submission.json`
+    before `device.submit` and `job_id.txt` after it, so a process that dies between the two leaves the first file
+    without the second, and a job tagged `issue-125-job-NN` may exist on the device. Such a day counts as a failed day in
+    amendment 18's sense: it stays on the calendar with no rows, it is not scored, and it is not added by hand. The same
+    holds for a `T1` check whose `t1-sealed.json` exists without its `t1-job_id.txt`; its tag is `issue-125-t1-NN`, with
+    `NN` the main job's number. The morning is not run again that day, as amendment 18 allows no re-runs. Before the next
+    morning's routine, the operator looks the job up on IBM's service by its tag. A job still queued is cancelled. A job
+    that ran is left as it is: its results are never fetched, and its QPU time is reported with the run's costs
+    (section 4). Nothing is written into the day's folder.
+
+    This is the lead's decision of 2026-12-01. **How the code states it** (PR #142, its F6 change, at `cfe6353f`):
+    - the report reads such a day `submit unconfirmed`, where at `883c061b` it read `empty`, the word for a day with no
+      folder at all;
+    - day 15's closure names it in `closed_unscored`, beside the days whose job has an id and no outcome;
+    - the scorers score only days with an id;
+    - the morning that crashed exits non-zero, so the scheduled task's last result shows it;
+    - **it stops a second run.** *Corrected 2026-12-05:* at `cfe6353f` it did not, and this bullet said so. Since
+      @BurakOztekin's `d11a7cb5`, merged with PR #142 as `413786ef`, `build` refuses a day whose folder holds
+      `submission.json` and no `job_id.txt`, and the `T1` check refuses one with `t1-sealed.json` and no
+      `t1-job_id.txt`. Neither overwrites the files or asks the device. The no-re-run rule is now the code's as well as
+      the operator's.
+
+    **Why.** It is the same rule as amendment 39, and since `d11a7cb5` the code enforces it: a morning run again is
+    refused. Recovering the id by hand would keep the day, and the scores are still sealed at that point. But it would
+    add a manual step to a protocol that has none, and it would need code and tests showing that a hand-written id is
+    scored as a built one. **Seen on real
+    crashes:** in two Aer rehearsals on 2026-11-30, a submit died inside `device.submit`, and the report and the closure
+    named the day as above (`docs/evidence/hardware-reading-vs-level/day-15-2026-11-25/rehearsal/` and `rehearsal-2/`,
+    on PR #142; laptop, provisional).
+
+### 3.16 Amendment of 2026-12-05, what a score records and how IBM's read is compared
+
+Appended 2026-12-05, before the freezing commit and before any QPU job. It changes no threshold, null value or decision
+rule. It fixes what each score records and the rule of amendment 40's description. Section 2's foot gains its row. The
+code that states it is a follow-up PR to #142, changing `scripts/hardware_submit.py` and its tests only, named at the
+freezing commit. `scripts/hardware_test_predictors.py` does not change, so amendment 38's pin stands. The record is
+`docs/implementations/2026-12-01-issue-125-preregistration-39-to-41.md`, its 2026-12-05 section.
+
+42. **Each score records the archive it read, and IBM's read at `t_execute` is always written.**
+    - `score` writes into the job's `operations.json` the `calibration-data` commit it read (`archive_sha`). It also
+      writes the control file, the last archived file at or before `t_execute` (amendment 40), as its archive path and
+      time (`control_file`), or null when the archive holds no such file. The control can be recomputed from that commit.
+      `operations.json` is the file the data branch gets on the scoring morning (amendment 27), so the commit is
+      published that day. It carries no score.
+    - `properties-at-execution.json` is written for every scored day. It holds IBM's historical read at `t_execute`;
+      the error, when the read raises; or a marker that the read returned nothing. A scored day without the file can
+      then only come from a fault, and it is listed as one.
+    - **Amendment 40's description, after day 15.** Over the scored days (those with `operations.json`), a day is
+      *compared* when its file holds a finite value of each of the five quantities (`T1`, `T2`, `readout_error`,
+      `prob_meas0_prep1`, `prob_meas1_prep0`) for every qubit with Arm A rows that day. Both documents are read by the
+      same parser, and values are compared exactly. The figure reported is the number of compared days on which any of
+      those values differs from the control's, out of the compared days. Beside it, the scored days not compared are
+      listed by reason: nothing returned, an error, missing values, no file. This details amendment 40's sentence on a
+      failed read and does not change it in kind.
+
+    This is the lead's decision of 2026-12-05, answering @BurakOztekin's review 6157230073 of `e475394e` (PR #165).
+    For the record, it was chosen over the commit alone and over the commit plus the control's values in the sealed
+    folder. For the comparison, it was chosen over comparing whatever values a day's file holds.
+
+    **Why.** Burak's review found two gaps. The score did not record which archive it read, and that cannot be rebuilt
+    from commit times (amendment 40, corrected). And an IBM read that returns nothing left no file and no rule. The
+    commit makes the control exact to recompute, and the file's path and time let a reader check it without running
+    anything. Whole days give the description one fixed set of values per day. So whether a day differs does not
+    depend on which qubits IBM happened to return. **Not built yet:** the code (the follow-up PR, before the freezing
+    commit) and the count script (owed before day 15's report, section 6.5).
+
 ## 4. The budget
 
 The lead stated on 2026-10-24 that the QPU budget is covered. The design's usage-page check of
@@ -823,6 +949,37 @@ Appended; the tables above are not edited.
 that says they are owed is out of date. The controls re-run at the freezing ref now runs that test. Because the test
 changes the pinned predictor file, the freeze also waits on amendment 38 (section 3.14), which moves the pin to
 PR #142's merge commit.
+
+### 6.5 As of 2026-12-01
+
+Appended; the tables above are not edited.
+
+| Item | Owner | State on 2026-12-01 |
+| --- | --- | --- |
+| The offline half (PR #140) | Mert; Burak reproduced | **done**: merged as `0971c143` on 2026-11-20, with Burak's desktop record (PR #149) |
+| The submission script (PR #142) | Mert; Burak reviews and reproduces | at `cfe6353f`: Burak's two findings of 2026-11-20 fixed, F6 added, `main` merged in. The laptop results are in its record, with the rehearsal not completed on the laptop. Burak's desktop run (criterion 9) asked for on 2026-12-01 |
+| Amendments 39 to 41 | Mert; Bengisu reviews | section 3.15; 39 open to her objection on power until the freezing commit |
+| Amendment 40's count after day 15 | Mert | no code yet; owed before day 15's report, not before the freezing commit |
+| The laptop for the 14 mornings | Mert | three rehearsals at `609fc67b` did not complete on the laptop (PR #142's record); its fitness, or a second machine, is decided before the freezing commit |
+| The controls re-run at the freezing ref (proposal D, with amendment 37's test) | Mert | after PR #142 merges |
+| The IBM token in the run's clone, the data branch `data/hardware-125`, the scheduled task | Mert | to be set up on the laptop again before job 1 |
+| The second account for the daily cadence | Mert names it | before job 2 (section 5) |
+
+### 6.6 As of 2026-12-05
+
+Appended; the tables above are not edited.
+
+| Item | Owner | State on 2026-12-05 |
+| --- | --- | --- |
+| The submission script (PR #142) | Mert; Burak reviewed and reproduced | **done**: Burak's fix `d11a7cb5` and his desktop record `993fb8dc` (criterion 9 at `d11a7cb5`, run in a clean worktree with an existing environment rather than the runbook's clean clone); approved on 2026-12-02; merged as `413786ef` on 2026-12-05. Amendment 38's pin is `413786ef` |
+| Amendments 39 to 42 (PR #165) | Mert; Bengisu and Burak review | Burak's review of `e475394e` answered by the corrections in section 3.15 and by amendment 42; Bengisu's review not yet given; 39 open to her objection on power until the freezing commit |
+| Amendment 42's code | Mert; Burak reviews | a follow-up PR to #142, from `main`; not started |
+| Amendment 40's count after day 15 | Mert | no code yet; owed before day 15's report, not before the freezing commit |
+| The laptop for the 14 mornings | Mert | the fourth laptop rehearsal held at `cfe6353f` (PR #142's record, `53000227`), after a restart with the heavy applications closed; none yet at `413786ef`. Its fitness, or a second machine, and whether closing those applications is an operator step, are decided before the freezing commit |
+| The operator's step for a submit that dies (amendment 41) | Mert | written down as an operator step before the freezing commit (Burak's approval of PR #142, 2026-12-02) |
+| The controls re-run at the freezing ref (proposal D, with amendment 37's test) | Mert | unblocked by PR #142's merge; in the freezing commit |
+| The IBM token in the run's clone, the data branch `data/hardware-125`, the scheduled task | Mert | none of the three is set up, checked on 2026-12-05: no `.env` in the laptop's clones, no `data/` branch on GitHub or the laptop, no project task in Task Scheduler |
+| The second account for the daily cadence | Mert names it | before job 2 (section 5) |
 
 ## 7. Related
 
