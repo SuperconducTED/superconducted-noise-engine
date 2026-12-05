@@ -816,8 +816,9 @@ named at the freezing commit. The record is `docs/implementations/2026-12-01-iss
       the operator's.
 
     **Why.** It is the same rule as amendment 39, and since `d11a7cb5` the code enforces it: a morning run again is
-    refused. Recovering the id by hand would keep the day, and the scores are still sealed at that point. But it would add a manual step to a protocol that has
-    none, and it would need code and tests showing that a hand-written id is scored as a built one. **Seen on real
+    refused. Recovering the id by hand would keep the day, and the scores are still sealed at that point. But it would
+    add a manual step to a protocol that has none, and it would need code and tests showing that a hand-written id is
+    scored as a built one. **Seen on real
     crashes:** in two Aer rehearsals on 2026-11-30, a submit died inside `device.submit`, and the report and the closure
     named the day as above (`docs/evidence/hardware-reading-vs-level/day-15-2026-11-25/rehearsal/` and `rehearsal-2/`,
     on PR #142; laptop, provisional).
