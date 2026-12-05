@@ -827,9 +827,11 @@ named at the freezing commit. The record is `docs/implementations/2026-12-01-iss
 
 Appended 2026-12-05, before the freezing commit and before any QPU job. It changes no threshold, null value or decision
 rule. It fixes what each score records and the rule of amendment 40's description. Section 2's foot gains its row. The
-code that states it is a follow-up PR to #142, changing `scripts/hardware_submit.py` and its tests only, named at the
-freezing commit. `scripts/hardware_test_predictors.py` does not change, so amendment 38's pin stands. The record is
-`docs/implementations/2026-12-01-issue-125-preregistration-39-to-41.md`, its 2026-12-05 section.
+code that states it is a follow-up PR to #142, named at the freezing commit. It changes `scripts/hardware_submit.py`,
+its tests and the rehearsal checker, which pins the keys of `operations.json` (corrected 2026-12-06; this sentence
+first said the script and its tests only). `scripts/hardware_test_predictors.py` does not change, so amendment 38's
+pin stands. The record is `docs/implementations/2026-12-01-issue-125-preregistration-39-to-41.md`, its 2026-12-05
+section.
 
 42. **Each score records the archive it read, and IBM's read at `t_execute` is always written.**
     - `score` writes into the job's `operations.json` the `calibration-data` commit it read (`archive_sha`). It also
@@ -838,8 +840,8 @@ freezing commit. `scripts/hardware_test_predictors.py` does not change, so amend
       `operations.json` is the file the data branch gets on the scoring morning (amendment 27), so the commit is
       published that day. It carries no score.
     - `properties-at-execution.json` is written for every scored day. It holds IBM's historical read at `t_execute`;
-      the error, when the read raises; or a marker that the read returned nothing. A scored day without the file can
-      then only come from a fault, and it is listed as one.
+      the error, when the read raises (`{"error": ...}`); or the marker `{"none_returned": true}` when the read
+      returned nothing. A scored day without the file can then only come from a fault, and it is listed as one.
     - **Amendment 40's description, after day 15.** Over the scored days (those with `operations.json`), a day is
       *compared* when its file holds a finite value of each of the five quantities (`T1`, `T2`, `readout_error`,
       `prob_meas0_prep1`, `prob_meas1_prep0`) for every qubit with Arm A rows that day. Both documents are read by the

@@ -249,8 +249,16 @@ lives in the run clone's `.env`, not in `~/.qiskit`. The three were checked agai
 `data/` branch on GitHub or the laptop, no `.env` in the laptop's clones (checked for existence only), and no project
 task in Task Scheduler. The conclusion is the same, and the check is now the right one.
 
+**Corrected on 2026-12-06, after amendment 42's code was written** (branch `mert/issue-125-amendment-42-score-record`,
+plan `163b61ed`, code `d0aa58db`). Two sentences of section 3.16 changed in place. The PR changes the rehearsal
+checker too, because `check_rehearsal.py` pins the keys of `operations.json`, so "changing `scripts/hardware_submit.py`
+and its tests only" now names it. The marker is now spelled as the code writes it, `{"none_returned": true}`, beside
+`{"error": ...}`, because the count after day 15 reads those shapes. The 2026-12-05 reply on PR #165 (comment
+7445296595) repeats the first sentence; the next reply corrects it. Criteria 1 to 6 above still hold; they were
+re-checked after this edit.
+
 Not done here: the test suite was not run, since no code, test or package file changes, so CI on the PR is its record.
-Amendment 42's code is not started. Bengisu's review is still owed, including amendment 39's power question.
+Amendment 42's code was not started on 2026-12-05. Bengisu's review is still owed, including amendment 39's power question.
 
 ## Related docs
 
