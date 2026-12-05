@@ -871,3 +871,9 @@ verdict identical to the committed runs, step 3's controls identical. The baseli
 head, and its step 11 compares step 2's mutation output against `mutate_step2_seeding.at-step3-head.out.txt`,
 whose baseline predates the new test. Running steps 1 to 11 at `f7fd365d` stays valid; the review fixes
 need a short extra block at the new head. Both go in an amendment note.
+
+## As of 2026-12-01
+
+Appended; nothing above is edited. Item 5 of the value-type list above cites issue #148 as asking the
+other value types to copy and freeze their arrays. That fix is on `main`: PR #162, merged as `1869d858` on 2026-11-23, makes `TrainingDiagnostics` and `TrainingResult` keep private read-only copies of their arrays, as `TrainingSet` does. Record:
+`docs/implementations/2026-11-20-issue-148-freeze-training-results.md`.

@@ -58,3 +58,9 @@ A full `pytest -q` run collected and passed all 1,138 tests in 176.66s.
 - `docs/decisions/drafts/ADR-027-calibration-training-target.md`
 - `docs/verification/2026-09-05-issue-57-burak-desktop.md`
 - `docs/verification/2026-11-09-issue-57-followup-burak-desktop.md`
+
+## As of 2026-12-01
+
+Appended; nothing above is edited. The `types.py` fix that #148 tracked, named above, is on `main`:
+PR #162, merged as `1869d858` on 2026-11-23, makes `TrainingDiagnostics` and `TrainingResult` keep private read-only copies of their arrays, as `TrainingSet` does. NC-021 was re-measured at that merge (1439, PR #164). Record:
+`docs/implementations/2026-11-20-issue-148-freeze-training-results.md`.

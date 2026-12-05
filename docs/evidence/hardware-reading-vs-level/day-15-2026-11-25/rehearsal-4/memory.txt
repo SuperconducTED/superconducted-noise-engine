@@ -1,0 +1,5 @@
+last boot 2026-12-01T15:08:41Z
+start 2026-12-01T18:51:24Z, free memory 7.5 of 15.6 GB; commit free 24.1 of 34.6 GB
+rehearse_1d.sh exit 0
+check_rehearsal.py exit 0
+end 2026-12-01T19:19:18Z, free memory 7.8 of 15.6 GB; commit free 24.1 of 34.6 GB

@@ -1,0 +1,17 @@
+mutant	file	prediction	outcome	matches	seconds	pytest
+B01 layouts start at 1	scripts/hardware_submit.py	caught	caught: assertion	True	35.0	1 failed, 9 passed, 121 deselected in 27.16s
+B02 covered start at 1	scripts/hardware_submit.py	caught	caught: assertion	True	34.0	1 failed, 9 passed, 121 deselected in 26.48s
+B03 refusal negated	scripts/hardware_submit.py	caught	caught: crash	True	34.4	1 failed, 5 passed, 121 deselected in 26.80s
+B04 refusal dropped	scripts/hardware_submit.py	caught	caught: crash	True	40.5	1 failed, 11 passed, 121 deselected in 32.05s
+B05 refusal does not name the day	scripts/hardware_submit.py	caught	caught: assertion	True	41.8	1 failed, 11 passed, 121 deselected in 32.24s
+B06 layouts count the covered	scripts/hardware_submit.py	caught	caught: assertion	True	43.1	1 failed, 9 passed, 121 deselected in 30.47s
+B07 covered count the layouts	scripts/hardware_submit.py	caught	caught: assertion	True	37.3	1 failed, 9 passed, 121 deselected in 29.23s
+B08 layouts keep the last job only	scripts/hardware_submit.py	caught	caught: assertion	True	35.9	1 failed, 9 passed, 121 deselected in 27.94s
+B09 covered keep the last job only	scripts/hardware_submit.py	caught	caught: assertion	True	36.2	1 failed, 9 passed, 121 deselected in 28.04s
+B10 layouts field reports covered	scripts/hardware_submit.py	caught	caught: assertion	True	36.6	1 failed, 9 passed, 121 deselected in 28.35s
+B11 covered field reports layouts	scripts/hardware_submit.py	caught	caught: assertion	True	36.7	1 failed, 9 passed, 121 deselected in 28.55s
+B12 share of layouts over layouts	scripts/hardware_submit.py	caught	caught: assertion	True	39.8	1 failed, 9 passed, 121 deselected in 30.76s
+B13 share zero without a band	scripts/hardware_submit.py	caught	caught: assertion	True	39.0	1 failed, 10 passed, 121 deselected in 30.64s
+B14 share without the guard	scripts/hardware_submit.py	caught	caught: crash	True	36.6	1 failed, 4 passed, 121 deselected in 28.48s
+B15 share always None	scripts/hardware_submit.py	caught	caught: assertion	True	36.9	1 failed, 9 passed, 121 deselected in 28.54s
+B16 share guarded on covered	scripts/hardware_submit.py	caught	caught: assertion	True	36.2	1 failed, 12 passed, 121 deselected in 28.10s
