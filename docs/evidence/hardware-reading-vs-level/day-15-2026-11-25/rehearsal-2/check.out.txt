@@ -1,0 +1,50 @@
+criterion 2: build at a past instant matches the dry run on the same inputs
+pass  discriminating  [148, 132, 155, 10, 39, 147, 35, 44]
+pass  controls  [48, 112, 54, 105]
+pass  slots  12 qubits
+pass  layouts  [[85, 77, 86], [15, 14, 19], [128, 127, 129], [67, 57, 66], [135, 134, 139], [1, 0, 2]]
+pass  the archive commit is named  5828b4a29fab
+pass  the controls hash matches  
+criterion 3: the cycle over three days, the middle one absent
+  days: [{'date': '2026-11-02', 'status': 'submit unconfirmed'}, {'date': '2026-11-03', 'status': 'empty'}, {'date': '2026-11-04', 'status': 'submit unconfirmed'}]
+pass  first day declared  2026-11-02
+pass  three days on the axis  ['submit unconfirmed', 'empty', 'submit unconfirmed']
+FAIL  the outer days are scored  ['submit unconfirmed', 'empty', 'submit unconfirmed']
+pass  the middle day is empty  empty
+pass  the report is marked interim  
+  rows: {'discriminating': 0, 'control': 0}  completed days: 0
+  S1: {'row': 'too few completed days', 'reading': 'Inconclusive: nothing is read.'}
+  Arm B reading: {'row': 'Arm B inconclusive', 'reading': 'Nothing is added.'}
+  A1: rows 0, mean_d None, batches q 0, passes False, inconclusive True
+  A2: rows 0, mean_d None, batches q 0, passes False, inconclusive True
+  A3: False
+  A4: {'part_of_s1': False, 'rows': 0, 'nominal': 0.8, 'coverage': None, 'coverage_widened': None, 'mean_width': None, 'no_information_coverage': None, 'no_information_coverage_widened': None}
+  c and s_res: {'c': None, 's_res': None, 'qubit_days': 0, 'c_interval_90': None, 'c_interval_block_days': 3}
+  B: {'jobs': 0, 'completed_jobs': 0, 'minimum_jobs': 10, 'paired_spearman': {'batch_means': [None, None, None, None], 'batch_rows': [0, 0, 0, 0], 'q': 0, 'mean_of_batches': None, 't': None, 'critical': None, 'sd_zero': False, 'inconclusive': True, 'passes': False}, 'inconclusive': True, 'passes': False}
+FAIL  two completed Arm A days  0
+pass  two days are too few to decide: S1 inconclusive  too few completed days
+pass  one Arm B job is too few: Arm B inconclusive, adding nothing  0
+FAIL  A4 counts no zero-delay row  (0, 0)
+pass  no folder for the middle day  ['2026-11-02', '2026-11-04']
+pass  day 1: job number and arms  
+pass  day 3: job number and arms  
+FAIL  day 1 was scored the next morning, into the sealed folder  
+pass  day 1 has no Arm B  
+FAIL  day 3 was scored the morning after  
+FAIL  day 3 has Arm B  
+pass  the routine wrote no job on the missing day  
+FAIL  rows from both days reach the report  {'discriminating': 0, 'control': 0}
+Traceback (most recent call last):
+  File "C:\t1d\docs\evidence\hardware-reading-vs-level\rehearsal-2026-11-08\check_rehearsal.py", line 194, in <module>
+    metrics = read(day1 / "metrics.json")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t1d\docs\evidence\hardware-reading-vs-level\rehearsal-2026-11-08\check_rehearsal.py", line 56, in read
+    return json.loads(path.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\t1d-out\\rehearsal-2\\jobs\\2026-11-02\\metrics.json'

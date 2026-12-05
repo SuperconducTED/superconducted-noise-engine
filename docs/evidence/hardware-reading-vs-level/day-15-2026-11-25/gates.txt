@@ -1,0 +1,25 @@
+head 609fc67b72ec8488c3ef73486d141917a8ecaaff, tree: [0] changed
+start 2026-11-30T22:19:47Z, free memory 1.8 of 15.6 GB
+import from C:\t1d\src\superconducted\__init__.py
+All checks passed!
+GATE ruff check exit 0
+172 files already formatted
+GATE ruff format exit 0
+Success: no issues found in 54 source files
+GATE mypy exit 0
+No duplicate or colliding ADR / NC identifiers.
+GATE check_ids exit 0
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+...............................................................          [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_hardware_t1_check.py:590: could not import 'qiskit_experiments': No module named 'qiskit_experiments'
+SKIPPED [1] tests\test_hardware_t1_check.py:602: could not import 'qiskit_experiments': No module named 'qiskit_experiments'
+1789 passed, 2 skipped in 430.35s (0:07:10)
+GATE pytest exit 0
+end 2026-11-30T22:27:27Z, tree: [0] changed

@@ -1,0 +1,18 @@
+commit 33eeeabbf6c85ac81ffadb65659867ac130667b5, S00 applied to scripts/hardware_submit.py
+== mutate_f6.py's three selections (one file, two node ids)
+exit 4
+ERROR: found no collectors for <copy>\tests\test_hardware_t1_check.py::test_a_check_whose_submit_dies_is_named_by_the_closure
+ERROR: found no collectors for <copy>\tests\test_hardware_submit.py::test_a_submit_that_dies_leaves_a_day_the_report_calls_unconfirmed
+2 errors in 0.60s
+== the file alone
+exit 2
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.48s
+== one node id alone
+exit 4
+ERROR: found no collectors for <copy>\tests\test_hardware_submit.py::test_a_submit_that_dies_leaves_a_day_the_report_calls_unconfirmed
+1 error in 0.59s
+== the three files as paths, narrowed by -k
+exit 2
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!
+3 errors in 0.69s
