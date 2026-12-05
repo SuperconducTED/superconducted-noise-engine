@@ -1,0 +1,22 @@
+08:21:12 clone at e5410b77afe054a1dbd33c45bb4b89f14c57e507, tree: [0] changed
+08:21:12 mutation start
+08:28:11 mutation exit 0
+08:28:13 selftest exit 0
+08:28:13 tree after mutation: [0] changed
+08:28:13 sweep 1 start
+08:33:03 sweep 1 exit 0
+08:33:03 sweep 2 start
+08:37:55 sweep 2 exit 0
+08:37:55 sweeps 1 and 2 byte-identical
+08:37:55 sha256 2f78c26c51f00ea7165dccc5d9e0ae0c93eb82ad18a2338d269bab9180d3021f
+08:37:55 compare_sweep exit 0
+08:37:55 file02_rule_by_point_set start
+08:42:41 file02_rule_by_point_set exit 0
+08:42:41 survey_reversal_check start
+08:44:09 survey_reversal_check exit 0
+08:44:10 km_cycle_sensitivity start
+08:44:15 km_cycle_sensitivity exit 0
+08:44:15 reducer_positions_and_cost start
+08:47:32 reducer_positions_and_cost exit 0
+08:47:32 tree at the end: [0] changed
+08:47:32 RUN END
