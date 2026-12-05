@@ -1,0 +1,25 @@
+head 61481c588119e99ac4dc77d1957d13ebedecb50f, tree: [0] changed
+start 2026-12-01T05:10:37Z, free memory 4.5 of 15.6 GB
+import from C:\t1d-g156\src\superconducted\__init__.py
+All checks passed!
+GATE ruff check exit 0
+156 files already formatted
+GATE ruff format exit 0
+Success: no issues found in 51 source files
+GATE mypy exit 0
+No duplicate or colliding ADR / NC identifiers.
+GATE check_ids exit 0
+    def __init__(self, width, height, dpi):
+        super().__init__()
+    
+        self.dpi = dpi
+        self.width = width
+        self.height = height
+>       self._renderer = _RendererAgg(int(width), int(height), dpi)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       MemoryError: bad allocation
+
+C:\t1d-env\venv\Lib\site-packages\matplotlib\backends\backend_agg.py:71: MemoryError
+2 failed, 1450 passed in 247.09s (0:04:07)
+GATE pytest exit 1
+end 2026-12-01T05:14:56Z, tree: [0] changed
