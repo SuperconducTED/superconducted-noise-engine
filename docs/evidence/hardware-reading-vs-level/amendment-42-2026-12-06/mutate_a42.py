@@ -143,12 +143,17 @@ ERRORED = re.compile(r"^ERROR (\S+)", re.MULTILINE)
 
 
 def classify(code: int, stdout: str) -> str:
+    """The outcome alone; the count of ``ERROR`` lines goes in its own column.
+
+    Run 1 (`mutate_a42.run1.out.txt`) appended that count to the outcome, so the control's
+    outcome read "harness error (pytest exit 4), 1 errors" and did not equal its prediction
+    although its exit code did. Changed after run 1, before run 2.
+    """
     if code == 0:
         return "survived"
     if code == 1 and FAILED.search(stdout) and not ERRORED.search(stdout):
         return "killed"
-    errors = len(ERRORED.findall(stdout))
-    return f"harness error (pytest exit {code})" + (f", {errors} errors" if errors else "")
+    return f"harness error (pytest exit {code})"
 
 
 def main() -> int:
@@ -175,7 +180,7 @@ def main() -> int:
         print(f"the unmutated tests do not pass (pytest exit {baseline.returncode})")
         return 1
     lines = [f"baseline: {baseline.stdout.strip().splitlines()[-1].strip('= ')}"]
-    lines.append("mutant\tprediction\toutcome\tmatches\tfailing tests")
+    lines.append("mutant\tprediction\toutcome\tmatches\terrors\tfailing tests")
     outcomes: list[str] = []
     bad = 0
     for name, old, new, prediction, _why in MUTANTS:
@@ -191,7 +196,10 @@ def main() -> int:
         matches = outcome == prediction
         bad += 0 if matches else 1
         failing = sorted({test.split("::", 1)[-1] for test in FAILED.findall(done.stdout)})
-        lines.append(f"{name}\t{prediction}\t{outcome}\t{matches}\t{', '.join(failing) or '-'}")
+        errors = len(ERRORED.findall(done.stdout))
+        lines.append(
+            f"{name}\t{prediction}\t{outcome}\t{matches}\t{errors}\t{', '.join(failing) or '-'}"
+        )
         print(lines[-1], flush=True)
 
     mutants = outcomes[1:]
