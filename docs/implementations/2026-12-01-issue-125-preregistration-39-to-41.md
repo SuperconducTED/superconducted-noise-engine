@@ -227,6 +227,31 @@ description and enters no decision (amendment 40).
    unconfirmed submit. The two tests that pin this pass: `test_a_submit_that_dies_leaves_a_day_the_report_calls_unconfirmed`
    and `test_a_check_whose_submit_dies_is_named_by_the_closure`.
 
+### Results, 2026-12-05
+
+Checked on the branch after the edit (`883a19a3`, its line reflowed in the next commit), with `main` at `413786ef`
+merged in first (`db819e67`, no conflict). The comparisons in criteria 2 and 3 were made by throwaway commands on the
+laptop. The other criteria are the commands shown.
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** `git diff origin/main -- docs/roadmap/2026-10-24-issue-125-preregistration.md` has no removed line. |
+| 2 | **Holds.** Amendment items from section 3.7 to section 4 number 1 to 42, each once. |
+| 3 | **Holds.** Amendment 39 and both paragraphs of amendment 40's decision are byte-identical to `e475394e`'s. |
+| 4 | **Holds.** `git diff -U0 e475394e` has six hunks: the section-2 row for 42, section 3.15's opening sentence, amendment 40's "One limit" paragraph, amendment 41's last code bullet with its "Why" paragraph, section 3.16 and section 6.6. |
+| 5 | **Holds.** `check_ids.py`: no duplicate or colliding identifier. `ruff check .` is clean; `ruff format --check .`: 179 files already formatted. No file under `src/`, `scripts/` or `tests/` differs from `main`. |
+| 6 | **Holds.** `413786ef`, `d11a7cb5`, `993fb8dc`, `53000227`, `cfe6353f`, `e475394e` and `48ac4174` resolve in this repository. Review 6157230073 resolves on PR #165 (@BurakOztekin, CHANGES_REQUESTED, on `e475394e`). |
+| 7 | **Holds.** At `413786ef`'s code, `test_a_submit_that_dies_leaves_a_day_the_report_calls_unconfirmed` passes in the project environment, and `test_a_check_whose_submit_dies_is_named_by_the_closure` passes in the `T1` environment. One test each, laptop. |
+
+**Also corrected while writing section 6.6.** On 2026-12-05 the lead was first told, in session, that
+`data/hardware-125` was missing on the strength of a folder check. The amendment names it a data branch, and the token
+lives in the run clone's `.env`, not in `~/.qiskit`. The three were checked again as section 6.6 states. There is no
+`data/` branch on GitHub or the laptop, no `.env` in the laptop's clones (checked for existence only), and no project
+task in Task Scheduler. The conclusion is the same, and the check is now the right one.
+
+Not done here: the test suite was not run, since no code, test or package file changes, so CI on the PR is its record.
+Amendment 42's code is not started. Bengisu's review is still owed, including amendment 39's power question.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590
