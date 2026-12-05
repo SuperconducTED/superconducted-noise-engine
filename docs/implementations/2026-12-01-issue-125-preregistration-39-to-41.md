@@ -121,9 +121,116 @@ Not done here: the test suite was not run, since no code, test or package file c
 Bengisu's answer on amendment 39's power question is still owed. The evidence paths that amendment 41 cites
 (`day-15-2026-11-25/`) exist only on PR #142's branch until it merges.
 
+## 2026-12-05: Burak's review of `e475394e`, the plan before the edit
+
+**Plan, written before the pre-registration is edited again.** Results are appended below once the edit is made.
+
+### Problem / Motivation
+
+@BurakOztekin requested changes on `e475394e` (review 6157230073, 2026-12-02) on two points, and one more is owed
+because PR #142 changed after the amendments were written:
+
+1. **Amendment 40's "can be reconstructed" claim is wrong.** It says what a scoring morning held can be rebuilt from
+   the data branch's history by each file's arrival time, as `archive_timing.py` does. That script takes a commit's
+   committer time (`git log --format=@%cI`) as its files' arrival. A commit's time is when the poller made it, not
+   when a fetch could see it, so the archive a score read cannot be recovered from history. `run_score` resolves the
+   `calibration-data` commit it reads (`main`, `resolve_archive_ref`) and records none of it. Burak asks that each
+   score record its archive commit, or the compared control values, before the freeze, and that the claim be corrected.
+2. **No rule for a missing IBM read.** `run_score` writes `properties-at-execution.json` only when
+   `device.properties_at` returns a document or raises. When it returns `None`, as IBM's `backend.properties(datetime=)`
+   can, no file is written. Amendment 40 covers only the file holding an error. Burak asks for an inclusion rule and a
+   denominator covering an absent file, an error and missing values.
+3. **Amendment 41's last code bullet is stale.** It says the code "does not stop a second run". Burak's fix `d11a7cb5`,
+   merged with PR #142 as `413786ef` on 2026-12-05, makes `build` refuse a day with `submission.json` and no
+   `job_id.txt`, and the `T1` check refuse one with `t1-sealed.json` and no `t1-job_id.txt`
+   (`submit_unconfirmed`, `check_submit_unconfirmed`).
+
+**The lead's decisions, 2026-12-05** (asked in Mert's session, options as below):
+
+- **What a score records:** the `calibration-data` commit it read, and the control file's archive path and time, in
+  `operations.json`. Chosen over the commit alone and over the commit plus the control's values in the sealed folder.
+- **The comparison's rule:** strict, whole days. The scorer always writes the file (the read, the error, or a
+  "none returned" marker). A scored day is compared only when the file holds all five quantities for every qubit with
+  Arm A rows that day. The denominator is the compared days; scored days not compared are listed by reason. Chosen over
+  comparing whatever values exist.
+
+### What changes (planned)
+
+| File | Change |
+| --- | --- |
+| `docs/roadmap/2026-10-24-issue-125-preregistration.md` | Inside section 3.15, not yet on `main`: the opening sentence names PR #142's merge commit; amendment 40's "One limit" paragraph is corrected; amendment 41's last code bullet and its "Why" sentence are corrected. Appended: amendment 42 in a new section 3.16, its row in section 2's table, and section 6.6, "As of 2026-12-05". |
+| this file | This plan and its results. |
+
+No file under `src/`, `scripts/` or `tests/` changes in this PR. The code amendment 42 describes is a separate PR from
+`main`, before the freezing commit, with its own record. It changes `scripts/hardware_submit.py` and its tests only.
+The control file is the last of `collect`'s files at or before `t_execute`, which `run_score` already holds. So
+`scripts/hardware_test_predictors.py` does not change, and amendment 38's pin (PR #142's merge commit, `413786ef`)
+stands.
+
+### Implementation approach
+
+- **Corrections in place, new rules as a new amendment.** Section 3.15 is not on `main`, so its text can still be
+  corrected, as the 2026-11-08 review fixes were (`48ac4174`). The three corrections are statements of fact about the
+  code and the evidence. The two decisions are new rules, so they get a number (42), a section-2 row and the lead's
+  date, as amendment 37 did for the decisions taken in Bengisu's re-review. Amendment 40's first paragraph is the
+  lead's decided text, and it stays word for word (criterion 3 of the plan above).
+- **Amendment 40's correction** says what was wrong and why, and points at amendment 42. It keeps the evidence's
+  replay figures, saying the replay treats commit time as arrival. Files pushed later than their commit time reach a
+  scoring fetch later than the replay assumes. So the replay may count too few days on which the file held at
+  scoring differs from the pinned one. It is not re-run.
+- **Amendment 42** states the record (`archive_sha` and `control_file` in `operations.json`), the always-written
+  file, and the description's rule and denominator. It names the code as the follow-up PR and leaves the commit to the
+  freezing commit, as amendments 38 to 41 do.
+- **Section 6.6** lists what the freeze waits on as of today, appended without editing 6.5.
+
+### Mathematical / Statistical details
+
+No statistic changes. Amendment 42's description is a count. Let `S` be the scored days, those with
+`operations.json`. A day `d` in `S` is *compared* when its `properties-at-execution.json` holds a finite value for each
+of the five quantities (`T1`, `T2`, `readout_error`, `prob_meas0_prep1`, `prob_meas1_prep0`) for every qubit with Arm
+A rows on `d`. Call the compared days `C ⊆ S`. The reported figure is `k / |C|`, with `k` the number of days in `C`
+on which any of those values differs from the control's. Both documents are read by the same parser, and the
+comparison is exact. Beside it, `|S \ C|` is split by reason: none returned, error, missing values, absent. It is a
+description and enters no decision (amendment 40).
+
+### Design decisions
+
+- **The commit plus the control file, over the commit alone.** The commit alone makes the control recomputable. The
+  file's path and time cost two fields and let a reader check the recomputation without running it. **Over the
+  values in the sealed folder:** they are recomputable from the commit, and a new sealed file adds to amendment 27's
+  list for no new information.
+- **In `operations.json`.** It is the one file the jobs folder gets daily under amendment 27. So the commit is
+  published on the scoring morning, and the data branch's own history dates it. It carries no score.
+- **Strict days over partial values.** "The number of days on which its values differ" needs a fixed set of values per
+  day. With partial values, a day would differ or not depending on which qubits IBM happened to return. Strict days
+  give one denominator and list everything left out by reason.
+- **Always writing the file.** With it, an absent file can only mean the scorer never reached that step. That is
+  already a failed or unscored day, and day 15's closure names it. So the three reasons Burak lists become two that
+  the file states and one that cannot occur on a scored day. "Absent" stays in the list so that one occurring is seen,
+  not hidden.
+- **Not done here:** the count script itself. Amendment 40 already makes it owed before day 15's report, not before
+  the freeze (section 6.5). Burak agrees in the same review.
+
+### Verification (criteria, fixed before the edit)
+
+1. The pre-registration's diff against `main` only adds lines.
+2. Amendments number 1 to 42, each once.
+3. Amendment 40's first paragraph and amendment 39 are unchanged from `e475394e`.
+4. Against `e475394e`, the pre-registration changes only in four places. Inside section 3.15: its opening sentence,
+   amendment 40's "One limit" paragraph, and amendment 41's last code bullet and "Why" paragraph. Appended: section
+   3.16, the row for 42 in section 2's table, and section 6.6. Section 6.5 and everything before section 3.15 are
+   unchanged.
+5. `python scripts/check_ids.py`, `ruff check .` and `ruff format --check .` pass. `git diff origin/main --stat`
+   lists no file under `src/`, `scripts/` or `tests/`.
+6. Every commit and review cited resolves.
+7. Amendment 41's corrected bullet holds at `413786ef`. `run_build` and the `T1` check's `run_submit` refuse an
+   unconfirmed submit. The two tests that pin this pass: `test_a_submit_that_dies_leaves_a_day_the_report_calls_unconfirmed`
+   and `test_a_check_whose_submit_dies_is_named_by_the_closure`.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590
+- PR #165, @BurakOztekin's review 6157230073 of `e475394e` (2026-12-02)
 - PR #142 and `docs/implementations/2026-11-05-hardware-test-submission.md` (F6 and its 2026-12-01 results)
 - `docs/roadmap/2026-10-23-hardware-reading-vs-level-test.md` (the design)
 - `docs/evidence/hardware-reading-vs-level/archive-timing-2026-11-20/README.md`
