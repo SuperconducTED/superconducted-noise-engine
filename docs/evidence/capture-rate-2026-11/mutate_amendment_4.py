@@ -11,10 +11,10 @@ SHA-256.
 The rule is stricter than amendment 3's runner, after @BurakOztekin's finding on PR #143 and
 @BahaJarad's review 6212193815 on PR #158: a mutant is ``killed`` only when pytest exits 1 with at
 least one ``FAILED`` line and no ``ERROR`` line in its ``-rfE`` output; exit 0 is ``survived``;
-anything else is ``harness error``. The control ``C00`` mutates nothing and adds a node id that
-does not exist; its prediction is a harness error with pytest exit 4. Every mutant's prediction is
-``killed``, written before the run. The script exits 1 when the baseline fails, when any outcome
-differs from its prediction, or when a file is not restored.
+anything else is ``harness error``. The control ``C00`` mutates nothing and runs, alone, a node id
+that does not exist; its prediction is a harness error with pytest exit 4. Every mutant's
+prediction is ``killed``, written before the run. The script exits 1 when the baseline fails,
+when any outcome differs from its prediction, or when a file is not restored.
 """
 
 from __future__ import annotations
@@ -169,12 +169,15 @@ def main() -> int:
 
     env = {**os.environ, "PYTHONPATH": "src", "PYTHONIOENCODING": "utf-8", "COLUMNS": "200"}
     env.pop("PYTEST_ADDOPTS", None)
-    command = [args.python, "-m", "pytest", *TESTS, "-q", "-o", "addopts=", "-p"]
-    command += ["no:cacheprovider", "-rfE"]
+    options = ["-q", "-o", "addopts=", "-p", "no:cacheprovider", "-rfE"]
 
-    def run(extra: tuple[str, ...] = ()) -> subprocess.CompletedProcess[str]:
+    def run(selection: tuple[str, ...] = TESTS) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [*command, *extra], cwd=args.root, env=env, capture_output=True, text=True
+            [args.python, "-m", "pytest", *selection, *options],
+            cwd=args.root,
+            env=env,
+            capture_output=True,
+            text=True,
         )
 
     baseline = run()
@@ -183,6 +186,8 @@ def main() -> int:
         return 1
     lines = [f"baseline: {baseline.stdout.strip().splitlines()[-1].strip('= ')}"]
     lines.append("mutant\tfile\tprediction\toutcome\tERROR lines\tfailing tests\tmatches")
+    # The control's node id is run alone. Run 1 put it beside the two whole test files, and pytest
+    # then exited 0 without reporting it (mutation-amendment-4.run1.tsv).
     outcome, failed, errors = classify(run((CONTROL_NODE,)))
     bad = int(outcome != EXIT_4)
     lines.append(
