@@ -476,3 +476,47 @@ the skipped-sweep case and introduced two new faults.
 
 **Not changed by this section.** NC-099 to NC-101 and the pending sweep-level row (60 of 789) keep their values: the
 baseline list holds one step.
+
+### Results of amendment 4, 2026-12-07 (laptop, provisional)
+
+Run with the exact pins (Python 3.12.10). The commits:
+
+| Commit | What it holds |
+| --- | --- |
+| `6ded0268` | The plan above. |
+| `e1cceb2c` | The tests, with their output on the code of `0c2645c0` (`amendment-4-tests-before-code.txt`). |
+| `5da66757` | The code. |
+| `9b481965` | The mutation script, before its run. |
+| `45b7fb51` | Mutation run 1. |
+| `37145400` | The control's fix, before run 2. |
+| `d7c411fd` | Mutation run 2, the run of record. |
+| `a1a4e55d` | C7's output on the real list. |
+| `4b1de454` | The evidence README's amendment 4 section. |
+
+The gates ran on a clean clone of `a1a4e55d`; the commits after it change only `docs/`.
+
+| # | Result |
+| --- | --- |
+| C1 | **Holds.** On the code of `0c2645c0`, the mixed list (two 0.5 h runs and a 1 h run whose span holds the poll that alone names `20261118T060000000000Z`) gives `P1, sweep-level (amendment 3): … 0 of 5`. The 1 h run's rows hide the miss (`amendment-4-tests-before-code.txt`). |
+| C2 | **Holds.** On the code of `0c2645c0`, `sweep_days.py --step 0.5` lists the run started `2026-11-17T23:59:30Z` under 2026-11-17 and the one started `2026-11-19T23:59:50Z` under 2026-11-19, and prints no coverage line. Amendment 3's rule therefore reads 2026-11-18 as covered and 2026-11-17 as not. |
+| C3 | **Holds.** Without `--sweep-step`, the mixed list is refused: exit 2, "the listed sweep runs hold more than one step (0.5 h, 1 h); pass --sweep-step to read one of them", and no P1 line. With `--sweep-step 0.5`: `listed sweep runs: 3 (0.5 h: 2, 1 h: 1); kept at step 0.5 h: 2; ledger rows inside them: 4`, the line `P1, sweep-level (amendments 3 and 4): in no listed 0.5 h sweep's ledger rows, … 1 of 5`, and `20261118T060000000000Z` named. `--sweep-step` without `--sweep-runs` is refused. |
+| C4 | **Holds.** On finding 2's list with `--step 0.5`: 2026-11-16 and 2026-11-17 covered by the run started `2026-11-17T23:59:30Z`, both bounds met with equality; 2026-11-18 `none`; 2026-11-19 covered by the run started `2026-11-19T23:59:50Z`; "3 of 4"; "days not covered entirely: 2026-11-18". A 1 h window does not count under `--step 0.5`. |
+| C5 | **Holds.** Amendment 3's tests pass unchanged: 19 passed in the two test files, 13 of them amendment 2's and 3's. |
+| C6 | **Holds.** At `e1cceb2c`, on the code of `0c2645c0`, 5 of the 6 new tests fail, each on the missing option or line. The sixth, which pins the start-date lines that stay, already held, as it should. |
+| C7 | **Holds.** `sweep_days.py` on `sweep-runs-2026-09-30_11-19.tsv` covers every day from 2026-10-01 to 2026-11-15 whole by a logged window, 46 of 46. From 2026-09-30, 50 of 51 days are covered, and only 2026-11-19 is not: the list ends that day, so no later window could hold it. The start-date lines are identical to `sweep-days-2026-09-30_11-19.out.txt` (`sweep-days-amendment-4-2026-09-30_11-19.out.txt`). `capture_lifetimes.py --ref d08263a9 --sweep-runs` on that one-step list reprints `baseline-sweep-level-2026-09-30_11-11.out.txt` exactly (line endings normalised), 60 of 789. The exception the criterion allowed for, the P1 line's label, was not needed: without `--sweep-step` the label does not change. |
+| C8 | **Holds, on run 2.** 14 mutants and the control, every outcome as predicted (`mutation-amendment-4.run2.tsv`). The control `C00` is a harness error (pytest exit 4). The 14 mutants are killed, each with at least one `FAILED` line and no `ERROR` line. At `a1a4e55d`, in a clean clone: `ruff check` clean, `ruff format --check` 157 files formatted, `mypy --strict` no issues in 51 source files, `check_ids.py` clean. `pytest tests/` 1,458 passed, none failed or skipped, 160 s, with 3.9 GB of 15.6 GB free at the start; 1,458 is `main`'s 1,439 plus amendment 3's 13 tests and amendment 4's 6 (`gates-amendment-4.txt`). |
+
+**Beyond the plan.**
+
+- **Run 1's control.** In run 1 (`45b7fb51`) the 14 mutants were killed as predicted. The control, though, put its
+  missing node id beside the two whole test files, and pytest exited 0 without reporting it. So the control was
+  counted against its prediction. `37145400` runs the control's node id alone and changes nothing else. Run 2 is the
+  run of record, and run 1 stays committed as it ran. #93's runner (PR #158), whose selection is node ids, did not
+  meet this.
+- **The evidence README** gains an amendment 4 section: the new files, and the three commands that read P1 after the
+  change (`--step 0.5` for E's uncovered days, `--sweep-step 0.5` for P1). The plan named no README change.
+- **Amendment 3's runner.** `mutate_amendment_3.py` counts any exit 1 as a kill, setup errors included. Its 21
+  outcomes were not re-run under the strict rule. Amendment 4's runner uses the strict rule.
+
+**Not done here.** CI on the new head. Baha's re-review. P1's reading after the change. NC-021 at this PR's merge
+(Rule 6): amendment 4 adds six tests.
