@@ -211,6 +211,28 @@ Not changed: any script, test, count or output. The record's 2026-12-01 sections
    changes, so `pytest` is not re-run and NC-021 is unchanged.
 5. **#161 stays open.** No commit subject or PR text puts a closing keyword next to #161.
 
+### Results, 2026-12-07 (laptop)
+
+| Commit | What it holds |
+| --- | --- |
+| `91ae432d` | This plan. |
+| `b57b6fea` | The edits to the pre-registration. |
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** B1: section 2's windows row and new "what tunes the fit" row, section 3's windows table (gradient rows and early-stopping slice, disjoint), section 4's conditions 1 to 3. B2: section 2's new row, section 5.5's score and minimum, section 8's causes and closing paragraph. B3: section 2's new row, section 3's per-qubit paragraph, section 5.5's band bullet, section 8's new cause (outside the 5% cap). B4: section 7's last sentence. B5: section 6's conclusion. M1: section 5.1's member bullet. The search hits left unchanged are still right: section 2.1's 20-pair and lower-edge rows, section 2's jitter row, and section 5.2's "fit pairs" and "fit rows", which are about `r_j`'s own fit. |
+| 2 | **Holds.** The only new figure is 330, written as `423 - 93` in section 3's table. |
+| 3 | **Holds.** Section 7 states the Fréchet bounds `max(0, 2p - 1)` and `p`, and the three named cases, as in the plan. |
+| 4 | **Holds.** At `b57b6fea`, with the laptop's pinned environment: `ruff check` clean, `ruff format --check` 150 files formatted, `mypy --strict` no issues in 51 source files, `check_ids.py` no duplicate or colliding identifiers. No code changed since `a979a413`'s gates, so `pytest` was not re-run. |
+| 5 | **Holds.** Both commit subjects put no closing keyword before `#161`. |
+
+**One point beyond the plan.** Section 5.2 gains one sentence. Its fit pairs are the whole fit window, gradient and
+early-stopping rows alike, because `r_j` belongs to the band, not to #60's fit, and section 4's condition 3 does not
+govern it. Without that sentence, a reader could take condition 3's "anything tuned on data" to cover `r_j`. The
+sentence states what section 5.2 already meant and changes no rule.
+
+**Not done here.** Burak's re-review and his agreement to section 4; `null_values.py`; the scoring script; #60's fit.
+
 ## Related docs
 
 #161 and its comments 7037945584, 7102611064, 7302978214, 7311315557; PR #167
