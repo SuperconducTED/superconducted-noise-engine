@@ -211,3 +211,35 @@ ruff check . && ruff format --check . && mypy --strict && python scripts/check_i
 ```
 
 No test or product code changes, so the full suite is not re-run and NC-021 is unchanged.
+
+### Results, 2026-12-07 (laptop, provisional)
+
+Python 3.12.10 with the exact pins, `PYTHONPATH=src`.
+
+| Commit | What it holds |
+| --- | --- |
+| `e3a1d7fb` | This plan. |
+| `ce880485` | `repro_false_kill.py`, with no output beside it. |
+| `8725eaf9` | Its output from the committed copy. |
+| `0ea47972` | The new `mutate.py`, with no output beside it. |
+| `08a50849` | Its output from the committed copy, `mutate.run2.out.txt`. |
+| the next commit | This section. |
+
+**The finding.** Reproduced: on the unmutated script, a node id that does not exist makes pytest exit 4 with "no
+tests ran", and `mutate.py`'s old rule reads that as `KILLED by -` (`repro_false_kill.out.txt`).
+
+**The predictions.**
+
+1. **Held.** Baseline: pytest exit 0, 2 passed.
+2. **Held.** `C0`: harness error (pytest exit 4), one `ERROR` line, no failing test.
+3. **Held.** M1 and M2 killed by the sweep test alone; M3 and M4 by the live test alone; each with no `ERROR` line.
+4. **Held.** The script exited 0, "0 against the prediction; restored: True".
+
+**Checks.** `ruff check .`, `ruff format --check .` (123 files), `mypy --strict` (49 source files) and
+`scripts/check_ids.py`: clean at `08a50849`. No test or product code changed, so the full suite was not re-run.
+
+**One point beyond the plan.** The failing-test parse changed. The old one took the text after the last `::` on the
+whole `FAILED` line, so an assertion message holding `::warning::` would yield a wrong name. The new one takes the
+node id, the second token of the line, and splits that. The recorded names are the same in both runs.
+
+**Not done here.** Baha's re-review. Burak's desktop run of these tests is still not arranged.
