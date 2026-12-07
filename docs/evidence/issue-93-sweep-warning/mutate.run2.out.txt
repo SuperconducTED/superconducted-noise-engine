@@ -1,0 +1,8 @@
+baseline: pytest exit 0, 2 passed in 11.69s
+mutant	prediction	outcome	ERROR lines	failing tests	matches
+C0 control: a node id that does not exist	harness error (pytest exit 4)	harness error (pytest exit 4)	1	-	True
+M1 summary printed per row (by test_a_sweep_behind_the_index_prints_one_line_and_owes_no_rebuild)	killed	killed	0	test_a_sweep_behind_the_index_prints_one_line_and_owes_no_rebuild	True
+M2 the sweep line is a warning (by test_a_sweep_behind_the_index_prints_one_line_and_owes_no_rebuild)	killed	killed	0	test_a_sweep_behind_the_index_prints_one_line_and_owes_no_rebuild	True
+M3 the live warning dropped (by test_a_live_poll_behind_the_index_still_warns_without_a_rebuild)	killed	killed	0	test_a_live_poll_behind_the_index_still_warns_without_a_rebuild	True
+M4 rebuild=true back in the live warning (by test_a_live_poll_behind_the_index_still_warns_without_a_rebuild)	killed	killed	0	test_a_live_poll_behind_the_index_still_warns_without_a_rebuild	True
+4 mutants and 1 control; 0 against the prediction; restored: True
