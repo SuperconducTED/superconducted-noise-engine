@@ -87,3 +87,30 @@ PYTHONPATH=. python docs/evidence/capture-rate-2026-11/capture_lifetimes.py --re
 
 `sweep_runs.py` needs `gh` signed in, and runs whose logs GitHub has not yet expired. The other two read
 only the saved file and the pinned `calibration-data` commit.
+
+## Amendment 4, 2026-12-07: P1 reads only 0.5 h sweeps, and a day is covered by a logged window
+
+Baha's review 6211281508 on PR #156 found two more faults, both reproduced by tests before any change (the record's
+amendment 4 section). `capture_lifetimes.py --sweep-runs` counted every listed run, so a 1 h sweep could hide a
+miss of the 0.5 h sweep that P1 tests. And `sweep_days.py` dated a run by its start, so a run that starts before
+midnight and queries after it was credited with a day its window does not hold whole. The figures above are
+unchanged; the lines below are added.
+
+| File | What it is |
+| --- | --- |
+| `capture_lifetimes.py` | `--sweep-step <hours>` keeps only the listed runs at that step, and the P1 line names it. A list with more than one step is refused without it. |
+| `sweep_days.py` | After the start-date lines (S is read there), each day's first listed run whose logged window holds the whole day, and "days not covered entirely", which are E's uncovered days. |
+| `sweep-days-amendment-4-2026-09-30_11-19.out.txt` | Its run on the saved list: every day from 2026-10-01 to 2026-11-15 covered whole; 50 of 51 days from 2026-09-30, the list's last day not. |
+| `mutate_amendment_4.py`, `mutation-amendment-4.run1.tsv`, `mutation-amendment-4.run2.tsv` | The mutation check, committed before its runs. Run 1's control was set up wrong (it exited 0); run 2, after the fix, is the run of record. |
+| `amendment-4-tests-before-code.txt` | The new tests on the code before amendment 4. |
+
+**How P1 is read after the change**, with E's dates and the first commit whose record holds the day after E:
+
+```bash
+python docs/evidence/capture-rate-2026-11/sweep_runs.py --from <E's first day> --to <the day after E's last> --out <list>
+python docs/evidence/capture-rate-2026-11/sweep_days.py --sweeps <list> --from <E's first day> --to <E's last day> --step 0.5
+PYTHONPATH=. python docs/evidence/capture-rate-2026-11/capture_lifetimes.py --ref <commit> --from <E's first day> --to <E's last day> --sweep-runs <list> --sweep-step 0.5 [--exclude-day <each uncovered day>]
+```
+
+The second command's last line names the uncovered days; each is excluded and replaced by the next day (amendment
+2). P1 is the third command's `P1, sweep-level (amendments 3 and 4)` line.
