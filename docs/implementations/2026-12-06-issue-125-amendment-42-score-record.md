@@ -106,3 +106,49 @@ documents of `ibm_fez` at the commit read, sorted by `(time, path)`, the last wh
 - `docs/implementations/2026-12-01-issue-125-preregistration-39-to-41.md`, its 2026-12-05 section
 - `docs/implementations/2026-11-05-hardware-test-submission.md` (PR #142, the scorer and criteria 1 to 53)
 - PR #165, @BurakOztekin's review 6157230073; PR #143, his 2026-12-02 finding on mutation runners
+
+## Results, 2026-12-07 (laptop, provisional)
+
+The sections above are left as written at `163b61ed`. The laptop's pinned environment, Python 3.12.10; the gates,
+the rehearsal and mutation run 2 ran in the clean clone `C:\t1d`, checked out at `a4c6cc5c`. Every commit after
+`a4c6cc5c` adds evidence or this section only (`git diff --name-only a4c6cc5c..HEAD`), so the code they describe is
+`d0aa58db`'s.
+
+| Commit | What it holds |
+| --- | --- |
+| `163b61ed` | This plan and its criteria. |
+| `755c0d62` | The tests, before the code, with their failing output (`tests-before-code.txt`). |
+| `d0aa58db` | The code in `scripts/hardware_submit.py`. |
+| `7fb1ee27` | Checker v3, `mutate_a42.py` with its predictions, and `check_old_mutants.py`, before any run. |
+| `4c335f0e` | Mutation run 1. |
+| `a4c6cc5c` | The mutation script's error count moved to its own column (below). |
+| `c30378ed` | The gates at `a4c6cc5c`, and the old mutants' check. |
+| `145bfdc8` | The rehearsal at `a4c6cc5c` (`rehearsal/`). |
+| `0aa75466` | Mutation run 2, the run of record for criterion 4. |
+| the next commit | This section. |
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** At `755c0d62` the 20 selected items fail: 19 at the `run_score` call with `TypeError` on the unknown keyword `archive_sha`, and the command-line test on its key-set assertion. No other test fails (`tests-before-code.txt`). |
+| 2 | **Holds.** At `a4c6cc5c`: `ruff check .` clean, `ruff format --check .` 179 files formatted, `mypy --strict` no issues in 55 source files, `check_ids.py` clean; `pytest tests/` 1,827 passed and 2 skipped (the two `qiskit_experiments` tests, which need the T1 environment), 357 s (`gates.txt`). In the T1 environment, `tests/test_hardware_t1_check.py` 43 passed (`gates-t1.txt`). The selected scorer tests pass: 20 passed, the baseline of both mutation runs. |
+| 3 | **Holds.** `git diff 413786ef -- scripts/hardware_test_predictors.py scripts/hardware_reading_vs_level.py scripts/hardware_t1_check.py` is empty at the head. Amendment 38's pin stands. |
+| 4 | **Holds, on run 2.** 12 mutants and the control, every outcome as predicted (`mutate_a42.run2.out.txt`). The control `C00` is a harness error (pytest exit 4). A01 to A11 are killed, each with at least one `FAILED` line and no `ERROR` line. E12 survives, as predicted: putting the control file's time through UTC again changes nothing, since it is UTC already. The failing tests are the same as run 1's, mutant by mutant. The clone's status was clean after the run; free memory 2.5 GB at the start, 2.3 GB at the end (`mutate_a42.run2.memory.txt`). |
+| 5 | **Holds.** Every replacement text of the four existing mutation scripts occurs exactly once in the new `scripts/hardware_submit.py`: 42, 16, 33 and 8 mutants, 99 in all (`check_old_mutants.out.txt`). |
+| 6 | **Holds.** `rehearse_1d.sh` and `check_rehearsal.py` (v3) both exit 0 (`rehearsal/memory.txt`). The checker prints 72 `pass` lines and no `fail`. Its first 66 match the 2026-11-23 reference (`day-15-2026-11-23/rehearsal.check.out.txt`) in name and verdict, line for line, and the 6 new checks follow them. On days 1 and 3, `operations.json` names the archive commit the score read; the control file is in that commit, at or before `t_execute`; and `properties-at-execution.json` is `{"none_returned": true}`. **The prediction held:** the day-15 report is byte-identical to `day-15-2026-11-23/rehearsal-report-day-15.json` (SHA-256 `5664df0a…`), and the interim report to `rehearsal-report-interim.json`. Free memory 3.0 GB at the start, 1.9 GB at the end. |
+| 7 | **Holds.** Read side by side with amendment 42 on PR #165's branch at `b96e6ad0`, the field names agree: `archive_sha`; `control_file` with `path` and `time`, or null when no file is at or before `t_execute` (`_latest_file` keeps `record.time <= at`); `properties-at-execution.json` written on every scored day, holding the read, `{"error": ...}`, or `{"none_returned": true}`. `b96e6ad0` is the #165 branch with its correction, not yet pushed. At the pushed `18f71c1c`, the text names "a marker" without spelling it out. |
+| 8 | **Open.** Burak's desktop reproduction is asked on the PR. |
+
+**Beyond the plan.**
+
+- **Run 1's control.** Run 1 (`4c335f0e`) gave every outcome as predicted. But the control's outcome text carried
+  its error count ("harness error (pytest exit 4), 1 errors"), so the script compared that text with the prediction
+  and counted it against. `a4c6cc5c` moved the count to its own column and changed nothing else. Run 2 is the run of
+  record. Run 1 stays committed as it ran.
+- **Where the after-day-15 count lives.** Amendment 42's after-day-15 description is not code in this PR. It is
+  computed after day 15, by a script written before day 15's report (PR #165, the 2026-12-05 reply). This PR makes
+  sure its inputs exist on every scored day.
+- **NC-021.** This branch adds three test functions to `tests/test_hardware_submit.py`, so NC-021 is re-measured at
+  the merge commit (Rule 6).
+
+**Not done here.** Criterion 8. The PR itself. #165's correction, which cites these commits and goes up after this
+branch is pushed.
