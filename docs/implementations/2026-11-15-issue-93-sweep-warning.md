@@ -141,3 +141,73 @@ The sections above are left as written at `2d0d347c`. Python 3.12.10 with the ex
 **Not done here.** #93's first criterion is shown in a sandbox; the first scheduled sweep after merge is
 where it is seen on the real workflow. The `calibration-data` README sentence is carried by #109.
 Burak's desktop run of these tests is not arranged.
+
+## 2026-12-07: answering @BahaJarad's review 6212193815 (plan, before the change)
+
+**Plan, written before the change it describes.** Results are appended below it.
+
+### Problem
+
+Baha's review of `8d713126` (2026-12-06, CHANGES_REQUESTED) found one issue. In `mutate.py`, lines 68 to 75, the
+harness can report a kill for any pytest error, even when no test ran. The verdict is
+`"KILLED" if run.returncode != 0`, so a collection error, a usage error (exit 4), or an error in setup alone all
+read as a kill. Nothing checks that the unmutated tests pass either. If they failed, every mutant would read as
+killed.
+
+**Reproduced on 2026-12-07** (`repro_false_kill.py`, its output in `repro_false_kill.out.txt`). That script runs
+`mutate.py`'s own pytest command on the unmutated script, with a node id that does not exist, and applies
+`mutate.py`'s verdict expression verbatim. pytest exits 4 ("no tests ran", "ERROR: not found"), and the verdict
+reads `KILLED by -`.
+
+**What it does not change.** The four kills in `mutate.out.txt` each name the failing test predicted. So the
+recorded result stands as a fact about those runs. What fails is the harness's ability to tell a kill from a broken
+run. This is the class of fault @BurakOztekin found on PR #143 (2026-12-02), fixed there and in #125's amendment 42.
+
+### What changes (planned)
+
+| File | Change |
+| --- | --- |
+| `docs/evidence/issue-93-sweep-warning/repro_false_kill.py` (new) and `repro_false_kill.out.txt` (new) | The reproduction above and its output. |
+| `docs/evidence/issue-93-sweep-warning/mutate.py` | Strict classification, a baseline, a control, predictions checked, and an exit status (below). Committed before its run. |
+| `docs/evidence/issue-93-sweep-warning/mutate.run2.out.txt` (new) | The new harness's output. `mutate.out.txt` stays as written: it is the old harness's record. |
+| this file | This plan, then its results. |
+
+Not changed: `scripts/file_snapshots.sh`, the tests, ADR-025's note.
+
+### Implementation approach
+
+The rule is the one `docs/evidence/hardware-reading-vs-level/amendment-42-2026-12-06/mutate_a42.py` uses, after
+Burak's finding on PR #143:
+
+- **Killed:** pytest exits 1 with at least one `FAILED` line and no `ERROR` line in its `-rfE` summary.
+- **Survived:** exit 0.
+- **Harness error:** anything else, including an exit 1 from setup or teardown errors alone.
+
+Beside the rule:
+
+- **A baseline.** The unmutated tests run first. If they do not pass, the script stops with exit 1 and applies no
+  mutant.
+- **A control, `C0`.** It leaves the script unchanged and adds a node id that does not exist to the selection.
+  Predicted: a harness error (pytest exit 4), as the reproduction showed.
+- **Predictions in the script.** Each mutant carries its predicted outcome and the test predicted to kill it (M1 and
+  M2 the sweep test, M3 and M4 the live test, as prediction 3 above). The script exits 1 when any outcome or killing
+  test differs from its prediction, or when a mutant is a harness error.
+- **Kept:** one exact replacement per mutant, asserted to match once; the restore from a backup outside the
+  repository after every run; the SHA-256 check.
+
+### Predictions (fixed before the run)
+
+1. The baseline passes (2 passed).
+2. `C0` is a harness error with pytest exit 4.
+3. M1 and M2 are killed by the sweep test alone, and M3 and M4 by the live test alone.
+4. The script exits 0 and the target's SHA-256 is restored.
+
+### Verification
+
+```bash
+PYTHONPATH=src python docs/evidence/issue-93-sweep-warning/repro_false_kill.py
+PYTHONPATH=src python docs/evidence/issue-93-sweep-warning/mutate.py <backup outside the repository>
+ruff check . && ruff format --check . && mypy --strict && python scripts/check_ids.py
+```
+
+No test or product code changes, so the full suite is not re-run and NC-021 is unchanged.
