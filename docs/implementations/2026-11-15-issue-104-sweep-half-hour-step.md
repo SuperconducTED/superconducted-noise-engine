@@ -408,3 +408,71 @@ The suite ran on a clean clone of `61481c58`. This results commit changes only `
 **Not done here.** CI on the new head. Baha's re-review. P1's reading after the change. NC-021 at this PR's merge,
 under Rule 6. The pending register row's id at merge. The two `MemoryError` failures were not looked into; this
 laptop's memory failures are recorded on PR #142.
+
+## Amendment 4, 2026-12-07: P1 counts 0.5 h sweeps only, and a day is covered by a logged window (Baha's review 6211281508)
+
+Appended; nothing above is edited. Written before this PR merged, so no sweep has run at 0.5 h and no figure after the
+change exists. This section is the plan; the tests and the code follow it.
+
+**The two findings.** Baha's review 6211281508 of `0c2645c0` (CHANGES_REQUESTED, 2026-12-06) says amendment 3 fixed
+the skipped-sweep case and introduced two new faults.
+
+1. **`capture_lifetimes.py`, near line 210: P1 counts 1 h runs and 0.5 h runs together.** `--sweep-runs` takes every
+   listed run, whatever its step. Amendment 3 defines P1 as "0 appear in no scheduled **0.5 h** sweep's ledger rows".
+   But the code counts a document as returned when any listed run filed it, 1 h runs included. So a document that
+   only a 1 h sweep returned is not counted, and misses are undercounted. The list `sweep_runs.py` writes for E's
+   dates will hold both steps around `S`. The printed step counts show the mix but change no count.
+2. **`sweep_days.py`, line 41: a run is dated by its start.** Amendment 3 (and amendment 2 before it) calls D covered
+   when a scheduled run that started on D+1 logged a sweep. A run that starts before midnight can query after it.
+   Its logged window then starts after the midnight that opens the day it is taken to cover, and part of that day is
+   left uncovered. The same dating can also read a covered day as uncovered.
+
+**Reproduced first** by the tests below, on the code at `0c2645c0`:
+
+- **Finding 1.** The synthetic record and ledger of amendment 3's B3, plus a 1 h listed run whose span holds the poll
+  that alone names `20261118T060000000000Z`. `--sweep-runs` then reads the sweep-level line as **0 of 5**. The 1 h run's
+  rows hide the miss that the 0.5 h runs alone make.
+- **Finding 2.** A synthetic list with two 0.5 h runs. One started at `2026-11-17T23:59:30Z` with window
+  `2026-11-16T00:00:00Z .. 2026-11-18T00:00:00Z`. The other started at `2026-11-19T23:59:50Z` with window
+  `2026-11-18T00:00:20Z .. 2026-11-20T00:00:20Z`. `sweep_days.py --step 0.5` dates them 2026-11-17 and 2026-11-19.
+  Amendment 3's rule then reads 2026-11-18 as covered, though no window holds its first 20 s. It reads 2026-11-17 as
+  uncovered, though the first window holds all of it.
+
+**The lead's decisions, 2026-12-07.**
+
+- **A day is covered by a logged window.** Day D of E is covered when some listed scheduled 0.5 h sweep's logged
+  window holds all of D: `window_start <= D 00:00:00Z` and `window_end >= D+1 00:00:00Z`. Otherwise D is uncovered, and
+  is reported and replaced as amendment 2 says. This is the prediction section's own wording ("a day that no scheduled
+  0.5 h sweep window covers entirely"), read from the log, so a run's start time no longer decides anything. Not
+  chosen: keeping "started on D+1" and adding a guard on `window_start`, which is a smaller change in wording with the
+  same effect on ordinary runs.
+- **P1's sweep-level count reads only the step it tests.** This is amendment 3's definition as written; the code
+  follows it. `capture_lifetimes.py` gains `--sweep-step`. With it, only listed runs at that step count, and the line
+  names the step. Without it, a list holding more than one step is refused, so a mixed list cannot be read silently.
+  A list at one step, like the baseline's (all 1 h), prints as before. P1 is read with `--sweep-step 0.5`.
+
+**The code.**
+
+- **`sweep_days.py`.** Its per-day "scheduled sweep" lines and their two summary lines stay as they are, because `S` is
+  read from them (the first run whose log reads `every 0.5h`). After them it prints, for each day, the first listed run
+  whose window holds the whole day (or `none`), then "days covered entirely by a listed sweep's window: k of n" and
+  "days not covered entirely: …". The last line is the one amendment 2's "uncovered" now means. `--step` filters both
+  parts.
+- **`capture_lifetimes.py`.** `--sweep-step` as above. With it, the runs line reads
+  `listed sweep runs: N (<steps>); kept at step 0.5 h: M; ledger rows inside them: R`, and the P1 line reads
+  `P1, sweep-level (amendments 3 and 4): in no listed 0.5 h sweep's ledger rows, …`.
+- **Unchanged.** `sweep_runs.py`; every committed output; amendment 3's tests, which must pass as they are.
+
+| # | Criterion |
+| --- | --- |
+| C1 | Finding 1, reproduced as above: on the code at `0c2645c0`, the sweep-level line reads 0 of 5. |
+| C2 | Finding 2, reproduced as above: on the code at `0c2645c0`, the two runs are listed under 2026-11-17 and 2026-11-19, and no line states coverage. |
+| C3 | After the code, `capture_lifetimes.py --sweep-runs` on that mixed list, without `--sweep-step`, exits non-zero with a message naming both steps and prints no P1 line. With `--sweep-step 0.5` it reads 1 of 5, names `20261118T060000000000Z`, and the runs line reads `listed sweep runs: 3 (0.5 h: 2, 1 h: 1); kept at step 0.5 h: 2; ledger rows inside them: 4`. |
+| C4 | After the code, `sweep_days.py --step 0.5` on finding 2's list prints 2026-11-16 and 2026-11-17 as covered by the run started `2026-11-17T23:59:30Z`, 2026-11-18 as `none`, 2026-11-19 as covered by the run started `2026-11-19T23:59:50Z`, then "3 of 4" and "days not covered entirely: 2026-11-18". The first run's window starts exactly at 2026-11-16's midnight and ends exactly at 2026-11-18's, so both bounds are tested with equality. |
+| C5 | Amendment 3's tests pass unchanged. |
+| C6 | The tests for C3 and C4 are committed before the code and fail on the code at `0c2645c0`, each on the missing option or the missing line. C1 and C2 are read from those failures' output. |
+| C7 | Real data. `sweep_days.py` on `sweep-runs-2026-09-30_11-19.tsv` finds every day from 2026-10-01 to 2026-11-15 covered entirely by a logged window, so A5 holds under the new rule too. `capture_lifetimes.py --ref d08263a9 --sweep-runs` on that list (one step, 1 h) prints output identical to `baseline-sweep-level-2026-09-30_11-11.out.txt`, apart from the P1 line's amendment label, which does not change without `--sweep-step`. Both outputs are committed. |
+| C8 | Every new line is mutation-checked: a control and predictions are committed before the run. The rule is the strict one: a kill is exit 1 with a `FAILED` line and no `ERROR` line (PR #143, and #93's runner after Baha's review 6212193815). ruff, `ruff format --check`, `mypy --strict` and `check_ids.py` are clean on the head. The two test files pass, and so does `pytest tests/` if the laptop's memory allows; otherwise this is said, and CI is the record. |
+
+**Not changed by this section.** NC-099 to NC-101 and the pending sweep-level row (60 of 789) keep their values: the
+baseline list holds one step.
