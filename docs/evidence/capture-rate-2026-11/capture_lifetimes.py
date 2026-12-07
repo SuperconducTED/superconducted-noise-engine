@@ -26,7 +26,12 @@ document missed by the pipeline, through any path.
 adds the line starting ``P1, sweep-level``, which P1 now reads: among the documents with a known
 lifetime of 0.5 h or more, those in no listed sweep's rows of the ADR-025 ledger at the same
 ``--ref``. A sweep's rows are the ledger rows whose poll time falls inside a listed run, whatever
-their count. Without the flag the output does not change. Prints only; exits 0.
+their count. Without the flag the output does not change.
+
+``--sweep-step <hours>`` (amendment 4, Baha's review 6211281508) keeps only the listed runs at
+that step, and the P1 line names it; P1 is read with ``--sweep-step 0.5``. A list holding more
+than one step is refused without it, so 1 h runs cannot hide a 0.5 h sweep's misses, and
+``--sweep-step`` without ``--sweep-runs`` is refused. Prints only; exits 0.
 """
 
 from __future__ import annotations
@@ -79,7 +84,21 @@ def main() -> int:
         "--exclude-day", dest="exclude", type=date.fromisoformat, action="append", default=[]
     )
     parser.add_argument("--sweep-runs", dest="sweep_runs", type=Path, default=None)
+    parser.add_argument("--sweep-step", dest="sweep_step", type=float, default=None)
     args = parser.parse_args()
+    listed: list[dict[str, str]] = []
+    if args.sweep_step is not None and args.sweep_runs is None:
+        parser.error("--sweep-step needs --sweep-runs")
+    if args.sweep_runs is not None:
+        with args.sweep_runs.open(encoding="utf-8", newline="") as handle:
+            listed = list(csv.DictReader(handle, delimiter="\t"))
+        listed_steps = sorted({float(row["step_hours"]) for row in listed})
+        if args.sweep_step is None and len(listed_steps) > 1:
+            parser.error(
+                "the listed sweep runs hold more than one step ("
+                + ", ".join(f"{step:g} h" for step in listed_steps)
+                + "); pass --sweep-step to read one of them"
+            )
 
     commit = git("rev-parse", "--verify", f"{args.ref}^{{commit}}").decode().strip()
     blob = git("rev-parse", f"{commit}:{RECORD}").decode().strip()
@@ -205,9 +224,12 @@ def main() -> int:
         print(f"  {stem}  lifetime {lifetime[stem]:.3f} h")
 
     if args.sweep_runs is not None:
-        with args.sweep_runs.open(encoding="utf-8", newline="") as handle:
-            listed = list(csv.DictReader(handle, delimiter="\t"))
-        runs = [(parse_iso(r["run_started_at"]), parse_iso(r["updated_at"])) for r in listed]
+        kept = [
+            r
+            for r in listed
+            if args.sweep_step is None or float(r["step_hours"]) == args.sweep_step
+        ]
+        runs = [(parse_iso(r["run_started_at"]), parse_iso(r["updated_at"])) for r in kept]
         steps = Counter(r["step_hours"] for r in listed)
         inside = [
             row
@@ -221,12 +243,21 @@ def main() -> int:
         by_step = ", ".join(
             f"{s} h: {n}" for s, n in sorted(steps.items(), key=lambda kv: float(kv[0]))
         )
-        print(
-            f"\nlisted sweep runs: {len(listed)} ({by_step}); "
-            f"ledger rows inside them: {len(inside)}"
+        kept_line = (
+            ""
+            if args.sweep_step is None
+            else (f"; kept at step {args.sweep_step:g} h: {len(kept)}")
         )
         print(
-            "P1, sweep-level (amendment 3): in no listed sweep's ledger rows, among documents "
+            f"\nlisted sweep runs: {len(listed)} ({by_step}){kept_line}; "
+            f"ledger rows inside them: {len(inside)}"
+        )
+        if args.sweep_step is None:
+            label, which = "amendment 3", "listed sweep's"
+        else:
+            label, which = "amendments 3 and 4", f"listed {args.sweep_step:g} h sweep's"
+        print(
+            f"P1, sweep-level ({label}): in no {which} ledger rows, among documents "
             f"with a known lifetime of {P1_STEP} h or more: {len(swept)} of {p1_all}"
         )
         for stem in swept:

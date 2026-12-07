@@ -12,7 +12,14 @@ Amendment 2's rule reads this for E: day D is uncovered when the day after it, D
 scheduled sweep, because only D+1's 48 h window covers D entirely. Amendment 3 replaced the earlier
 reading, a ledger poll time with more than one row: a sweep whose window held a single document
 files one row, so it read as not having run (Baha's review 6043186254 on PR #156). Prints one line
-per day and the days with none. Reads only; exits 0.
+per day and the days with none.
+
+Amendment 4 (Baha's review 6211281508) replaced amendment 2's rule: a run that starts before
+midnight can query after it, so its start date does not say which day its window holds. Day D is
+now covered when some listed run's logged window holds all of it, ``window_start <= D 00:00:00Z``
+and ``window_end >= D+1 00:00:00Z``; the last line, "days not covered entirely", lists E's
+uncovered days. The start-date lines above it stay, since S is read from them. Reads only;
+exits 0.
 """
 
 from __future__ import annotations
@@ -20,8 +27,12 @@ from __future__ import annotations
 import argparse
 import csv
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+
+
+def _utc(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
 def main() -> int:
@@ -51,6 +62,31 @@ def main() -> int:
     without = [str(d) for d in days if d not in by_day]
     print(f"days with a scheduled sweep: {len(days) - len(without)} of {len(days)}")
     print(f"days without one: {', '.join(without) or 'none'}")
+
+    windows = sorted(kept, key=lambda run: _utc(run["run_started_at"]))
+    covered: list[date] = []
+    for day in days:
+        opens = datetime(day.year, day.month, day.day, tzinfo=UTC)
+        closes = opens + timedelta(days=1)
+        holder = next(
+            (
+                run
+                for run in windows
+                if _utc(run["window_start"]) <= opens and _utc(run["window_end"]) >= closes
+            ),
+            None,
+        )
+        if holder is None:
+            print(f"{day}  covered entirely by: none")
+            continue
+        covered.append(day)
+        print(
+            f"{day}  covered entirely by: run started {holder['run_started_at']} "
+            f"({holder['step_hours']} h), window {holder['window_start']} .. {holder['window_end']}"
+        )
+    print(f"days covered entirely by a listed sweep's window: {len(covered)} of {len(days)}")
+    uncovered = [str(d) for d in days if d not in covered]
+    print(f"days not covered entirely: {', '.join(uncovered) or 'none'}")
     return 0
 
 
