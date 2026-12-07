@@ -200,3 +200,61 @@ def test_without_sweep_runs_there_is_no_sweep_level_line(swept: tuple[Path, Path
     assert done.returncode == 0, done.stderr
     assert "sweep-level" not in done.stdout
     assert "listed sweep runs" not in done.stdout
+
+
+# --- amendment 4: P1 reads only the step it tests (Baha's review 6211281508) -----------------------
+
+
+def _mixed_runs(tmp_path: Path) -> Path:
+    """Amendment 3's two 0.5 h runs, plus a 1 h run whose span holds the poll that names ``ONLY_POLLED``."""
+    runs = tmp_path / "sweep-runs-mixed.tsv"
+    runs.write_text(
+        "\n".join(
+            [
+                RUNS_HEADER,
+                "1\t2026-11-17T12:59:00Z\t2026-11-17T13:02:00Z\t2026-11-15T12:59:30Z\t2026-11-17T12:59:30Z\t0.5",
+                "2\t2026-11-18T12:59:00Z\t2026-11-18T13:02:00Z\t2026-11-16T12:59:30Z\t2026-11-18T12:59:30Z\t0.5",
+                "3\t2026-11-18T19:06:00Z\t2026-11-18T19:08:00Z\t2026-11-16T19:06:30Z\t2026-11-18T19:06:30Z\t1",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return runs
+
+
+def test_a_list_with_two_steps_is_refused_without_a_step(
+    swept: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """C3. On the code before amendment 4 this exits 0 and reads 0 of 5: the 1 h run hides the miss (C1)."""
+    repo, _ = swept
+    done = _run_swept(repo, "--sweep-runs", str(_mixed_runs(tmp_path)))
+    assert done.returncode != 0, done.stdout
+    assert "more than one step (0.5 h, 1 h)" in done.stderr
+    assert "--sweep-step" in done.stderr
+    assert "sweep-level" not in done.stdout
+
+
+def test_with_a_step_only_runs_at_that_step_count(swept: tuple[Path, Path], tmp_path: Path) -> None:
+    """C3: with ``--sweep-step 0.5`` the 1 h run is dropped and the miss is counted."""
+    repo, _ = swept
+    done = _run_swept(repo, "--sweep-runs", str(_mixed_runs(tmp_path)), "--sweep-step", "0.5")
+    assert done.returncode == 0, done.stderr
+    assert (
+        "listed sweep runs: 3 (0.5 h: 2, 1 h: 1); kept at step 0.5 h: 2; "
+        "ledger rows inside them: 4" in done.stdout
+    )
+    assert (
+        "P1, sweep-level (amendments 3 and 4): in no listed 0.5 h sweep's ledger rows, among "
+        "documents with a known lifetime of 0.5 h or more: 1 of 5" in done.stdout
+    )
+    assert f"  {ONLY_POLLED}  lifetime 12.000 h  (not in a listed sweep's rows)" in done.stdout
+
+
+def test_a_step_without_a_list_is_refused(swept: tuple[Path, Path]) -> None:
+    """C3: ``--sweep-step`` alone would filter nothing, so it is refused."""
+    repo, _ = swept
+    done = _run_swept(repo, "--sweep-step", "0.5")
+    assert done.returncode != 0
+    assert "--sweep-step needs --sweep-runs" in done.stderr

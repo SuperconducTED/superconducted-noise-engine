@@ -89,3 +89,65 @@ def test_with_a_step_only_sweeps_at_that_step_count(tmp_path: Path) -> None:
     assert "2026-11-16  scheduled sweep: none" in lines
     assert any(line.startswith("2026-11-19  scheduled sweep: 12:00:00 (0.5 h)") for line in lines)
     assert "days with a scheduled sweep: 1 of 4" in lines
+
+
+# --- amendment 4: a day is covered by a logged window (Baha's review 6211281508) ---------------------
+
+
+def _midnight_runs(tmp_path: Path) -> Path:
+    """Two 0.5 h runs started just before midnight, querying at or after it.
+
+    The first window starts exactly at 2026-11-16's midnight and ends exactly at 2026-11-18's, so it
+    holds 2026-11-16 and 2026-11-17 whole, with equality at both bounds. The second starts 20 s after
+    2026-11-18's midnight, so it holds 2026-11-19 whole and 2026-11-18 only in part.
+    """
+    rows = [
+        HEADER,
+        "4\t2026-11-17T23:59:30Z\t2026-11-18T00:02:10Z\t2026-11-16T00:00:00Z\t2026-11-18T00:00:00Z\t0.5",
+        "5\t2026-11-19T23:59:50Z\t2026-11-20T00:02:40Z\t2026-11-18T00:00:20Z\t2026-11-20T00:00:20Z\t0.5",
+    ]
+    path = tmp_path / "sweep-runs-midnight.tsv"
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
+def test_a_day_is_covered_only_by_a_window_that_holds_all_of_it(tmp_path: Path) -> None:
+    """C4. Amendment 3 dated these runs 2026-11-17 and 2026-11-19, so it read 2026-11-18 as covered
+    and 2026-11-17 as not (C2)."""
+    done = _sweep_days(_midnight_runs(tmp_path), "--step", "0.5")
+    assert done.returncode == 0, done.stderr
+    lines = done.stdout.splitlines()
+    by_first = (
+        "covered entirely by: run started 2026-11-17T23:59:30Z (0.5 h), window "
+        "2026-11-16T00:00:00Z .. 2026-11-18T00:00:00Z"
+    )
+    by_second = (
+        "covered entirely by: run started 2026-11-19T23:59:50Z (0.5 h), window "
+        "2026-11-18T00:00:20Z .. 2026-11-20T00:00:20Z"
+    )
+    assert f"2026-11-16  {by_first}" in lines
+    assert f"2026-11-17  {by_first}" in lines
+    assert "2026-11-18  covered entirely by: none" in lines
+    assert f"2026-11-19  {by_second}" in lines
+    assert "days covered entirely by a listed sweep's window: 3 of 4" in lines
+    assert "days not covered entirely: 2026-11-18" in lines
+
+
+def test_the_start_date_lines_stay_for_reading_s(tmp_path: Path) -> None:
+    """C4: the per-day start lines stay, since S is read from them; they no longer decide coverage."""
+    done = _sweep_days(_midnight_runs(tmp_path), "--step", "0.5")
+    assert done.returncode == 0, done.stderr
+    lines = done.stdout.splitlines()
+    assert any(line.startswith("2026-11-17  scheduled sweep: 23:59:30 (0.5 h)") for line in lines)
+    assert "2026-11-18  scheduled sweep: none" in lines
+    assert "days with a scheduled sweep: 2 of 4" in lines
+
+
+def test_a_step_filter_applies_to_coverage_too(tmp_path: Path) -> None:
+    """C4: a 1 h window is not a 0.5 h sweep's window."""
+    done = _sweep_days(_runs_file(tmp_path), "--step", "0.5")
+    assert done.returncode == 0, done.stderr
+    lines = done.stdout.splitlines()
+    assert "2026-11-16  covered entirely by: none" in lines
+    assert "days covered entirely by a listed sweep's window: 1 of 4" in lines
+    assert "days not covered entirely: 2026-11-16, 2026-11-17, 2026-11-19" in lines
