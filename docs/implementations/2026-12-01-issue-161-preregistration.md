@@ -143,6 +143,74 @@ the document; no script or count changed.
 - The scoring script, with its plan.
 - #60's fit.
 
+## 2026-12-07: answering @BurakOztekin's review 6157939424 (plan, before the edits)
+
+**Plan, written before the edits it describes.** Results are appended below it. The decisions are by
+@mertefesensoy (lead) on 2026-12-07.
+
+### Problem
+
+Burak's review of `2db05dc2` (2026-12-02, CHANGES_REQUESTED) asks for five clarifications before the merge. One more
+gap was found while reading it.
+
+| # | Section | Finding | Kind |
+| --- | --- | --- | --- |
+| B1 | 4 | The text does not rule out the same rows serving both the gradient and early stopping. It should say that the gradient rows are before 2026-07-20, the early-stopping rows are from 2026-07-20 to 2026-08-10, and the two sets are disjoint. | a rule left implicit |
+| B2 | 5.5, 8 | A conformal window with fewer than 20 pairs is a failure cause, and a failed pair scores as the zero-width band. The first calibration pairs have fewer than 20 pairs behind them. So it is unclear whether a window pair scores on its raw band or on the fallback. One rule is needed for the start and for the window pairs. | an ambiguity |
+| B3 | 3, 5.5 | The conformal step can push the lower edge to 0 or below, where the per-qubit report's logarithm is undefined. | a rule missing |
+| B4 | 7 | `p²` is the joint rate under independence and `p` under identical outcomes, but `p²` is not a general lower bound. | a wrong statement |
+| B5 | 6, 8 | Section 6 calls the four clause checks sufficient. Section 8 fails the rule when more than 5% of rows fail. Section 6's conclusion must carry that condition too. | an inconsistency |
+| M1 | 5.1 | `x_k = x + r_j \|x\| z_k` leaves out the clip to the fit's clamp box. `ensemble_for_state` requires that clip since PR #167's `2c236210` (`domain_box`). | text behind the code |
+
+Burak also wrote that he accepts the proposed dates for #60's fit in principle, and will finish his reading of
+section 4 once B1 is clarified.
+
+### Lead's decisions, 2026-12-07
+
+| Item | Decided | Alternatives considered |
+| --- | --- | --- |
+| B1: which rows tune the fit | The fit rows split into **gradient rows** (`t < 2026-07-20`) and **early-stopping rows** (`2026-07-20 <= t < 2026-08-10`), with no row in both. The membership-function anchors and the clamp box come from gradient rows only. The early-stopping rows only choose the stopping epoch. | Tuning on the whole fit window, with only the gradient and stopping rows disjoint. Rejected: the stopping slice would then inform the model it validates. |
+| B2: what a window pair scores on | Every pair in a conformal window scores on its band **before** the conformal step (sections 5.3 and 5.4), as conformalised quantile regression does. The 20-pair minimum applies to the row being banded, never to a window pair. A window pair fails only when its pre-conformal band cannot be computed (section 8's other causes), and then scores `\|y - y(t')\| / y(t')`. | A window pair scoring on its own conformalised band, with a start-up rule. Rejected: it is recursive and not the method cited. |
+| B3: a lower edge at or below 0 | In the per-qubit report only, such a row is scored as failed: the zero-width band at `y(t)`, counted under its own cause. The deciding comparison is in target space, where the band is valid and is scored as it stands. | Excluding the row and printing the count (the lambda floor's way); flooring the edge at the 5th percentile of training-period values. Rejected: the lambda floor excludes on the target, the same for every band. Excluding on one band's edge differs by band and can flatter that band. The floor would need a new gamma floor. |
+
+B4, B5 and M1 are corrections with one right answer and need no decision.
+
+### What changes (planned)
+
+| File | Change |
+| --- | --- |
+| `docs/roadmap/2026-12-01-issue-161-preregistration.md` | Section 2 gains three rows citing this section. Section 3's windows table splits the fit row into gradient and early-stopping rows. Section 3's per-qubit paragraph gains B3's rule. Section 4's conditions 1 to 3 state B1. Section 5.1 states the clip (M1). Section 5.5 states B2 and points to B3. Section 6's conclusion carries the 5% condition (B5). Section 7's last sentence is replaced (B4). Section 8 states B2 and B3's causes. |
+| this file | This plan, then its results. |
+
+Not changed: any script, test, count or output. The record's 2026-12-01 sections above stay as written.
+
+### Mathematical details
+
+- **B4, the joint rate.** Let `A` and `B` be the events that the 90% interval lies wholly below 0 for gamma and for
+  lambda under the null, with `P(A) = P(B) = p` (one simulated share serves both). Then
+  `max(0, 2p - 1) <= P(A and B) <= p` (the Fréchet bounds), whatever the dependence. For `p < 1/2` the lower bound is
+  0. `P(A and B) = p²` when `A` and `B` are independent. `P(A and B) >= p²` exactly when the two indicators have
+  non-negative covariance, since `Cov(1_A, 1_B) = P(A and B) - p²`. `P(A and B) = p` when the outcomes are
+  identical. The simulation does not model how the components depend, so the joint rate is reported as the bounds,
+  with the two named cases beside them.
+- **B1's count.** The fit window holds 423 states and the early-stopping slice 93. The slice lies inside the window,
+  so the gradient rows hold `423 - 93 = 330` states. This is a subtraction of two committed counts, not a new count.
+- **B2.** For a window pair `(t', t' + H)` with pre-conformal band `[l', u']`, the score is
+  `s = max(l' - y, y - u') / y(t')`. No `c` enters it, so `c(t)` depends only on pre-conformal bands and outcomes known
+  at `t`, and the series needs no start.
+
+### Verification (criteria, fixed before the edits)
+
+1. **One-to-one.** Each of B1 to B5 and M1 has a text change in the sections the table names, and nowhere else is
+   left contradicting it. A search for `fit rows`, `20 pairs`, `r_j |x|`, `square`, `four clause`, `lower edge` and
+   `log space` in the pre-registration and the evidence README shows each hit either changed or still right.
+2. **No fuzzy number.** The only new figure is 330, from the subtraction above. Every other figure is a protocol
+   constant or was already in the document.
+3. **The math holds.** B4's bounds and cases are stated as above.
+4. **Gates.** `ruff check`, `ruff format --check`, `mypy --strict` and `check_ids.py` are clean on the head. No code
+   changes, so `pytest` is not re-run and NC-021 is unchanged.
+5. **#161 stays open.** No commit subject or PR text puts a closing keyword next to #161.
+
 ## Related docs
 
 #161 and its comments 7037945584, 7102611064, 7302978214, 7311315557; PR #167
