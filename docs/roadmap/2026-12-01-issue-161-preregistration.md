@@ -43,11 +43,14 @@ else: whether the article's drift claim stands.
 | Jitter scale | one `r` per component, fitted on fit pairs to 80% raw coverage (section 5.2) | File 03 Q2a and Q3c, amended by the lead on 2026-12-01 |
 | Re-centring | the median of the bar's 30-day window, with the members' relative spread (section 5.4) | lead, 2026-12-01 |
 | Conformal step | conformalised quantile regression, relative units, rolling `c(t)` (section 5.5) | Bengisu; candidate from 7102611064 |
-| Windows | fit before 2026-08-10; early-stopping slice from 2026-07-20; calibration from 2026-08-10 to 2026-09-01; test from 2026-09-01 | decision 2; Bengisu, proposed to Burak |
+| Windows | fit before 2026-08-10, split into gradient rows before 2026-07-20 and early-stopping rows from 2026-07-20, disjoint; calibration from 2026-08-10 to 2026-09-01; test from 2026-09-01 | decision 2; Bengisu, proposed to Burak; the split stated by the lead on 2026-12-07 (Burak's review 6157939424) |
 | Straddling pairs | dropped at 2026-08-10 as at 2026-09-01 | Bengisu |
 | Which fit | #60's first IT2 archive fit with Nie-Tan decides; a T1 fit at the same ref is reported only | lead, 2026-12-01 |
 | Type-reduced row | none: #143 is not merged before this commit | decision 1 |
 | Per-qubit ladder | the chip band broadcast to every qubit, information only, its expected loss stated | decision 4 |
+| What tunes the fit | gradient rows only, for the membership-function anchors and the clamp box; early-stopping rows choose the stopping epoch and nothing else (section 4) | lead, 2026-12-07, answering Burak's review 6157939424 |
+| Conformal window pairs | score on their band before the conformal step; the 20-pair minimum applies to the row being banded only (sections 5.5 and 8) | lead, 2026-12-07, answering Burak's review 6157939424 |
+| Lower edge at or below 0 | kept in target space; in the per-qubit report only, scored as a failed row (sections 3 and 8) | lead, 2026-12-07, answering Burak's review 6157939424 |
 
 ### 2.1 Filled in while drafting (2026-12-01), open to review
 
@@ -79,7 +82,8 @@ committed training set `docs/evidence/training-set/2026-10-17-e5688d2f.tsv`:
 | Window | Definition | States (training set) | Change pairs, 24 h | Change pairs, 168 h |
 | --- | --- | --- | --- | --- |
 | Fit | states with `t < 2026-08-10`; pairs also need `t + H < 2026-08-10` | 423 | 328 | 352 (364 before the 12 straddling pairs are dropped) |
-| Early-stopping slice | inside the fit window, `2026-07-20 <= t < 2026-08-10` | 93 | | |
+| Gradient rows | inside the fit window, `t < 2026-07-20` | 330 (423 - 93) | | |
+| Early-stopping slice | inside the fit window, `2026-07-20 <= t < 2026-08-10`; no row in both | 93 | | |
 | Calibration | pairs with `2026-08-10 <= t` and `t + H < 2026-09-01` | 95 | 69 | 59 |
 | Test | pairs with `t >= 2026-09-01` | | 327 | 344 |
 
@@ -88,7 +92,9 @@ The pair counts are the same for gamma and lambda. The archive holds no file bet
 
 **The per-qubit ladder** (`docs/evidence/predictability/rows.tsv.gz`) is information only. The chip band is
 broadcast to every qubit, taken to log space and scored as that ladder scores its bands (predictability README
-§2, §2.1, lambda floor included). **Expected loss, written before any number:** a qubit's gamma sits a median 26.6% from
+§2, §2.1, lambda floor included). A row whose band has its lower edge at or below 0 after the conformal step
+(section 5.5) has no logarithm. In this report only, it is scored as a failed row: for each qubit, the zero-width band
+at that qubit's own value at `t`, counted under its own cause (section 8). **Expected loss, written before any number:** a qubit's gamma sits a median 26.6% from
 the chip mean (persistence README §3.3), so a chip-wide band is expected to score worse than the per-qubit rolling
 band.
 
@@ -104,12 +110,16 @@ any row is scored, the scoring run records:
 A fit that fails a condition cannot be scored under this document; an amendment comes first.
 
 1. **Fit rows only.** The fit uses only training-set states with `last_update_date < 2026-08-10`. No calibration or
-   test row enters it in any form.
-2. **Early stopping** uses the slice from 2026-07-20 to 2026-08-10, inside the fit window, and never a calibration
-   or test row. (`time_split(cut)` gives validation the rows at or after the cut, so a cut at 2026-09-01 would let
-   test rows pick the stopping epoch; 7102611064.)
-3. **Anything tuned on data** comes from fit rows only. That covers the membership-function anchors (a quantile
-   placement included), and the clamp box (Bengisu point 10, adopted on 2026-11-23).
+   test row enters it in any form. The fit rows fall into two disjoint sets, and no row is in both:
+   - **gradient rows**, `last_update_date < 2026-07-20`, the only rows the parameters are trained on;
+   - **early-stopping rows**, `2026-07-20 <= last_update_date < 2026-08-10`.
+2. **Early stopping** uses the early-stopping rows only, and never a gradient, calibration or test row. `time_split`
+   at 2026-07-20 over the fit rows gives exactly this split. (`time_split(cut)` gives validation the rows at or after
+   the cut, so a cut at 2026-09-01 would let test rows pick the stopping epoch; 7102611064.)
+3. **Anything tuned on data** comes from gradient rows only. That covers the membership-function anchors (a quantile
+   placement included), and the clamp box (Bengisu point 10, adopted on 2026-11-23). The early-stopping rows choose
+   the stopping epoch and nothing else. (Lead, 2026-12-07, answering Burak's review 6157939424; until then this
+   condition read "fit rows".)
 4. **Inputs.** #60's three inputs (mean `T1`, mean `T2`, mean readout error) are unchanged (decision 3).
 
 Conditions 1 to 3 were proposed to @BurakOztekin on 2026-12-01 (comment 7311315557) and are pending his agreement;
@@ -125,7 +135,9 @@ state time.
 
 For each state, `ensemble_for_state` (PR #167, `scripts/fuzzy_band_members.py`) builds `N = 32` members:
 
-- member `k` sees `x_k = x + r_j |x| z_k`, where `x` is the state's own feature vector (PR-A1);
+- member `k` sees `x_k = clip(x + r_j |x| z_k, lo, hi)`, where `x` is the state's own feature vector (PR-A1) and
+  `(lo, hi)` is the fit's clamp box (section 4, condition 3), passed as `domain_box`, which `ensemble_for_state`
+  requires since PR #167's `2c236210`; the physical-bound redraw comes before the clip;
 - `member_targets` gives each member's `(gamma, lambda)`;
 - `target_band(alpha = 0.10, method = "linear")` gives `Q_0.10` and `Q_0.90`, and the same method gives `Q_0.50`.
 
@@ -146,7 +158,8 @@ For component `j`, `r_j` is the smallest value on the grid
 at which the re-centred band of section 5.4, before the conformal step, covers at least 80% of the fit change pairs
 at 24 h. If no grid value reaches 80%, the largest is used and flagged. A fit pair where the re-centred band cannot
 be computed (section 8's causes) counts as not covered. The same `r_j` is used at 168 h and for every band built
-from members.
+from members. The fit pairs here are those of section 3's fit window, gradient and early-stopping rows alike: `r_j`
+belongs to the band, not to #60's fit, so section 4's condition 3 does not govern it.
 
 - **An amendment to File 03 Q2a**, which asked for one scalar per arm. On the untrained engine, gamma's and lambda's
   elasticity norms differed twelvefold (`||E_k||` 53.7 against 4.55; PR-A1 acceptance). One scalar would leave one
@@ -174,8 +187,10 @@ point cannot beat the rolling band here." This row is expected to fail clause (i
 
 Conformalised quantile regression (Romano, Patterson and Candès 2019):
 
-- **Score.** A resolved pair `(t', t' + H)` with band `[l', u']` scores `s = max(l' - y, y - u') / y(t')`, where
-  `y` is the value as of `t' + H`.
+- **Score.** A resolved pair `(t', t' + H)` scores on its band before the conformal step, `[l', u']` (section 5.3
+  or 5.4, by band): `s = max(l' - y, y - u') / y(t')`, where `y` is the value as of `t' + H`. No `c` enters a
+  window pair's score, so `c(t)` rests only on pre-conformal bands and outcomes known at `t`, and the series needs no
+  rule for its start. A window pair whose pre-conformal band cannot be computed is a failed pair (section 8).
 - **`c(t)`.** At test time `t`, `c(t)` is the 80th percentile, `numpy.quantile(method="inverted_cdf")` (the rule of
   models 1 to 3), of the scores of the change pairs with:
   - `t - 30 d < t' + H <= t`, so the outcome is known at `t`;
@@ -184,8 +199,10 @@ Conformalised quantile regression (Romano, Patterson and Candès 2019):
   Test pairs join as they resolve, and nothing unknown at `t` is used. The pairs are the script's own, so pairs
   straddling 2026-09-01 are absent.
 - **The band** is `[l - c(t) y(t), u + c(t) y(t)]`. If `c(t) < 0` makes the lower edge exceed the upper, the band
-  is the zero-width band at their midpoint.
-- **Minimum.** A window with fewer than 20 pairs makes that row a failed row (section 8).
+  is the zero-width band at their midpoint. A lower edge at or below 0 is kept: the score in target space needs no
+  logarithm. The per-qubit report's rule for it is in section 3.
+- **Minimum.** A window with fewer than 20 pairs makes the row being banded a failed row (section 8). The minimum
+  applies to that row only, never to a pair inside a window.
 - At the first test row the window is exactly the calibration window: 69 pairs at 24 h, 59 at
   168 h. Over the test rows its size runs from 69 to 211 at 24 h (median 157), and
   from 59 to 218 at 168 h (median 138).
@@ -228,7 +245,8 @@ Each comparison must pass both clauses:
 
 **What follows.**
 
-- **All four clause checks pass** (two clauses, two components): the fuzzy band beats the bar, and the article's
+- **All four clause checks pass** (two clauses, two components) **and** no more than 5% of the re-centred row's
+  test change rows at 24 h fail, in either component (section 8): the fuzzy band beats the bar, and the article's
   drift claim stands.
 - **Otherwise:** the drift claim is withdrawn, and the fuzzy contribution is framed as interpretability and the IT2
   footprint (#161's draft, item 2).
@@ -244,7 +262,7 @@ scoring run. Null values change nothing by themselves; they are what the rule is
 
 | Threshold | Null | Value from |
 | --- | --- | --- |
-| (ii), the interval below 0 | the two bands equally good: the row differences have mean 0 | **Simulation, as #125 §3.8 A1.** Row differences are `D = u_day + e_row`, with mean 0. `u_day` is an AR(1) series over the test calendar days, with lag-1 correlation `phi` in {0, 0.5} and day share `rho` of the variance in {0, 0.3, 0.7}. Rows per day are the test period's own at 24 h (`pairs.tsv`). Each case runs 2,000 times, each with 2,000 resamples, at 3-day blocks (1 and 7 as sensitivity), seeded from `SeedSequence(1611201)`, one child per case. Reported: the share of runs whose 90% interval lies wholly below 0 (nominal 5%), with its Monte Carlo standard error. The joint rate for two components lies between the square of that share (independent) and the share itself (identical). |
+| (ii), the interval below 0 | the two bands equally good: the row differences have mean 0 | **Simulation, as #125 §3.8 A1.** Row differences are `D = u_day + e_row`, with mean 0. `u_day` is an AR(1) series over the test calendar days, with lag-1 correlation `phi` in {0, 0.5} and day share `rho` of the variance in {0, 0.3, 0.7}. Rows per day are the test period's own at 24 h (`pairs.tsv`). Each case runs 2,000 times, each with 2,000 resamples, at 3-day blocks (1 and 7 as sensitivity), seeded from `SeedSequence(1611201)`, one child per case. Reported: the share of runs whose 90% interval lies wholly below 0 (nominal 5%), with its Monte Carlo standard error. That share `p` is one component's rate. For two components, the joint rate lies between `max(0, 2p - 1)` and `p` (the Fréchet bounds), whatever their dependence; for `p < 1/2` the lower bound is 0. It equals `p²` if the two outcomes are independent, is at least `p²` if they are non-negatively correlated, and equals `p` if they are identical. The simulation does not model that dependence, so the joint rate is reported as these bounds, with the named cases beside them. |
 | (i), `R <= 0.90` | the ablation (section 5.6): re-centring with no fuzzy width | the scoring run |
 | (i), `R <= 0.90` | the climatology band: a band that knows nothing about `t` | the scoring run |
 | row definition | the zero-width band | the scoring run. Its coverage on change rows must be exactly 0 at each horizon, or the run stops (L-009, L-026). |
@@ -258,11 +276,14 @@ The causes:
 - a non-finite member value (the #159 underflow band);
 - `Q_0.50 <= 0`;
 - `m(t)` or the bar's window with fewer than 5 states;
-- a conformal window with fewer than 20 pairs.
+- a conformal window with fewer than 20 pairs, for the row being banded only (section 5.5);
+- in the per-qubit report only, a lower edge at or below 0 after the conformal step (section 3). This cause is
+  counted in that report and does not enter the 5% cap below.
 
 Such a row stays in every mean. The failed band is replaced by the zero-width band at `y(t)`, which always misses
-a change row and pays `10 |y(t + H) / y(t) - 1|`. The rule holds for every band, the bar included, and in the
-conformal window, where a failed pair scores `|y - y(t')| / y(t')`.
+a change row and pays `10 |y(t + H) / y(t) - 1|`. The rule holds for every band, the bar included. A pair inside a
+conformal window fails only when its band before the conformal step cannot be computed, on the causes above other
+than the last two. It then scores `|y - y(t')| / y(t')`, the zero-width band's score.
 
 Failures are counted by cause, per band, component and horizon. If more than 5% of the re-centred row's test change
 rows fail at 24 h, in either component, the rule fails whatever `R` is. On 2026-10-23 the bar's script scored every
