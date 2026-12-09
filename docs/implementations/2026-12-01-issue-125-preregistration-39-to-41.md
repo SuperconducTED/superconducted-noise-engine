@@ -14,8 +14,9 @@ freezing commit) is silent on three cases the submission script (PR #142) now ha
    objection on power until the freezing commit.
 2. **Which archive the control is read from.** The control `reading_at_execution` is defined as "the latest reading at
    `t_execute`", but the code reads it from the archive as fetched on the scoring morning, which may not yet hold the
-   newest file for that instant (most late files arrive in a bulk commit between 08:00 and 14:00 UTC, after scoring at
-   about 04:00). Asked in comment 7047937649 (2026-11-20); decided option 1, "define it as built", on 2026-11-23.
+   newest file for that instant. The evidence's add-commit timestamps cluster between 08:00 and 14:00 UTC, after
+   scoring at about 04:00; those timestamps do not establish when commits were pushed or fetchable. Asked in comment
+   7047937649 (2026-11-20); decided option 1, "define it as built", on 2026-11-23.
 3. **A submit that dies before its job id is written (F6).** Seen in a rehearsal on 2026-11-24 and twice more on
    2026-11-30: `submission.json` exists, `job_id.txt` does not, and a job may exist on the device. PR #142 reports
    such a day as `submit unconfirmed` and names it in day 15's closure, but the pre-registration does not say whether
@@ -50,18 +51,20 @@ side.
   and the amendment says it stays open to Bengisu's objection until the freeze.
 - **40** is the text proposed in comment 7047937649, word for word, followed by three added sentences. They cover the
   day left out when IBM's historical read failed (from the same comment's option 1), the evidence folder, and one limit
-  read from the code at `cfe6353f`: `run_score` does not write which archive commit it read. What a scoring morning
-  held can be reconstructed from the data branch's history by arrival time, as `archive_timing.py` does.
+  read from the code at `cfe6353f`: `run_score` does not write which archive commit it read. The initial draft said
+  the data branch's history could reconstruct what a scoring morning held; the later review correction below records
+  why the commit-time proxy cannot establish that.
 - **41** is new text for the lead's decision of 2026-12-01.
 
 ## Mathematical / Statistical details
 
 No new statistic. Amendment 39 quotes the cost computed in comment 7047051597, under amendments 25 and 28: with jobs 11
 to 14 lost, S1 keeps 10 completed days (the floor) and decides on three batches at `t_{0.95,2} = 2.92` instead of
-`t_{0.95,3} = 2.35`, and Arm B keeps 9 of 13 jobs, below its floor of 10. Amendment 40 quotes the replay of the
-evidence folder (section C of its README): over 60 days, the number of days on which the control file held at scoring
-differs from the one at the pinned commit, and on which any of the five quantities differs, at four queue delays.
-These are laptop figures, provisional, with no register row, as their sources say.
+`t_{0.95,3} = 2.35`, and Arm B keeps 9 of 13 jobs, below its floor of 10. Amendment 40 quotes the commit-time proxy
+replay in the evidence folder (section C of its README): over 60 days, the number of proxy-selected files different
+from the pinned tip, and the number of those pairs with any of the five quantities differing, at four queue delays.
+These laptop figures are provisional and do not establish which files historical scoring fetches saw; there is no
+register row.
 
 ## Design decisions
 
@@ -69,8 +72,9 @@ These are laptop figures, provisional, with no register row, as their sources sa
   parameter N and needs new code. C (score late jobs by hand after the unseal) puts a choice after the scores are open.
   A follows amendments 18 and 19: the calendar decides.
 - **40, option 1 over option 2.** Option 2 (a fresher source for the control) changes `score` and moves #142's head.
-  Option 1 needs no code: it changes a value on 0 to 3 of 60 days at queue delays up to 6 hours, and the comparison
-  data is already saved beside each job.
+  Option 1 needs no code: the commit-time proxy found differing values in 0 to 3 candidate days at queue delays up to
+  6 hours. Those proxy counts do not establish how many historical scoring fetches would have read different values;
+  the actual archive commit will be recorded for future scores by amendment 42.
 - **41, a failed day over recovering the id.** Writing a recovered id into the folder by hand would keep the day, and
   the scores are still sealed then. But it adds a manual step to a protocol that has none, and it needs code and tests
   showing that scoring accepts a hand-written id, which moves #142's head again. A failed day is the same rule as 39,
@@ -130,12 +134,13 @@ Bengisu's answer on amendment 39's power question is still owed. The evidence pa
 @BurakOztekin requested changes on `e475394e` (review 6157230073, 2026-12-02) on two points, and one more is owed
 because PR #142 changed after the amendments were written:
 
-1. **Amendment 40's "can be reconstructed" claim is wrong.** It says what a scoring morning held can be rebuilt from
-   the data branch's history by each file's arrival time, as `archive_timing.py` does. That script takes a commit's
-   committer time (`git log --format=@%cI`) as its files' arrival. A commit's time is when the poller made it, not
-   when a fetch could see it, so the archive a score read cannot be recovered from history. `run_score` resolves the
-   `calibration-data` commit it reads (`main`, `resolve_archive_ref`) and records none of it. Burak asks that each
-   score record its archive commit, or the compared control values, before the freeze, and that the claim be corrected.
+1. **Amendment 40's original "can be reconstructed" claim was wrong.** The original text said what a scoring morning
+   held could be rebuilt from the data branch's history by each file's arrival time, as `archive_timing.py` does. That
+   script takes a commit's committer timestamp (`git log --format=@%cI`) as its files' availability time. A commit's
+   time is when the poller made it, not when a fetch could see it, so the archive a score read cannot be recovered
+   from history. `run_score` resolves the `calibration-data` commit it reads (`main`, `resolve_archive_ref`) and
+   records none of it. Burak asks that each score record its archive commit, or the compared control values, before
+   the freeze, and that the claim be corrected.
 2. **No rule for a missing IBM read.** `run_score` writes `properties-at-execution.json` only when
    `device.properties_at` returns a document or raises. When it returns `None`, as IBM's `backend.properties(datetime=)`
    can, no file is written. Amendment 40 covers only the file holding an error. Burak asks for an inclusion rule and a
@@ -174,10 +179,10 @@ stands.
   code and the evidence. The two decisions are new rules, so they get a number (42), a section-2 row and the lead's
   date, as amendment 37 did for the decisions taken in Bengisu's re-review. Amendment 40's first paragraph is the
   lead's decided text, and it stays word for word (criterion 3 of the plan above).
-- **Amendment 40's correction** says what was wrong and why, and points at amendment 42. It keeps the evidence's
-  replay figures, saying the replay treats commit time as arrival. Files pushed later than their commit time reach a
-  scoring fetch later than the replay assumes. So the replay may count too few days on which the file held at
-  scoring differs from the pinned one. It is not re-run.
+- **Amendment 40's correction** says what was wrong and why, and points at amendment 42. The evidence's replay treats
+  committer time as availability time. Since the history contains no push or fetch timestamps, the proxy counts can
+  differ in either direction from the files actually seen at scoring. The counts are not re-run or used as historical
+  scoring observations.
 - **Amendment 42** states the record (`archive_sha` and `control_file` in `operations.json`), the always-written
   file, and the description's rule and denominator. It names the code as the follow-up PR and leaves the commit to the
   freezing commit, as amendments 38 to 41 do.

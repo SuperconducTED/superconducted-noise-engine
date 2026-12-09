@@ -2,10 +2,11 @@
 
     PYTHONPATH=<repo>/src python compare_readings.py <repo> <calibration-data commit> pairs.tsv
 
-``archive_timing.py`` writes ``pairs.tsv``: per queue delay and day, the file a morning's scoring
-would have read (``held``) and the file the whole archive names for the same instant (``tip``).
-This script opens both with the predictors' own parser, ``scripts/hardware_test_predictors.py``
-``_record``, so "a value differs" means the five quantities the hardware test's predictors read:
+``archive_timing.py`` writes ``pairs.tsv``: per queue delay and day, a ``proxy_held`` file selected
+by treating add-commit timestamps as availability times, and the ``tip`` file at the pinned data
+commit. The proxy does not establish which file a scoring fetch actually saw. This script opens
+both files with the predictors' own parser, ``scripts/hardware_test_predictors.py`` ``_record``,
+so "a value differs" means the five quantities the hardware test's predictors read:
 ``T1``, ``T2``, ``readout_error``, ``prob_meas0_prep1`` and ``prob_meas1_prep0``.
 
 Contract. Inputs: the repository (for ``scripts/`` and ``src/``), the pinned data commit, and the
@@ -34,6 +35,7 @@ COHERENCE = ("T1", "T2")
 
 def main() -> int:
     repo, sha, pairs = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3])
+    print("commit-time proxy comparison; this does not establish which files a scoring fetch saw")
     sys.path.insert(0, str(repo / "scripts"))
     hp: Any = importlib.import_module("hardware_test_predictors")
     package = importlib.import_module("superconducted")
@@ -83,7 +85,7 @@ def main() -> int:
         same_state = coherence_days = readout_days = value_days = 0
         lines = []
         for row in rows:
-            held, tip = record(row["held_path"]), record(row["tip_path"])
+            held, tip = record(row["proxy_held_path"]), record(row["tip_path"])
             if held.digest == tip.digest:
                 same_state += 1
                 lines.append(f"    {row['day']}: same device state (equal qubit digest)")
@@ -97,7 +99,8 @@ def main() -> int:
             detail = ", ".join(f"{q} {n} of {both}" for q, (n, both) in cells.items())
             lines.append(f"    {row['day']}: {detail}")
         print(
-            f"\nqueue {queue} h: a different file on {len(rows)} days; same device state on"
+            f"\nqueue {queue} h: proxy-selected file differs from tip on {len(rows)} days;"
+            f" same device state on"
             f" {same_state}; one of the five quantities differs on {value_days}"
             f" (T1 or T2 on {coherence_days}, a readout quantity on {readout_days})"
         )

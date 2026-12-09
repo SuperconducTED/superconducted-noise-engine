@@ -1,4 +1,4 @@
-"""When do ``ibm_fez`` files reach ``calibration-data``, and what would a morning's scoring see?
+"""What do ``ibm_fez`` file times and add-commit times say about archive timing?
 
     python archive_timing.py <repo> <calibration-data commit> --pairs-out pairs.tsv
 
@@ -6,14 +6,17 @@ Standard library only. It reads the data branch through ``git`` at one pinned co
 three things, each behind a figure in the two #125 comments of 2026-11-20:
 
 A. Gaps in file time (the document time in each file's name), and the 2026-11 gap in detail.
-B. Arrival lag: the commit time of the commit that added a file, minus the file's own time.
-C. A replay of recent days: for a job executing at ``t_execute``, the latest file at or before
-   ``t_execute`` among the files the archive held on the scoring morning, against the same
-   question asked of the whole archive at the pinned commit.
+B. Commit-time lag: the committer time of the first commit that added a file, minus the file's
+   own time. This is not the time the commit became fetchable.
+C. A commit-time proxy replay: for a job executing at ``t_execute``, compare the latest file at or
+   before ``t_execute`` whose add commit predates a modeled scoring morning with the latest such
+   file at the pinned commit.
 
 Contract. Inputs: a clone holding the pinned commit and its history back to 2026-09-01 at least.
-Output: text on stdout and, with ``--pairs-out``, one TSV row per replayed day on which the two
-answers of C name different files. No side effects on the repository. It relies on file names of
+Output: text on stdout and, with ``--pairs-out``, one TSV row per proxy-replayed day on which the
+two answers of C name different files. The proxy uses committer timestamps as if they were
+availability times; it cannot reconstruct which commit a scoring fetch actually saw. No side
+effects on the repository. It relies on file names of
 the form ``snapshots/YYYY-MM/ibm_fez/YYYYMMDDTHHMMSS...Z.json`` carrying the document's
 ``last_update_date`` (``compare_readings.py`` checks that on the files it opens).
 
@@ -38,7 +41,7 @@ NO_NEW = re.compile(r"^poll: \S+ ibm_fez \(no new document\)")
 CALIBRATION = re.compile(r"^calibration: \S+ ibm_fez")
 
 # B and C use files dated from here on, so that a shallow clone's root commit, which "adds" every
-# older file at once, cannot pass for an arrival.
+# older file at once, cannot pass for a first-add commit time.
 LAG_START = datetime(2026, 9, 1, tzinfo=UTC)
 LATE_HOURS = 6.0
 BULK_FILES = 3
@@ -50,7 +53,7 @@ SCORING = time(4, 0)
 QUEUE_HOURS = (0.02, 2.0, 6.0, 12.0)
 REPLAY_DAYS = 60
 LOOKAHEAD_MORNINGS = 7
-# The replay stops three days before the newest arrival, so the last days' late files are in.
+# The proxy replay stops three days before the newest add-commit time.
 SETTLE_DAYS = 3
 
 
@@ -75,7 +78,7 @@ def hours(delta: timedelta) -> float:
 def read_archive(
     repo: Path, sha: str
 ) -> tuple[dict[datetime, str], dict[datetime, datetime], Counter[datetime]]:
-    """File time to path at ``sha``; file time to first add time; files added per commit time."""
+    """File time to path; file time to first-add commit time; files added per commit time."""
     paths: dict[datetime, str] = {}
     for line in git(repo, "ls-tree", "-r", "--name-only", sha, "--", "snapshots").splitlines():
         t = file_time(line)
@@ -119,30 +122,35 @@ def part_a(repo: Path, sha: str, times: list[datetime], added: dict[datetime, da
         f"\nthe latest of them: {hours(gap):.1f} h,"
         f" {before:%Y-%m-%d %H:%M:%S} to {after:%Y-%m-%d %H:%M:%S}"
     )
-    print(f"  last file before it entered the archive at {added[before]:%Y-%m-%d %H:%M:%S}")
-    print(f"  first file after it, by file time, entered at {added[after]:%Y-%m-%d %H:%M:%S}")
-    first_time, first_added = min(
+    print(f"  add commit for the last file before the gap: {added[before]:%Y-%m-%d %H:%M:%S}")
+    print(
+        f"  add commit for the first file after it, by file time: {added[after]:%Y-%m-%d %H:%M:%S}"
+    )
+    first_time, first_add_commit = min(
         ((t, added[t]) for t in times if t > before), key=lambda pair: pair[1]
     )
     print(
-        f"  first file dated after it to enter the archive: {first_time:%Y-%m-%d %H:%M:%S},"
-        f" at {first_added:%Y-%m-%d %H:%M:%S}"
+        f"  first file dated after it by add-commit time: {first_time:%Y-%m-%d %H:%M:%S},"
+        f" commit made at {first_add_commit:%Y-%m-%d %H:%M:%S}"
     )
     commits = []
     for line in git(repo, "log", "--format=%cI%x09%s", sha).splitlines():
         stamp, _, subject = line.partition("\t")
         commits.append((datetime.fromisoformat(stamp).astimezone(UTC), subject))
     last_calibration = max(
-        when for when, subject in commits if CALIBRATION.match(subject) and when < first_added
+        when for when, subject in commits if CALIBRATION.match(subject) and when < first_add_commit
     )
     for label, start in (
-        ("the last file before the gap entered", added[before]),
-        ("the last calibration commit before that arrival", last_calibration),
+        ("the add commit for the last file before the gap", added[before]),
+        ("the last calibration commit before the first post-gap add commit", last_calibration),
     ):
-        polls = [s for when, s in commits if start < when < first_added and s.startswith("poll:")]
+        polls = [
+            s for when, s in commits if start < when < first_add_commit and s.startswith("poll:")
+        ]
         empty = sum(1 for s in polls if NO_NEW.match(s))
         print(
-            f"  polls between {label} ({start:%m-%d %H:%M:%S}) and that arrival:"
+            f"  polls by commit time between {label} ({start:%m-%d %H:%M:%S})"
+            f" and the first post-gap add commit:"
             f" {len(polls)}, of which 'no new document': {empty}"
         )
 
@@ -150,7 +158,7 @@ def part_a(repo: Path, sha: str, times: list[datetime], added: dict[datetime, da
 def part_b(
     times: list[datetime], added: dict[datetime, datetime], per_commit: Counter[datetime]
 ) -> list[datetime]:
-    print("\nB. Arrival lag (add commit time minus file time)")
+    print("\nB. First-add commit-time lag (committer time minus file time)")
     root = min(added.values())
     live = [t for t in times if t >= LAG_START and added[t] > root]
     lags = [hours(added[t] - t) for t in live]
@@ -172,14 +180,14 @@ def part_b(
     for t in live:
         if added[t] < t:
             print(
-                f"  archived before its own file time: {t:%Y-%m-%d %H:%M:%S},"
-                f" added {added[t]:%H:%M:%S}"
+                f"  add commit predates its file time: {t:%Y-%m-%d %H:%M:%S},"
+                f" commit {added[t]:%H:%M:%S}"
             )
 
     late = [t for t in live if hours(added[t] - t) > LATE_HOURS]
     in_bulk = sum(1 for t in late if per_commit[added[t]] >= BULK_FILES)
     print(
-        f"files later than {LATE_HOURS:.0f} h: {len(late)};"
+        f"files with add-commit time more than {LATE_HOURS:.0f} h after file time: {len(late)};"
         f" in a commit adding {BULK_FILES} or more files: {in_bulk}"
     )
     print("  by add hour (UTC):", dict(sorted(Counter(added[t].hour for t in late).items())))
@@ -209,15 +217,22 @@ def part_c(
     paths: dict[datetime, str],
     pairs_out: Path | None,
 ) -> None:
-    newest = max(added.values())
-    end = (newest - timedelta(days=SETTLE_DAYS)).replace(hour=0, minute=0, second=0, microsecond=0)
+    newest_add_commit = max(added.values())
+    end = (newest_add_commit - timedelta(days=SETTLE_DAYS)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
     first = end - timedelta(days=REPLAY_DAYS - 1)
-    print(f"\nC. Replay of {REPLAY_DAYS} days, {first:%Y-%m-%d} to {end:%Y-%m-%d}")
+    print(
+        f"\nC. Commit-time proxy replay of {REPLAY_DAYS} days, {first:%Y-%m-%d} to {end:%Y-%m-%d}"
+    )
     print(
         f"t_execute = {SUBMISSION:%H:%M} UTC plus the queue delay;"
-        f" scored at {SCORING:%H:%M} UTC on the first morning"
+        f" modeled at {SCORING:%H:%M} UTC on the first morning"
     )
-    print("after t_execute on which the archive holds a file dated after t_execute")
+    print(
+        "after t_execute on which a file dated after t_execute has an add-commit"
+        " timestamp by that morning"
+    )
     rows: list[str] = []
     for queue in QUEUE_HOURS:
         differ = slipped = unscored = 0
@@ -226,18 +241,18 @@ def part_c(
         for i in range(REPLAY_DAYS):
             day = (first + timedelta(days=i)).date()
             t_execute = datetime.combine(day, SUBMISSION, UTC) + timedelta(hours=queue)
-            scored_at = None
+            proxy_scored_at = None
             for k in range(1, LOOKAHEAD_MORNINGS + 1):
                 morning = datetime.combine(day, SCORING, UTC) + timedelta(days=k)
                 if morning > t_execute and any(
                     t > t_execute and added[t] <= morning for t in times
                 ):
-                    scored_at = (k, morning)
+                    proxy_scored_at = (k, morning)
                     break
-            if scored_at is None:
+            if proxy_scored_at is None:
                 unscored += 1
                 continue
-            k, morning = scored_at
+            k, morning = proxy_scored_at
             if k > 1:
                 slipped += 1
                 slipped_days.append(f"{day} (+{k})")
@@ -267,14 +282,17 @@ def part_c(
             else ""
         )
         print(
-            f"  queue {queue:>5} h: a different file on {differ} of {REPLAY_DAYS} days;"
-            f" scored later than the next morning on {slipped}; not within"
+            f"  queue {queue:>5} h: a different file on {differ} of {REPLAY_DAYS} days"
+            f"; proxy models a later-than-next-morning score on {slipped}; not within"
             f" {LOOKAHEAD_MORNINGS} mornings on {unscored}{tail}"
         )
         if slipped_days:
-            print(f"      scored late: {', '.join(slipped_days)}")
+            print(f"      proxy score morning: {', '.join(slipped_days)}")
     if pairs_out is not None:
-        header = "queue_h\tday\theld_path\ttip_path\theld_time\ttip_time\ttip_added"
+        header = (
+            "queue_h\tday\tproxy_held_path\ttip_path\tproxy_held_time\ttip_time"
+            "\ttip_add_commit_time"
+        )
         pairs_out.write_text("\n".join([header, *rows]) + "\n", encoding="utf-8", newline="\n")
         print(f"rows written for compare_readings.py: {len(rows)}")
 
@@ -294,8 +312,7 @@ def main() -> int:
         raise SystemExit(f"{len(missing)} files have no adding commit in this clone's history")
     # To stderr: this depends on how deep the clone's history goes, and stdout must not.
     print(
-        "earliest commit that adds a file in this clone:"
-        f" {min(added.values()):%Y-%m-%d %H:%M:%S} UTC",
+        f"earliest add-commit timestamp in this clone: {min(added.values()):%Y-%m-%d %H:%M:%S} UTC",
         file=sys.stderr,
     )
     if min(added.values()) >= LAG_START:
