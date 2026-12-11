@@ -152,3 +152,84 @@ the rehearsal and mutation run 2 ran in the clean clone `C:\t1d`, checked out at
 
 **Not done here.** Criterion 8. The PR itself. #165's correction, which cites these commits and goes up after this
 branch is pushed.
+
+## 2026-12-11: the QPU time read under either of IBM's names (the lead's decision, plan)
+
+### Problem / Motivation
+
+`score` records each job's QPU time as `fetched.metrics.get("usage", {}).get("quantum_seconds")`, into
+`daily-summary.json` and `operations.json`. Amendment 27 says each morning shows "QPU seconds", and that "Gate L1 reads
+job 1's QPU cost from the operational summary". IBM changed the layout of a job's metrics in API version 2026-04-15:
+`usage` now holds `qpu_charge_time_seconds` and `status`, where it held `quantum_seconds` and `seconds`
+(qiskit-ibm-runtime PR #3434, merged 2026-10-06, which made local mode match the service; its release note in 0.51.0).
+The pinned qiskit-ibm-runtime 0.46.1 sends `IBM-API-Version: 2025-05-01` (`api/rest/base.py`), so the service may
+still answer it in the old layout. Nobody has checked, and nothing in the repository holds a real job's metrics. If
+the service sends only the new name, every scored day records the QPU time as null, and L1 cannot read job 1's cost
+where amendment 27 says it does. The whole metrics are saved in `metrics.json` either way, so the number would not be
+lost, but the record would be wrong.
+
+**The lead's decision of 2026-12-11** (in session): read both names now, before the freeze, in this PR; one key, filled
+from either name.
+
+### What changes (planned)
+
+| File | Change |
+| --- | --- |
+| `scripts/hardware_submit.py` | A function `qpu_seconds(metrics)` returns `usage.quantum_seconds` or, when that is absent or null, `usage.qpu_charge_time_seconds`, or `None` when neither is there. `run_score` fills `quantum_seconds` in `daily-summary.json` (and so in `operations.json`) from it. |
+| `tests/test_hardware_submit.py` | Tests of `qpu_seconds` (each name alone, both, a zero kept, neither, a null `usage`) and one scoring test whose device reports only the new name. |
+| `docs/evidence/hardware-reading-vs-level/cost-field-2026-12-11/` | The selected tests (`cost-tests.txt`), the failing run before code, `mutate_cost.py` with its predictions and its run, the gates, and the old mutants' check. |
+| this file | This section, then its results. |
+
+Unchanged: `scripts/hardware_t1_check.py` (its `t1-metrics.json` keeps the whole metrics), the rehearsal checker (the
+key names do not change), `scripts/hardware_test_predictors.py` (amendment 38's pin), and amendment 42's text, whose
+list of what this PR changes (`hardware_submit.py`, its tests and the rehearsal checker) still holds.
+
+### Implementation approach
+
+`qpu_seconds` reads `usage = metrics.get("usage") or {}` (a null `usage` is treated as empty), takes
+`usage.get("quantum_seconds")`, and falls back to `usage.get("qpu_charge_time_seconds")` only when the first is
+`None`. A reported 0 is kept: the test is `is None`, not falsiness, because the rehearsal's Aer device reports
+`{"quantum_seconds": 0}` and 0 is a value. The old name wins when both are present, so a day scored under the old layout
+records exactly what it records today. Which name the service used is read from that day's `metrics.json`.
+
+### Mathematical / Statistical details
+
+None. A value is copied; nothing is computed.
+
+### Design decisions
+
+- **One key, from either name, over both keys raw** (the lead's choice). Both keys would change the keys of
+  `operations.json`, which the rehearsal checker pins, re-open the rehearsal, change the `T1` check and need a dated
+  correction of amendment 42's file list in #165. One key keeps all of that, and `metrics.json` already holds the raw
+  entry.
+- **The old name first.** The pinned client asks for the old API version, so the old name is the expected one; reading
+  it first keeps today's behaviour exactly where it already works.
+- **The `T1` check unchanged.** L1 reads the main job's summary. The `T1` check's `quantum_seconds` may read null under
+  the new layout; its `t1-metrics.json` keeps the value, and nothing in the check reaches `report` (the script's own
+  docstring).
+- **`usage.status` not recorded.** Since 0.48.0 the library can report partial usage while IBM's count is unfinished.
+  A score runs on the morning after the job, long after it ends, and `metrics.json` keeps `status` if the service
+  sends it.
+- **No probe of IBM first.** The token is not on the laptop yet, and the account may hold no past job to read. The
+  fallback costs nothing when the old name is there.
+
+### Verification (criteria and predictions, fixed before the tests)
+
+1. **Tests before code.** At the tests commit, every `qpu_seconds` test fails with `AttributeError` (the module has no
+   `qpu_seconds`), and the new scoring test fails on its assertion (`None`, not 7.25). No other selected test fails.
+   The run is recorded.
+2. **After the code:** the selected tests pass; the full suite passes alone, with its count recorded; `ruff check .`,
+   `ruff format --check .`, `mypy --strict` and `scripts/check_ids.py` pass.
+3. **Scope:** against this branch's head before this section (`a724c021`), the only code or test files changed are
+   `scripts/hardware_submit.py` and `tests/test_hardware_submit.py`. `git diff 413786ef --
+   scripts/hardware_test_predictors.py scripts/hardware_reading_vs_level.py scripts/hardware_t1_check.py` is still
+   empty, and the rehearsal checker is unchanged.
+4. **Mutation** (`mutate_cost.py`, predictions committed before its run, the classification of `mutate_a42.py`):
+   the control and every mutant as predicted. Planned mutants: the fallback dropped; the new name read first; a
+   falsy test in place of `is None`; a null `usage` not handled; the scorer still reading the old way.
+5. **The old mutants still apply:** `check_old_mutants.py` (99 texts in four scripts) and `mutate_a42.py`'s 12 texts
+   each occur exactly once in the new `scripts/hardware_submit.py`.
+6. **Rehearsal:** not re-run on the laptop. Predicted unchanged: the Aer device's metrics carry `quantum_seconds: 0`,
+   which `qpu_seconds` returns (the zero test pins it), so `operations.json` and the day-15 report do not change.
+   Burak's desktop reproduction (criterion 8) runs at the new head and covers it.
+7. Nothing is pushed until the lead says so.
