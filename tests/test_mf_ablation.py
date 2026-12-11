@@ -220,17 +220,19 @@ def test_the_guards_raise_a_shape_row_abort() -> None:
         crisp_params = np.array([0.0, 0.0])
         is_degenerate = True
 
-    assert issubclass(ablation.ShapeRowAborted, ValueError)
+    assert issubclass(ablation.ShapeRowAbortedError, ValueError)
     for member, message in ((InvalidMember(), "target defect"), (DegenerateMember(), "degenerate")):
         members = cast("ablation.FuzzyNoiseModelEnsemble", [member])
-        with pytest.raises(ablation.ShapeRowAborted, match=message):
+        with pytest.raises(ablation.ShapeRowAbortedError, match=message):
             ablation._validate_members(members, "TanhMF")
 
 
 def test_an_install_with_no_noise_is_refused() -> None:
     circuit = QuantumCircuit(1, name="tiny")
     circuit.sx(0)
-    with pytest.raises(ablation.ShapeRowAborted, match="GaussianMF: no installed noise on tiny"):
+    with pytest.raises(
+        ablation.ShapeRowAbortedError, match="GaussianMF: no installed noise on tiny"
+    ):
         ablation._AuditedPostGate("GaussianMF").install(circuit, NoiseModel(), lambda *_: None)
 
 
@@ -244,7 +246,7 @@ def test_a_non_finite_result_aborts_the_shape_row(
     row = SimpleNamespace(metric_name="hellinger", engine_value=nan, reference_value=0.1, delta=nan)
     monkeypatch.setattr(ablation, "run_benchmark", lambda *_, **__: [row])
     base = ablation.build_rule_base("GaussianMF", survey, _target)
-    with pytest.raises(ablation.ShapeRowAborted, match="non-finite result"):
+    with pytest.raises(ablation.ShapeRowAbortedError, match="non-finite result"):
         ablation.run_shape(
             "GaussianMF",
             base,
@@ -271,7 +273,7 @@ def test_an_aborted_model_is_recorded_and_the_others_still_run() -> None:
     def fake(shape: str, rule_base: object, *args: object, **options: Any) -> list[Any]:
         calls.append((shape, options["reference_variant"], options["mode"]))
         if shape == "B" and len([c for c in calls if c[0] == "B"]) == 2:
-            raise ablation.ShapeRowAborted("B: no installed noise on qft_n2")
+            raise ablation.ShapeRowAbortedError("B: no installed noise on qft_n2")
         options["diagnostics"]["seen"] = True
         return [_collection_row(shape)]
 
