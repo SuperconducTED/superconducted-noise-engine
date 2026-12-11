@@ -18,6 +18,9 @@ test file, not node ids, and a test file whose import fails is a collection erro
 error during collection"), as `tests-before-code.txt` (beside this script) showed on 2026-12-11
 when the module did not exist yet. The script exits 1 when any outcome differs from its
 prediction, or when a mutant is a harness error.
+
+Changed after run 1, before run 2: the code's fix `df212354` turned the tag check into
+`if tag not in (job.tags or []):`, so `L09` matches that text, and `L25` takes the fix back out.
 """
 
 from __future__ import annotations
@@ -111,7 +114,7 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "L09 a returned job without the tag accepted",
-        "        if tag not in job.tags:\n",
+        "        if tag not in (job.tags or []):\n",
         "        if False:\n",
         "killed",
         "the stray job is the one job found, and waiting: it is cancelled, exit 0",
@@ -222,6 +225,13 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
         '        service = service_factory(**{**kwargs, "channel": "mutant-channel"})\n',
         "killed",
         "the same-arguments test compares with the morning's own call",
+    ),
+    (
+        "L25 absent tags not guarded",
+        "(job.tags or [])",
+        "job.tags",
+        "killed",
+        "the no-tags test: the check raises TypeError instead of refusing",
     ),
 )
 
