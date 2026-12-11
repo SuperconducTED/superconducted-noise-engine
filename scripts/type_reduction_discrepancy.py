@@ -24,12 +24,14 @@ answer was 0.2 and 1e-92. The iterative route, BMM and Nie-Tan stay float, becau
 studies them as float implementations. Their error is within ``64 R eps max|c|`` only where
 something checks it, and not in general (Burak's review of ``08a375a5``, 2026-12-02):
 
-- the iterative route, against the exhaustive one: on the tests' cases, and in every row of the
-  committed sweeps (``km_route_gap_over_tolerance_max`` at most 1, which ``compare_sweep.py``
-  checks on the new file). It can stop at a float fixed point far outside the bound: the
-  counterexample below misses by about 1.0 where the bound is about 3e-14;
-- BMM and Nie-Tan, against their exact values: on the tests' cases only, the review's inputs and
-  degenerate footprints among them.
+- the iterative route, against the exhaustive one: on the random boxes the tests also enumerate
+  vertex by vertex, on degenerate and single-rule boxes, on the review's two inputs, and in every
+  row of the committed sweeps (``km_route_gap_over_tolerance_max`` at most 1, which
+  ``compare_sweep.py`` checks on the new file). It can stop at a float fixed point far outside the
+  bound: the counterexample below, pinned in the tests as a miss, misses by about 1.0 where the
+  bound is about 3e-14;
+- BMM and Nie-Tan, against their exact values: on degenerate footprints only, the review's two
+  inputs among them. On other boxes the tests check only that they lie in the band, to the bound.
 
 On inputs near the largest double the bound itself is wide.
 

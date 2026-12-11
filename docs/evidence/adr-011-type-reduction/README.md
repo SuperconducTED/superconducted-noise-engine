@@ -306,3 +306,22 @@ What changed, and what did not:
 | `file02_rule_by_point_set.py`, `survey_reversal_check.py`, `km_cycle_sensitivity.py` | Re-run at `e5410b77`: their outputs are identical to the committed ones, line for line. |
 | `reducer_positions_and_cost.at-e5410b77.out.txt` | Re-run at `e5410b77`: every line but the timings is identical to `reducer_positions_and_cost.out.txt`. The public `exhaustive_type_reduce` now costs about 455 times Nie-Tan on this run (26 before), because it is exact; the closed forms and the iterative route move only by the run-to-run spread recorded above. |
 | `tests-before-code.2026-12-01.txt` | The new tests on the code before the change: 66 failing cases. |
+
+## 2026-12-11: Burak's review of `08a375a5`, and the derivation
+
+Records: `docs/implementations/2026-12-11-issue-61-pr143-runner-runbook-bound.md` and
+`docs/implementations/2026-12-11-issue-61-pr143-derivation.md`. From this date the lead owns the PR.
+
+| File | What it is |
+| --- | --- |
+| `runbook-2026-12-11.sh` | The desktop runbook as a script: `set -euo pipefail`, each step's whole output kept, `compare_sweep.py` given the new sweep first. It replaces the block in PR comment 7307258971, whose compare order was reversed. |
+| `runbook-2026-12-11.run.txt` | Its laptop run at `17e2fe4e`: every step exit 0, the new runner's `mutate.py all` (24 of 24 killed) and `--selftest`. |
+| `reproduce-2026-12-11.txt` | Findings 1 and 2 reproduced at `08a375a5` before any change. |
+| `tests-before-code.2026-12-11.txt` | The new tests failing before the code. |
+| `after-fix-2026-12-11.txt` | The plugin case stopped at the baseline; the runbook's compare step stopping on a planted gap. |
+| `mutate_runner.py`, `mutate_runner.run1.out.txt` | The mutation check of the runner and runbook change. |
+| `gates-2026-12-11.txt` | Gates and the full suite at `17e2fe4e`. |
+| `derivation_2026_12_11.py`, `derivation_2026_12_11.out.txt` | The derivation of comment 6877022015, in exact rationals. |
+
+`mutate.out.txt` and `mutate.selftest.out.txt` are the 2026-12-01 runner's outputs, under its older rule. The current
+runner's are in `runbook-2026-12-11.run.txt`.

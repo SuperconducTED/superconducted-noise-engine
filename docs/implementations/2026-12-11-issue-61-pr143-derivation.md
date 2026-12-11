@@ -124,9 +124,10 @@ Derived values in exact rationals, shown as the nearest double, beside the scrip
 - **BMM and Nie-Tan:** they differ from the script's floats in the last one or two digits shown, far inside the point's
   tolerance (7.8e-17 for gamma, 1.5e-16 for lambda) (prediction 2).
 - **`Db`:** agrees to about `1e-15` and lies in `[0, 1/2]` (prediction 3).
-- **Switching:** point B is the survey row with the most iterative passes at `G59` anchored lambda: 4 on the left, so
-  `k` changed at least once there (prediction 4; the pass count bounds the changes only from below by one). Point A switches too, on one endpoint at `G59` gamma and on
-  both at lambda.
+- **Switching:** point B is the survey row with the most iterative passes at `G59` anchored lambda, 4 on the left
+  (prediction 4). By `_km_endpoint`'s stop rule a pass is evaluated only when the switch index differs from the
+  previous one, so `p` passes mean `k` changed `p - 1` times: three times at B's left endpoint. Point A switches too:
+  once on one endpoint at `G59` gamma and at `w = 0.3` gamma (2 passes), twice on each endpoint at lambda (3 passes).
 
 ### Part 2: the `G59` anchored lambda rows
 
@@ -137,9 +138,11 @@ Derived values in exact rationals, shown as the nearest double, beside the scrip
 | 743, the median gap | 5.4248 | 25.615 | 4.72 | +4.5497e-06 | +1.479705e-06, exactly equal | yes | 0.0302 |
 
 The identity holds exactly on all three (prediction 5). The largest and median gaps reproduce, independently, the
-findings' "at most 1.508e-05" and "median of 1.480e-06" (section 5). On rows 0 and 884 `Y_hi < Y_lo`, and Nie-Tan,
-which puts `rho / (1 + rho)` of its weight on `Y_hi`, sits below BMM. That is the cell's mechanism as section 5
-describes it: Nie-Tan leans on `Y_hi`. The 744 of 975 count stays the script's, as the ask said.
+findings' "at most 1.508e-05" and "median of 1.480e-06" (section 5). The sign is not the same on the three rows: on
+rows 0 and 884 `Y_hi < Y_lo` and Nie-Tan, which puts `rho / (1 + rho)` of its weight on `Y_hi`, sits below BMM; on
+row 743, the median gap, `Y_hi > Y_lo` and Nie-Tan sits above. That is consistent with section 5's description of the
+cell, where Nie-Tan leans on `Y_hi`; section 5 says it is "described, not explained", and three rows explain nothing
+more. The 744 of 975 count stays the script's, as the ask said.
 
 ### Whether this meets the ask
 
