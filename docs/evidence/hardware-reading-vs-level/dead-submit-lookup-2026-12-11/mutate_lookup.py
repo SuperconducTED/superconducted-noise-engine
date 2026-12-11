@@ -21,6 +21,10 @@ prediction, or when a mutant is a harness error.
 
 Changed after run 1, before run 2: the code's fix `df212354` turned the tag check into
 `if tag not in (job.tags or []):`, so `L09` matches that text, and `L25` takes the fix back out.
+
+Changed after run 2, before run 3: the lead's answer 2 of 2026-12-11 (`8e3d310b`) moved the
+cancel into `settle` and settles every job. `L13` now drops the more-than-one line, `L14` the
+last line's 5, and `L16` makes listing cancel; `L26` to `L29` are new.
 """
 
 from __future__ import annotations
@@ -141,18 +145,18 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
         "the four cases of the left test and the re-read test",
     ),
     (
-        "L13 more than one: the first taken",
+        "L13 the more-than-one line not printed",
         "    if len(jobs) > 1:\n",
         "    if False:\n",
         "killed",
-        "the more-than-one test: job-a cancelled, exit 0",
+        "the more-than-one tests read the 'jobs carry' line and the #125 line",
     ),
     (
         "L14 more than one exits 0",
-        "        return EXIT_MORE_THAN_ONE\n",
-        "        return 0\n",
+        "    return EXIT_MORE_THAN_ONE if len(jobs) > 1 else 0\n",
+        "    return 0\n",
         "killed",
-        "the more-than-one test reads the exit code",
+        "the more-than-one tests read the exit code",
     ),
     (
         "L15 none found exits 0",
@@ -163,10 +167,10 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "L16 listing alone goes on to the cancel",
-        "    if not cancel_waiting:\n        return 0\n",
-        "",
+        "    if cancel_waiting:\n        for job in jobs:\n",
+        "    if True:\n        for job in jobs:\n",
         "killed",
-        "the list-only test's queued job is cancelled; the other list-only tests have DONE jobs",
+        "both list-only tests' queued jobs are cancelled",
     ),
     (
         "L17 the cancel refusal skipped",
@@ -232,6 +236,34 @@ MUTANTS: tuple[tuple[str, str, str, str, str], ...] = (
         "job.tags",
         "killed",
         "the no-tags test: the check raises TypeError instead of refusing",
+    ),
+    (
+        "L26 more than one: only the first settled",
+        "        for job in jobs:\n            refusal = settle(device, job.job_id())\n",
+        "        for job in jobs[:1]:\n            refusal = settle(device, job.job_id())\n",
+        "killed",
+        "the each-job test's job-c and the refusal test's job-b stay uncancelled",
+    ),
+    (
+        "L27 the first refusal stops the rest",
+        "                refusals.append(refusal)\n",
+        "                raise RefusedError(refusal)\n",
+        "killed",
+        "the refusal-among-several test: job-b is never tried",
+    ),
+    (
+        "L28 a refusal not reported",
+        "    if refusals:\n",
+        "    if False:\n",
+        "killed",
+        "both refused-cancel tests expect exit 2",
+    ),
+    (
+        "L29 the #125 instruction dropped",
+        "post this output on #125 and say so.",
+        "the lead decides.",
+        "killed",
+        "the #125 test",
     ),
 )
 
