@@ -6,7 +6,8 @@
 ``job_id.txt`` after it (a ``T1`` check: ``t1-sealed.json``, then ``t1-job_id.txt``). A process
 that dies between the two leaves a failed day, and a job carrying the day's tag may exist on
 IBM's service. Before the next morning's routine the operator looks it up: a job still waiting
-is cancelled, a job that ran is left as it is and its results are never fetched.
+is cancelled, a job that ran is left as it is and its results are never fetched. With more than
+one job carrying the tag, the same rule holds for each (the lead's answer of 2026-12-11).
 
 **What it reads.** Only the day's folder decides. The tag comes from the record the morning wrote
 before its submit, never from the operator's typing. ``--cancel-waiting`` is refused unless that
@@ -14,11 +15,12 @@ folder shows a dead submit. Listing alone is allowed on any day with a record, s
 nothing; on a day whose id is on disk the id is printed beside the list.
 
 **What it writes.** Nothing. Amendment 41: "Nothing is written into the day's folder." The
-operator keeps the printed output.
+operator posts the whole printed output in a comment on issue #125 the same morning.
 
-**Exit codes.** 0 one job found (cancelled when waiting and asked to, otherwise left); 2 refused;
-4 none found, which is not proof, as the filters run on the service; 5 more than one found, and
-then nothing is cancelled.
+**Exit codes.** 0 one job found (cancelled when waiting and asked to, otherwise left); 2 refused,
+including a cancel the service refused, after every job has been tried; 4 none found, which is
+not proof, as the filters run on the service; 5 more than one found, each settled as one would
+be when asked to.
 
 The plan and its criteria: ``docs/implementations/2026-12-11-issue-125-dead-submit-lookup.md``.
 """
@@ -155,6 +157,24 @@ def describe(job: Any) -> str:
     )
 
 
+def settle(device: IbmDevice, job_id: str) -> str | None:
+    """Amendment 41 for one job: cancel it if still waiting, otherwise leave it as it is.
+
+    The status is read again here, since the job may have started since it was listed. Returns the
+    service's refusal of a cancel, or ``None``.
+    """
+    status = device.status(job_id)
+    if status not in WAITING:
+        print(f"left {job_id} as it is: {status}")
+        return None
+    try:
+        device.cancel(job_id)
+    except IBMRuntimeError as exc:
+        return f"the service refused to cancel {job_id}: {exc}"
+    print(f"cancelled {job_id}; status now {device.status(job_id)}")
+    return None
+
+
 def run_lookup(
     day_dir: Path,
     *,
@@ -181,21 +201,19 @@ def run_lookup(
         )
         return EXIT_NONE_FOUND
     if len(jobs) > 1:
-        print(f"{len(jobs)} jobs carry {lookup.tag}: nothing cancelled; the lead decides.")
-        return EXIT_MORE_THAN_ONE
-    if not cancel_waiting:
-        return 0
-    job_id = jobs[0].job_id()
-    status = device.status(job_id)
-    if status not in WAITING:
-        print(f"left {job_id} as it is: {status}")
-        return 0
-    try:
-        device.cancel(job_id)
-    except IBMRuntimeError as exc:
-        raise RefusedError(f"the service refused to cancel {job_id}: {exc}") from exc
-    print(f"cancelled {job_id}; status now {device.status(job_id)}")
-    return 0
+        print(
+            f"{len(jobs)} jobs carry {lookup.tag}: more than one submit for one day; "
+            "post this output on #125 and say so."
+        )
+    refusals: list[str] = []
+    if cancel_waiting:
+        for job in jobs:
+            refusal = settle(device, job.job_id())
+            if refusal is not None:
+                refusals.append(refusal)
+    if refusals:
+        raise RefusedError("; ".join(refusals))
+    return EXIT_MORE_THAN_ONE if len(jobs) > 1 else 0
 
 
 def main(
@@ -210,7 +228,7 @@ def main(
     parser.add_argument("--t1-check", action="store_true", help="the day's T1 check's job")
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
     parser.add_argument(
-        "--cancel-waiting", action="store_true", help="cancel the one job if it is still waiting"
+        "--cancel-waiting", action="store_true", help="cancel each job still waiting"
     )
     args = parser.parse_args(argv)
     try:
