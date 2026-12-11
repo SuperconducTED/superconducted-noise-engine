@@ -233,6 +233,52 @@ sentence states what section 5.2 already meant and changes no rule.
 
 **Not done here.** Burak's re-review and his agreement to section 4; `null_values.py`; the scoring script; #60's fit.
 
+## 2026-12-11: the lead's decisions in Bengisu's place, and Burak's agreement (plan, before the edits)
+
+### Problem
+
+PR #168 asks two things of reviewers before the merge. Burak answered his on 2026-12-09: review 6261909924 approves
+`0c2b7961` and accepts section 4's conditions for #60's fit. Its words: gradient rows set the parameters and the
+components tuned on data, early-stopping rows choose only the stopping epoch, and if the fit departs from these
+conditions the pre-registration is amended before scoring. The document still calls that agreement pending (sections
+2.1, 4 and 11).
+
+Bengisu's items are open: whether her proposals are transcribed correctly; her agreement to section 5.2's amendment of
+File 03 Q2a, which changes a decision of hers; the rules of section 2.1, which bind unless a reviewer objects; and the
+reading of "L4 geçmez" as "the rule fails". Bengisu is unavailable before the merge, and the freeze of #125 is near.
+
+### Lead's decisions, 2026-12-11
+
+The lead decides Bengisu's items in her place, so that the merge does not wait on her:
+
+- her proposals (comment 7311315557) are taken as transcribed;
+- section 5.2's amendment of File 03 Q2a stands: one `r` per component, not one scalar per arm;
+- section 2.1's rules bind as written;
+- "L4 geçmez" is read as "the rule fails", as section 2 already records.
+
+Her objection, if she has one when she reads this, goes through an amendment to this pre-registration, before scoring.
+PR #167, which section 5.1 names, merged on 2026-12-05, so that note in the PR body no longer applies.
+
+**Co-authorship.** Every earlier commit on this branch carries Bengisu as co-author, under the PR's rule. The commits
+of this section do not, because they record a decision made without her.
+
+### What changes (planned)
+
+`docs/roadmap/2026-12-01-issue-161-preregistration.md`, by additions only:
+
+1. Section 2's table gains a row for these decisions.
+2. Section 2.1's row on section 4 gains a note that Burak agreed on 2026-12-09.
+3. Section 4 gains a dated note after "pending his agreement", quoting what he accepted.
+4. Section 11's first item gains a note that the agreement was given.
+
+No rule, number, script or output changes.
+
+### Verification (criteria, fixed before the edits)
+
+1. The only lines `git diff` removes from the pre-registration are the two table rows and the one list item that
+   gain a note, and each comes back with its old text intact.
+2. `scripts/check_ids.py` is clean, and no file outside the two documents changes.
+
 ## Related docs
 
 #161 and its comments 7037945584, 7102611064, 7302978214, 7311315557; PR #167
