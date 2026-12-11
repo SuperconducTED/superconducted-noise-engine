@@ -120,3 +120,27 @@ Laptop figures are provisional until Burak's desktop repeats them.
 - `docs/implementations/2026-12-01-issue-61-pr143-exact-reference.md` (the previous round).
 - `docs/evidence/hardware-reading-vs-level/amendment-42-2026-12-06/mutate_a42.py` (the rule's source).
 - PR #143 reviews 6157023450 and 5999774772; comments 7307258971 and 6877022015.
+
+## Results, 2026-12-11 (laptop, provisional)
+
+Commits, in order: `bdded16e` (`main` `e418900c` merged in, no conflict), `ecab699c` (this plan and the reproduction),
+`ccdf0081` (the tests, failing first), `4859a7ac` (runner and runbook), `d7027345` (the bound per route), `92c08302`
+(the runner's mutation script with predictions), `18752bb3` (its control's text made unique, before any run),
+`17e2fe4e` (its run 1). Evidence in `docs/evidence/adr-011-type-reduction/`.
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | Reproduction first | **Holds.** `reproduce-2026-12-11.txt`, at `08a375a5`: M1 `KILLED (679 errors)` with exit 0; the planted gap of 100 passes in the runbook's order and fails in the usage's. |
+| 2 | Tests before code | **Holds.** `tests-before-code.2026-12-11.txt`: 10 of 13 fail, the 8 rule cases on `classify()`'s one argument (`TypeError`), the plugin case on the old exit, the runbook's on its absence; the positive control and the two older tests pass. |
+| 3 | After the code | **Holds.** 692 passed in the two files. `mutate.py all`: 24 of 24 killed under the new rule, every kill a line of "N failed, M passed" with no error; `--selftest` passes (X00 a harness error, exit 2). With the plugin, M1 stops at the baseline: "679 ERROR lines", "no mutant was run", exit 1, no file changed (`after-fix-2026-12-11.txt`). |
+| 4 | The runbook | **Holds.** `runbook-2026-12-11.run.txt`: every step exits 0 at `17e2fe4e`; the sweep (390.6 s) against `2026-12-01-e5410b77.tsv`, new first, has a largest relative difference of 0 and no difference in the uncompared columns; 24 of 24 killed; self-test passes. Its step function pointed at the planted gap prints `STOPPED: step compare exited 1` and exits 1 (`after-fix-2026-12-11.txt`). |
+| 5 | The bound | **Holds.** The module docstring states it per route, with what checks it and the counterexample's miss (about 1.0 against about 3e-14); the README's sentence and the 2026-12-01 record carry dated markers, which also correct that record's compare order. |
+| 6 | Gates | **Holds, with the known exception.** At `17e2fe4e`: `ruff check .` clean, `ruff format --check .` 194 files, `mypy --strict` 58 source files, `check_ids.py` clean; `pytest tests` 2,524 passed, 2 skipped, 8 failed, the 8 all `No module named 'pyarrow'` in `tests/training/test_public_archive.py` (`gates-2026-12-11.txt`). 2,534 collected: `main`'s 1,842 plus this PR's 692. |
+| 7 | Mutation check of this change | **Holds.** `mutate_runner.run1.out.txt`: the control a collection error (exit 2) and the 8 mutants as predicted, 7 killed and R06 (`-rfE` dropped) an equivalent survivor; 0 against the prediction. |
+
+**One point beyond the plan.** The runner's mutation script refused to start on its first try: the control's text,
+`import pytest`, also occurs in the plugin source the tests write. Its guard (each text exactly once) caught it before
+any file was touched; `18752bb3` lengthened the text and recorded why, before run 1.
+
+**Not done here.** The derivation of 6877022015 (a separate change). Baha's decision 2. NC-021 at the merge commit
+(this PR adds 692 tests to `main`'s 1,842). Burak's desktop run of the runbook.
