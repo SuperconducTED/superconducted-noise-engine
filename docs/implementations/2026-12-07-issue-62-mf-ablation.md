@@ -1,4 +1,4 @@
-﻿# 2026-12-07: Issue #62 membership-function ablation runner
+# 2026-12-07: Issue #62 membership-function ablation runner
 
 ## Problem / Motivation
 
