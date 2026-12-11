@@ -265,6 +265,58 @@ re-checked after this edit.
 Not done here: the test suite was not run, since no code, test or package file changes, so CI on the PR is its record.
 Amendment 42's code was not started on 2026-12-05. Bengisu's review is still owed, including amendment 39's power question.
 
+## 2026-12-11: PR #172 merged; the dated correction marker kept, the plan before the edit
+
+### Problem / Motivation
+
+@BurakOztekin's PR #172 (`23f329d9`, 2026-12-09) was merged into this branch on the lead's word on 2026-12-11
+(`436ff93a`). It rewrote amendment 40's "One limit" paragraph: the replay's figures are now called a commit-time
+proxy, and the limit says the real counts could differ in either direction, where the 2026-12-05 text said the replay
+might count too few days. Both changes are right, and the lead's approval (review 6294710001) agreed. But it also took
+out the paragraph's dated marker ("*Corrected 2026-12-05, after ... review 6157230073:*") and the sentence saying what
+the first text had claimed. The pre-registration is a dated roadmap document, which only grows; a reader of the frozen
+text could no longer see that this paragraph was corrected twice, or what it first said. The approval asked for a
+dated note to be kept; the lead offered to add it after the merge.
+
+### What changes (planned)
+
+| File | Change |
+| --- | --- |
+| `docs/roadmap/2026-10-24-issue-125-preregistration.md` | One dated note appended to amendment 40's "Limit" paragraph, after its last sentence. |
+| `docs/implementations/2026-12-01-issue-125-preregistration-39-to-41.md` | This section, then its results. |
+
+### Implementation approach
+
+The note goes at the end of the paragraph, in the paragraph's own indentation, so the diff only adds lines. It names
+both dates, the review (6157230073) and PR #172, says what the first text claimed (that a scoring morning's archive
+could be rebuilt from the data branch's history by arrival time) and why it cannot be, what the 2026-12-05 text said
+instead (too few days), and what #172 put in its place. It says the figures did not change, which holds: #172 changed
+labels and wording only, and its three outputs re-run byte-identical (the lead's check of 2026-12-11).
+
+### Mathematical / Statistical details
+
+None. No figure, rule or count changes.
+
+### Design decisions
+
+- **A note over putting the old text back.** #172's wording is the more accurate one, and the lead approved it.
+  Restoring the 2026-12-05 sentences would bring back the "too few days" claim that #172 corrected.
+- **In the pre-registration, not only here.** The frozen document is what the paper cites; a correction recorded only
+  in an implementation doc would not be seen by its readers.
+- **No @-mention in the note.** A name in a committed file notifies no one; the review id is enough to find it.
+
+### Verification (criteria, fixed before the edit)
+
+1. `git diff 436ff93a -- docs/roadmap/2026-10-24-issue-125-preregistration.md` removes no line, and adds lines only
+   at the end of amendment 40's "Limit" paragraph.
+2. `git diff origin/main -- docs/roadmap/2026-10-24-issue-125-preregistration.md` still removes no line (criterion 1
+   of 2026-12-05).
+3. The note names 2026-12-05, 2026-12-09, review 6157230073 and PR #172, and says what each text claimed.
+4. The figures 4, 5, 9 and 25, and 1, 0, 3 and 5, appear in the paragraph as at `436ff93a`.
+5. `python scripts/check_ids.py`, `ruff check .` and `ruff format --check .` pass; no file under `src/`, `scripts/`
+   or `tests/` changes.
+6. CI passes on the pushed head.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590
