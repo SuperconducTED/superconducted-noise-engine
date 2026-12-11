@@ -125,7 +125,7 @@ Derived values in exact rationals, shown as the nearest double, beside the scrip
   tolerance (7.8e-17 for gamma, 1.5e-16 for lambda) (prediction 2).
 - **`Db`:** agrees to about `1e-15` and lies in `[0, 1/2]` (prediction 3).
 - **Switching:** point B is the survey row with the most iterative passes at `G59` anchored lambda: 4 on the left, so
-  `k` changed at least three times there (prediction 4). Point A switches too, on one endpoint at `G59` gamma and on
+  `k` changed at least once there (prediction 4; the pass count bounds the changes only from below by one). Point A switches too, on one endpoint at `G59` gamma and on
   both at lambda.
 
 ### Part 2: the `G59` anchored lambda rows
