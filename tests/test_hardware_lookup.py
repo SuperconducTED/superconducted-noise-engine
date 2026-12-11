@@ -330,6 +330,15 @@ def test_a_returned_job_without_the_tag_is_refused_and_nothing_is_cancelled(
     assert not stray.cancelled
 
 
+def test_a_returned_job_with_no_tags_is_refused_and_nothing_is_cancelled(tmp_path: Path) -> None:
+    """The library builds a job's tags from the response's ``tags``, which may be absent (None)."""
+    bare = FakeJob("job-x", ["QUEUED"])
+    bare.tags = None  # type: ignore[assignment]
+    factory, _ = _factory(bare)
+    assert _run(_day(tmp_path), _env(tmp_path), factory, "--cancel-waiting") == hs.EXIT_REFUSED
+    assert not bare.cancelled
+
+
 # --- what is cancelled and what is left -------------------------------------------------------
 
 
