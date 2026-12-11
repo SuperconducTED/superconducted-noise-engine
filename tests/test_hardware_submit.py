@@ -8,6 +8,7 @@ network and no token: the real device class runs against a fake service.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import math
 import re
@@ -43,6 +44,8 @@ BASE = datetime(2026, 10, 1, tzinfo=UTC)
 T_S = datetime(2026, 10, 23, 3, 50, tzinfo=UTC)
 T_EXECUTE = T_S + timedelta(hours=2)
 AFTER = T_S + timedelta(days=1)
+#: The archive commit a score is told it read (amendment 42); unlike the build's ``"a" * 40``.
+ARCHIVE_SHA = "e" * 40
 VARIED = tuple(range(16))
 CONTROLS = (12, 13, 14, 15)
 FAKE_TOKEN = "fake-token-value-that-must-never-be-written-0123456789"
@@ -841,7 +844,11 @@ def test_a_sealed_job_reads_back_exactly(
 
 def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
     return hs.run_score(
-        job_dir=job_dir, device=device, archive=lambda: list(docs), now=lambda: AFTER
+        archive_sha=ARCHIVE_SHA,
+        job_dir=job_dir,
+        device=device,
+        archive=lambda: list(docs),
+        now=lambda: AFTER,
     )
 
 
@@ -897,7 +904,63 @@ def test_score_adds_the_control_from_the_archive_and_scores_both_arms(
     assert summary["arm_a"]["discriminating"]["mae_level"] is not None
     back = json.loads((job_dir / "inputs-read-back.json").read_text(encoding="utf-8"))
     assert back["options"]["execution"]["rep_delay"] == hs.REP_DELAY_S
-    assert (job_dir / "properties-at-execution.json").exists()
+    cross_check = json.loads((job_dir / "properties-at-execution.json").read_text(encoding="utf-8"))
+    assert cross_check == {"asked_for": T_EXECUTE.isoformat()}
+
+
+# --- the QPU time under either of IBM's names (the lead's decision, 2026-12-11) ---------------
+
+
+@pytest.mark.parametrize(
+    ("usage", "expected"),
+    [
+        ({"quantum_seconds": 12.5}, 12.5),
+        ({"qpu_charge_time_seconds": 7.25, "status": "complete"}, 7.25),
+        ({"quantum_seconds": 3.0, "qpu_charge_time_seconds": 7.25}, 3.0),
+        ({"quantum_seconds": 0, "qpu_charge_time_seconds": 5.0}, 0),
+        ({"quantum_seconds": None, "qpu_charge_time_seconds": 7.25}, 7.25),
+        ({"status": "complete"}, None),
+        ({}, None),
+    ],
+)
+def test_qpu_seconds_reads_either_name_the_old_one_first(
+    usage: dict[str, Any], expected: float | None
+) -> None:
+    assert hs.qpu_seconds({"usage": usage}) == expected
+
+
+def test_qpu_seconds_is_none_without_a_usage_entry() -> None:
+    assert hs.qpu_seconds({"timestamps": {}}) is None
+    assert hs.qpu_seconds({"usage": None}) is None
+
+
+class NewLayoutDevice(ScriptedDevice):
+    """IBM's metrics as API version 2026-04-15 lays them out: the QPU time under its new name."""
+
+    def fetch(self, job_id: str, circuits: Sequence[QuantumCircuit]) -> hs.Fetched:
+        fetched = super().fetch(job_id, circuits)
+        usage = {"qpu_charge_time_seconds": 7.25, "status": "complete"}
+        return dataclasses.replace(fetched, metrics={**fetched.metrics, "usage": usage})
+
+
+def test_a_score_records_the_qpu_time_sent_under_the_new_name(
+    tmp_path: Path,
+    controls_file: Path,
+    live_doc: dict[str, Any],
+    archive_docs: list[tuple[str, dict[str, Any]]],
+    props: dict[str, Any],
+) -> None:
+    device = NewLayoutDevice(live_doc)
+    job_dir = _build(tmp_path, controls_file, device, archive_docs)
+    after = _state_at(props, 42, T_EXECUTE + timedelta(minutes=5))
+    assert _score(job_dir, device, [*archive_docs, ("snapshots/after.json", after)]) == 0
+
+    summary = json.loads((job_dir / "daily-summary.json").read_text(encoding="utf-8"))
+    operations = json.loads((job_dir / "operations.json").read_text(encoding="utf-8"))
+    metrics = json.loads((job_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert summary["quantum_seconds"] == 7.25
+    assert operations["quantum_seconds"] == 7.25
+    assert metrics["usage"] == {"qpu_charge_time_seconds": 7.25, "status": "complete"}
 
 
 def test_incomplete_score_is_excluded_from_the_final_report(
@@ -923,6 +986,7 @@ def test_incomplete_score_is_excluded_from_the_final_report(
         patch.setattr(hs, "score_arm_b", fail_arm_b)
         with pytest.raises(RuntimeError, match="arm B scoring failed"):
             hs.run_score(
+                archive_sha=ARCHIVE_SHA,
                 job_dir=job_dir,
                 device=device,
                 archive=lambda: later,
@@ -957,6 +1021,7 @@ def test_incomplete_score_is_excluded_from_the_final_report(
         patch.setattr(hs, "write_json_lf", interrupted_marker)
         with pytest.raises(OSError, match="marker write interrupted"):
             hs.run_score(
+                archive_sha=ARCHIVE_SHA,
                 job_dir=job_dir,
                 device=device,
                 archive=lambda: later,
@@ -976,6 +1041,7 @@ def test_incomplete_score_is_excluded_from_the_final_report(
 
     assert (
         hs.run_score(
+            archive_sha=ARCHIVE_SHA,
             job_dir=job_dir,
             device=device,
             archive=lambda: later,
@@ -995,6 +1061,7 @@ def test_incomplete_score_is_excluded_from_the_final_report(
     assert report["arm_b"]["jobs"] == 1
     with pytest.raises(hs.RefusedError, match="already scored"):
         hs.run_score(
+            archive_sha=ARCHIVE_SHA,
             job_dir=job_dir,
             device=device,
             archive=lambda: later,
@@ -1076,7 +1143,12 @@ def test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout(
     sealed = tmp_path / "sealed"
     capsys.readouterr()
     code = hs.run_score(
-        job_dir=job_dir, device=device, archive=lambda: later, now=lambda: AFTER, sealed_dir=sealed
+        archive_sha=ARCHIVE_SHA,
+        job_dir=job_dir,
+        device=device,
+        archive=lambda: later,
+        now=lambda: AFTER,
+        sealed_dir=sealed,
     )
     assert code == 0
     printed = capsys.readouterr().out.encode()
@@ -1115,6 +1187,13 @@ def test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout(
         "queue_seconds",
         "quantum_seconds",
         "rows",
+        "archive_sha",
+        "control_file",
+    }
+    assert operations["archive_sha"] == ARCHIVE_SHA
+    assert operations["control_file"] == {
+        "path": "snapshots/before.json",
+        "time": (T_EXECUTE - timedelta(minutes=5)).isoformat(),
     }
     assert hs._day_status(job_dir) == "scored"
 
@@ -1194,6 +1273,7 @@ def test_a_queued_job_is_left_alone_until_the_next_submission(
     device = ScriptedDevice(live_doc, status="QUEUED")
     job_dir = _build(tmp_path, controls_file, device, archive_docs)
     code = hs.run_score(
+        archive_sha=ARCHIVE_SHA,
         job_dir=job_dir,
         device=device,
         archive=lambda: list(archive_docs),
@@ -1212,6 +1292,7 @@ def test_a_job_still_queued_at_the_next_submission_is_cancelled_and_the_day_is_e
     device = ScriptedDevice(live_doc, status="QUEUED")
     job_dir = _build(tmp_path, controls_file, device, archive_docs)
     code = hs.run_score(
+        archive_sha=ARCHIVE_SHA,
         job_dir=job_dir,
         device=device,
         archive=lambda: list(archive_docs),
@@ -1234,6 +1315,7 @@ def test_a_running_job_is_never_cancelled(
     device = ScriptedDevice(live_doc, status="RUNNING")
     job_dir = _build(tmp_path, controls_file, device, archive_docs)
     code = hs.run_score(
+        archive_sha=ARCHIVE_SHA,
         job_dir=job_dir,
         device=device,
         archive=lambda: list(archive_docs),
@@ -1316,6 +1398,75 @@ def test_an_unscored_cross_check_failing_does_not_cost_the_scores(
     assert (job_dir / "arm-a.tsv").exists()
     cross_check = json.loads((job_dir / "properties-at-execution.json").read_text(encoding="utf-8"))
     assert "historical read failed" in cross_check["error"]
+
+
+# --- amendment 42: what a score records -------------------------------------------------------
+
+
+def test_the_score_records_the_archive_commit_and_the_control_file_it_read(
+    tmp_path: Path,
+    controls_file: Path,
+    live_doc: dict[str, Any],
+    archive_docs: list[tuple[str, dict[str, Any]]],
+    props: dict[str, Any],
+) -> None:
+    """Amendment 42: the control file is the last archived file at or before ``t_execute``.
+
+    A file stamped exactly ``t_execute`` is the control; the one five minutes later is not.
+    """
+    device = ScriptedDevice(live_doc)
+    job_dir = _build(tmp_path, controls_file, device, archive_docs)
+    later = [
+        *archive_docs,
+        ("snapshots/before.json", _state_at(props, 41, T_EXECUTE - timedelta(minutes=5))),
+        ("snapshots/at.json", _state_at(props, 42, T_EXECUTE)),
+        ("snapshots/after.json", _state_at(props, 43, T_EXECUTE + timedelta(minutes=5))),
+    ]
+    assert _score(job_dir, device, later) == 0
+    operations = json.loads((job_dir / "operations.json").read_text(encoding="utf-8"))
+    assert operations["archive_sha"] == ARCHIVE_SHA
+    assert operations["control_file"] == {
+        "path": "snapshots/at.json",
+        "time": T_EXECUTE.isoformat(),
+    }
+
+
+def test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null(
+    tmp_path: Path,
+    controls_file: Path,
+    live_doc: dict[str, Any],
+    archive_docs: list[tuple[str, dict[str, Any]]],
+    props: dict[str, Any],
+) -> None:
+    """The score still completes, with the control's values unusable (amendment 42)."""
+    device = ScriptedDevice(live_doc)
+    job_dir = _build(tmp_path, controls_file, device, archive_docs)
+    only_after = [("snapshots/after.json", _state_at(props, 43, T_EXECUTE + timedelta(minutes=5)))]
+    assert _score(job_dir, device, only_after) == 0
+    operations = json.loads((job_dir / "operations.json").read_text(encoding="utf-8"))
+    assert operations["control_file"] is None
+    assert operations["archive_sha"] == ARCHIVE_SHA
+
+
+def test_a_read_that_returns_nothing_is_written_as_a_marker(
+    tmp_path: Path,
+    controls_file: Path,
+    live_doc: dict[str, Any],
+    archive_docs: list[tuple[str, dict[str, Any]]],
+    props: dict[str, Any],
+) -> None:
+    """Amendment 42: ``properties-at-execution.json`` is written on every scored day."""
+
+    class Empty(ScriptedDevice):
+        def properties_at(self, at: datetime) -> dict[str, Any] | None:
+            return None
+
+    device = Empty(live_doc)
+    job_dir = _build(tmp_path, controls_file, device, archive_docs)
+    newest = ("snapshots/newest.json", _state_at(props, 42, T_EXECUTE + timedelta(minutes=5)))
+    assert _score(job_dir, device, [*archive_docs, newest]) == 0
+    cross_check = json.loads((job_dir / "properties-at-execution.json").read_text(encoding="utf-8"))
+    assert cross_check == {"none_returned": True}
 
 
 # --- the real device class, against a fake service --------------------------------------------
@@ -2297,7 +2448,8 @@ def test_the_score_command_hands_its_sealed_folder_to_the_scoring(
     monkeypatch.setattr(hs, "run_score", run_score)
     argv = ["score", "--job-dir", str(job_dir), "--sealed-dir", str(sealed), "--repo", str(clone)]
     assert hs.main(argv) == 0
-    assert set(seen) == {"job_dir", "device", "archive", "now", "sealed_dir"}
+    assert set(seen) == {"job_dir", "device", "archive", "archive_sha", "now", "sealed_dir"}
+    assert seen["archive_sha"] == "s" * 40
     assert seen["job_dir"] == job_dir and seen["sealed_dir"] == sealed
     assert seen["device"] is device and seen["archive"] is archive
     assert isinstance(seen["now"](), datetime)

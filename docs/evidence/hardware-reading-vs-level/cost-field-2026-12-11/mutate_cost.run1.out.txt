@@ -1,0 +1,9 @@
+baseline: 10 passed in 7.70s
+mutant	prediction	outcome	matches	errors	failing tests
+C00 control: the module does not import	harness error (pytest exit 4)	harness error (pytest exit 4)	True	1	-
+K01 the fallback to the new name dropped	killed	killed	True	0	test_a_score_records_the_qpu_time_sent_under_the_new_name, test_qpu_seconds_reads_either_name_the_old_one_first[usage1-7.25], test_qpu_seconds_reads_either_name_the_old_one_first[usage4-7.25]
+K02 the new name read first	killed	killed	True	0	test_qpu_seconds_reads_either_name_the_old_one_first[usage2-3.0], test_qpu_seconds_reads_either_name_the_old_one_first[usage3-0]
+K03 a zero treated as missing	killed	killed	True	0	test_qpu_seconds_reads_either_name_the_old_one_first[usage3-0]
+K04 a null usage entry not handled	killed	killed	True	0	test_qpu_seconds_is_none_without_a_usage_entry
+K05 the score still reads the old name only	killed	killed	True	0	test_a_score_records_the_qpu_time_sent_under_the_new_name
+5 mutants and 1 control: 5 killed, 0 survived, 0 harness errors among the mutants; control harness error (pytest exit 4); 0 against the prediction

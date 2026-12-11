@@ -75,6 +75,7 @@ from scripts.hardware_reading_vs_level import (
 from scripts.hardware_test_predictors import (
     ControlsFileError,
     LiveDocumentError,
+    _latest_file,
     collect,
     execution_rows,
     load_controls,
@@ -643,6 +644,20 @@ def run_build(
 # score
 
 
+def qpu_seconds(metrics: Mapping[str, Any]) -> Any:
+    """IBM's QPU time for a job, under either name the service has used for it.
+
+    ``usage.quantum_seconds``, the name in API version 2025-05-01, which qiskit-ibm-runtime 0.46.1
+    asks for; when that is absent or null, ``usage.qpu_charge_time_seconds``, the name since API
+    version 2026-04-15 (qiskit-ibm-runtime PR #3434). ``None`` when neither is there. A reported 0
+    is kept. ``metrics.json`` keeps the whole entry, so which name the service used is read there.
+    The lead's decision of 2026-12-11 (#125, amendment 42's PR).
+    """
+    usage = metrics.get("usage") or {}
+    value = usage.get("quantum_seconds")
+    return usage.get("qpu_charge_time_seconds") if value is None else value
+
+
 def _as_utc(value: Any) -> datetime:
     stamp = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
     return stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
@@ -681,6 +696,7 @@ def run_score(
     job_dir: Path,
     device: Device,
     archive: Archive,
+    archive_sha: str,
     now: Callable[[], datetime],
     sealed_dir: Path | None = None,
 ) -> int:
@@ -689,6 +705,12 @@ def run_score(
     Sealing (amendment 27): raw counts, ``arm-a.tsv``, ``arm-b.json`` and the scored summary go to
     ``sealed_dir / <day>``; the jobs folder gets only ``operations.json``, which is also what is
     printed. Without ``sealed_dir`` everything stays in the job's folder, as tests do.
+
+    ``archive_sha`` is the ``calibration-data`` commit ``archive`` reads. Amendment 42:
+    ``operations.json`` records it, and the control file, the last archived file at or before
+    ``t_execute`` (``_latest_file``, the choice ``execution_rows`` makes), as its path and time,
+    or ``null`` when there is none. ``properties-at-execution.json`` is written on every scored day:
+    IBM's read, ``{"error": ...}`` when it raised, or ``{"none_returned": true}``.
 
     A failed job, or one still queued at the next day's submission (then cancelled), is an empty
     day: ``failed.json`` records it and nothing is re-run. An already scored job is refused.
@@ -745,6 +767,7 @@ def run_score(
         print(f"the archive has no file after t_execute {t_execute.isoformat()}; not scored yet")
         return EXIT_NOT_YET
     job = with_execution(job, execution_rows(collected, at=t_execute, live=None))
+    control = _latest_file(collected.files, t_execute)
 
     out = job_dir if sealed_dir is None else sealed_dir / job_dir.name
     out.mkdir(parents=True, exist_ok=True)
@@ -755,8 +778,9 @@ def run_score(
         historical = device.properties_at(t_execute)
     except Exception as exc:  # an unscored cross-check must not cost the day's scores
         historical = {"error": f"{type(exc).__name__}: {exc}"}
-    if historical is not None:
-        write_json_lf(job_dir / "properties-at-execution.json", historical)
+    if historical is None:
+        historical = {"none_returned": True}
+    write_json_lf(job_dir / "properties-at-execution.json", historical)
 
     n_a = len(job.arm_a)
     a_rows = score_arm_a(job, fetched.counts[:n_a], shots=ARM_A_SHOTS)
@@ -773,7 +797,7 @@ def run_score(
         "queue_seconds": (
             t_execute - _as_utc(submission.get("t_submit", submission["t_s"]))
         ).total_seconds(),
-        "quantum_seconds": fetched.metrics.get("usage", {}).get("quantum_seconds"),
+        "quantum_seconds": qpu_seconds(fetched.metrics),
         **daily_summary(a_rows, b_score),
     }
     write_json_lf(out / "daily-summary.json", summary)
@@ -783,6 +807,10 @@ def run_score(
         "queue_seconds": summary["queue_seconds"],
         "quantum_seconds": summary["quantum_seconds"],
         "rows": {"arm_a": len(a_rows), "arm_b_layouts": len(b_score["measured"]) if b_score else 0},
+        "archive_sha": archive_sha,
+        "control_file": (
+            None if control is None else {"path": control.path, "time": control.time.isoformat()}
+        ),
     }
     marker = job_dir / "operations.json"
     temporary = marker.with_suffix(".json.tmp")
@@ -1592,6 +1620,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             job_dir=args.job_dir,
             device=device,
             archive=_archive_for(args.repo, sha),
+            archive_sha=sha,
             now=now,
             sealed_dir=args.sealed_dir,
         )

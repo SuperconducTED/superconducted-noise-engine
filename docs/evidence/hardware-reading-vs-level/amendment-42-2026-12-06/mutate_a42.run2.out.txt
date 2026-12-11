@@ -1,0 +1,16 @@
+baseline: 20 passed in 55.42s
+mutant	prediction	outcome	matches	errors	failing tests
+C00 control: the module does not import	harness error (pytest exit 4)	harness error (pytest exit 4)	True	1	-
+A01 archive_sha left out of operations.json	killed	killed	True	0	test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout, test_the_score_records_the_archive_commit_and_the_control_file_it_read, test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null
+A02 the ref name recorded instead of the commit	killed	killed	True	0	test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout, test_the_score_records_the_archive_commit_and_the_control_file_it_read, test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null
+A03 main passes the ref, not the commit it resolved	killed	killed	True	0	test_the_score_command_hands_its_sealed_folder_to_the_scoring
+A04 the control file chosen at the scoring time, not t_execute	killed	killed	True	0	test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout, test_the_score_records_the_archive_commit_and_the_control_file_it_read, test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null
+A05 the control file chosen at t_s	killed	killed	True	0	test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout, test_the_score_records_the_archive_commit_and_the_control_file_it_read
+A06 control_file always null	killed	killed	True	0	test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout, test_the_score_records_the_archive_commit_and_the_control_file_it_read
+A07 the control file's path left out	killed	killed	True	0	test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout, test_the_score_records_the_archive_commit_and_the_control_file_it_read
+A08 t_execute recorded as the control file's time	killed	killed	True	0	test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout
+A09 None not replaced by the marker	killed	killed	True	0	test_a_read_that_returns_nothing_is_written_as_a_marker
+A10 the marker case not written at all	killed	killed	True	0	test_a_read_that_returns_nothing_is_written_as_a_marker
+A11 the read never asked for	killed	killed	True	0	test_an_unscored_cross_check_failing_does_not_cost_the_scores, test_score_adds_the_control_from_the_archive_and_scores_both_arms
+E12 the control file's time put through UTC again	survived	survived	True	0	-
+12 mutants and 1 control: 11 killed, 1 survived, 0 harness errors among the mutants; control harness error (pytest exit 4); 0 against the prediction
