@@ -1,0 +1,12 @@
+baseline: 13 passed in 3.14s
+mutant	prediction	outcome	matches	errors	failing tests
+C00 control: the test module does not import	harness error (pytest exit 2)	harness error (pytest exit 2)	True	1	-
+R01 ERROR lines ignored	killed	killed	True	0	test_a_kill_needs_a_failed_test_and_no_error[errors
+R02 no FAILED line needed	killed	killed	True	0	test_a_kill_needs_a_failed_test_and_no_error[exit
+R03 the old rule: every exit 1 a kill	killed	killed	True	0	test_a_kill_needs_a_failed_test_and_no_error[errors, test_a_kill_needs_a_failed_test_and_no_error[exit, test_a_kill_needs_a_failed_test_and_no_error[setup
+R04 a survivor read as a harness error	killed	killed	True	0	test_a_kill_needs_a_failed_test_and_no_error[all
+R05 the baseline's failure not acted on	killed	killed	True	0	test_a_run_whose_setup_is_broken_stops_at_the_baseline
+R06 -rfE dropped from the command	survived	survived	True	0	-
+R07 the runbook's compare given the committed file first	killed	killed	True	0	test_the_runbook_stops_on_a_failure_and_gives_compare_the_new_sweep_first
+R08 the runbook without pipefail	killed	killed	True	0	test_the_runbook_stops_on_a_failure_and_gives_compare_the_new_sweep_first
+8 mutants and 1 control: 7 killed, 1 survived, 0 harness errors among the mutants; control harness error (pytest exit 2); 0 against the prediction

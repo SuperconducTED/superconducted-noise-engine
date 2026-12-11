@@ -1,0 +1,4 @@
+target scripts\type_reduction_discrepancy.py, sha256 4848ffe4f54c9aec
+tests tests/test_type_reduction.py
+X00 the script does not import                       HARNESS ERROR (pytest exit 2)  (============================== 1 error in 0.47s ===============================)
+self-test passes: a run pytest could not judge is not counted as killed

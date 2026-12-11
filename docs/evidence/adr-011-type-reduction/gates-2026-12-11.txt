@@ -1,0 +1,23 @@
+# Gates at 17e2fe4e, laptop (C:\t1d-env\venv: Python 3.12.10, pytest 9.0.3), provisional.
+## at 17e2fe4e
+$ ruff check .
+All checks passed!
+$ ruff format --check .
+194 files already formatted
+$ mypy --strict
+Success: no issues found in 58 source files
+$ python scripts/check_ids.py
+No duplicate or colliding ADR / NC identifiers.
+$ pytest tests -q
+FAILED tests/training/test_public_archive.py::test_replay_completeness_rescaling_first_value_and_no_lookahead
+FAILED tests/training/test_public_archive.py::test_missing_one_readout_quantity_excludes_every_mark
+FAILED tests/training/test_public_archive.py::test_scope_window_and_unit_validation
+FAILED tests/training/test_public_archive.py::test_builder_keeps_ibm_authoritative_and_tags_public_rows
+FAILED tests/training/test_public_archive.py::test_sparse_public_targets_are_skipped_after_state_counting[0]
+FAILED tests/training/test_public_archive.py::test_sparse_public_targets_are_skipped_after_state_counting[1]
+FAILED tests/training/test_public_archive.py::test_sparse_public_targets_are_skipped_after_state_counting[99]
+FAILED tests/training/test_public_archive.py::test_sparse_public_targets_are_skipped_after_state_counting[100]
+8 failed, 2524 passed, 2 skipped, 1 warning in 407.35s (0:06:47)
+exit=1
+# the 8 failures: "No module named 'pyarrow'" in tests/training/test_public_archive.py (PR #150's reader); this
+# laptop environment lacks pyarrow, CI installs it (requirements-dev.txt).

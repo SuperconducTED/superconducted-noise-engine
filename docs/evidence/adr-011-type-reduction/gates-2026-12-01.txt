@@ -1,0 +1,25 @@
+head e5410b77afe054a1dbd33c45bb4b89f14c57e507, tree: [0] changed
+start 2026-12-01T08:48:45Z, free memory 3.9 of 15.6 GB
+import from C:\t1d-g143\src\superconducted\__init__.py
+All checks passed!
+GATE ruff check exit 0
+160 files already formatted
+GATE ruff format exit 0
+Success: no issues found in 52 source files
+GATE mypy exit 0
+No duplicate or colliding ADR / NC identifiers.
+GATE check_ids exit 0
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+.....................................                                    [100%]
+============================== warnings summary ===============================
+tests/test_type_reduction.py::test_the_float_routes_stay_within_the_stated_tolerance_on_the_review_inputs[cancelling]
+  C:\t1d-g143\scripts\type_reduction_discrepancy.py:292: RuntimeWarning: overflow encountered in matmul
+    plain = float(scaled @ values) / total
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2125 passed, 1 warning in 212.26s (0:03:32)
+GATE pytest exit 0
+end 2026-12-01T08:52:29Z, tree: [0] changed
