@@ -1,0 +1,21 @@
+# Gates, 2 (2026-12-11), at 9eefe574 (code 8e3d310b), laptop, pinned environment
+$ ruff check .
+All checks passed!
+exit=0
+$ ruff format --check .
+180 files already formatted
+exit=0
+$ mypy --strict
+Success: no issues found in 56 source files
+exit=0
+$ python scripts/check_ids.py
+No duplicate or colliding ADR / NC identifiers.
+exit=0
+$ pytest tests/test_hardware_lookup.py -q
+40 passed in 2.46s
+exit=0
+$ git diff 413786ef --stat -- scripts/hardware_submit.py tests/test_hardware_submit.py tests/test_hardware_t1_check.py
+(empty above means unchanged)
+$ pytest tests -q   (alone on the laptop, nothing beside it)
+1864 passed, 2 skipped in 394.57s (0:06:34)
+exit=0

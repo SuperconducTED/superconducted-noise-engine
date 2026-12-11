@@ -307,3 +307,18 @@ two more change; four mutants are added. Each prediction is written in the scrip
 3. **Mutation run 3:** every mutant and the control as predicted.
 4. `scripts/hardware_submit.py` is still unchanged against `413786ef`.
 5. Nothing is pushed until the lead says so.
+
+### Results, answer 2 (2026-12-11)
+
+Laptop, pinned environment, provisional until a second machine repeats them (`gates-2.txt`).
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | Tests before code | **Holds.** `d7ebdf0a` before `8e3d310b`. On `f4c6a9ac`'s script: 4 failed (each-job, refusal-among-several, read-again, #125 line), 36 passed, the listing-only test among them, as planned (`tests-before-code-3.txt`). |
+| 2 | Tests, gates, full suite | **Holds.** 40 passed, the single-job tests unchanged. `ruff check .` clean; `ruff format --check .` 180 files formatted; `mypy --strict` no issues in 56 source files; `check_ids.py` clean. Full suite alone: 1,864 passed, 2 skipped, exit 0 (395 s). |
+| 3 | Mutation run 3 | **Holds.** Script changed before the run (`e38cd937`); run 3 at `8e3d310b` (`mutate_lookup.run3.out.txt`, `9eefe574`): baseline 40 passed; the control a harness error (pytest exit 2) and the 29 mutants as predicted, 28 killed and 1 equivalent survivor (`L01`); **0 against the prediction**. |
+| 4 | `hardware_submit.py` unchanged | **Holds.** `git diff 413786ef` on it and on the two existing hardware test files is empty. |
+| 5 | Nothing pushed without the lead's word | Holds at this commit. |
+
+**For the merge.** The test file now holds 40 items, 4 more than at `f4c6a9ac`; the suite grows by 40 for NC-021 at
+this branch's merge (Rule 6). Question 6 and criterion 7 (the live listing after job 1) stay open.
