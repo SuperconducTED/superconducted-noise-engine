@@ -279,6 +279,14 @@ No rule, number, script or output changes.
    gain a note, and each comes back with its old text intact.
 2. `scripts/check_ids.py` is clean, and no file outside the two documents changes.
 
+### Results, 2026-12-11
+
+1. **Holds.** `git diff` removes two lines from the pre-registration: section 2.1's row on section 4, and the last line
+   of section 11's first item. Each comes back with its old text intact and a dated note after it. Section 2's table
+   gains its row without losing one, so the criterion's "two table rows" counted one too many. Section 4's note is
+   seven added lines with nothing removed.
+2. **Holds.** `scripts/check_ids.py` reports no duplicate or colliding identifier; only the two documents change.
+
 ## Related docs
 
 #161 and its comments 7037945584, 7102611064, 7302978214, 7311315557; PR #167

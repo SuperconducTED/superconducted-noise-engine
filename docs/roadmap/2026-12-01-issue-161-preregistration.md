@@ -51,6 +51,7 @@ else: whether the article's drift claim stands.
 | What tunes the fit | gradient rows only, for the membership-function anchors and the clamp box; early-stopping rows choose the stopping epoch and nothing else (section 4) | lead, 2026-12-07, answering Burak's review 6157939424 |
 | Conformal window pairs | score on their band before the conformal step; the 20-pair minimum applies to the row being banded only (sections 5.5 and 8) | lead, 2026-12-07, answering Burak's review 6157939424 |
 | Lower edge at or below 0 | kept in target space; in the per-qubit report only, scored as a failed row (sections 3 and 8) | lead, 2026-12-07, answering Burak's review 6157939424 |
+| Bengisu's review items on PR #168 | her proposals taken as transcribed; section 5.2's amendment of File 03 Q2a stands; section 2.1's rules bind as written; "L4 geçmez" read as "the rule fails" | lead, 2026-12-11, in Bengisu's place: she is unavailable before the merge; an objection of hers goes through an amendment before scoring |
 
 ### 2.1 Filled in while drafting (2026-12-01), open to review
 
@@ -60,7 +61,7 @@ decision above chose them. They bind as written unless a reviewer objects before
 | Section | Rule |
 | --- | --- |
 | 3 | The per-qubit ladder's broadcast chip band is taken to log space and scored as that ladder scores its bands. |
-| 4 | Until Burak agrees, the conditions on #60's fit bind this document (what it may score), not his fit. |
+| 4 | Until Burak agrees, the conditions on #60's fit bind this document (what it may score), not his fit. *Burak agreed on 2026-12-09 (review 6261909924).* |
 | 5.2 | If no grid value reaches 80%, the largest is used and flagged. A fit pair where the re-centred band cannot be computed counts as not covered. |
 | 5.2, 5.3 | The same `r_j` serves every band built from members, the as-built row included. |
 | 5.5 | If a negative `c(t)` makes the lower edge exceed the upper, the band is the zero-width band at their midpoint. |
@@ -125,6 +126,10 @@ A fit that fails a condition cannot be scored under this document; an amendment 
 Conditions 1 to 3 were proposed to @BurakOztekin on 2026-12-01 (comment 7311315557) and are pending his agreement;
 until he agrees, they bind this document, not his fit. If only a T1 fit arrives, the row waits for the IT2 fit. A
 T1 fit at the same ref, scored with the weighted-average defuzzifier, is reported and does not decide.
+
+*2026-12-11:* Burak accepted conditions 1 to 3 for #60's fit in his review 6261909924 of 2026-12-09: gradient
+rows set the parameters and the components tuned on data, early-stopping rows choose only the stopping epoch, and
+if the fit departs from these conditions this document is amended before scoring.
 
 ## 5. The bands
 
@@ -319,7 +324,7 @@ test change row at this ref (`n` = 327 and 344 in `results.tsv`).
 ## 11. What is still open
 
 - Burak's agreement to the conditions of section 4. If his fit uses other windows, this document is amended before
-  the scoring run.
+  the scoring run. *Given on 2026-12-09 (review 6261909924).*
 - `null_values.py` and its output (section 7).
 - The scoring script, with its plan record.
 - #60's first IT2 archive fit.
