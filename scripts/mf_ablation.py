@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import subprocess
 import sys
 import time
@@ -108,6 +109,10 @@ SHAPES: dict[str, type[MembershipFunction]] = {
 COUNT_METRICS = (HellingerDistance(), KLDivergence(), R2Score())
 
 
+class ShapeRowAbortedError(ValueError):
+    """A guard refused one model's rows (FR-5, FR-7, a non-finite result); the run goes on."""
+
+
 @dataclass(frozen=True)
 class SurveyTable:
     """Archive-unit feature samples and median per-qubit standard deviations."""
@@ -186,7 +191,7 @@ class Ranking:
     """A resolution-gated verdict for the measured shapes."""
 
     winner: str | None
-    shapes: tuple[str, ...]
+    candidates: tuple[str, ...]
     reason: str
     margin: float | None = None
     margin_over_probe: float | None = None
@@ -280,7 +285,7 @@ class _AuditedPostGate(PostGateFuzzification):
             for qubits in error.get("gate_qubits", ())
         }
         if not keys:
-            raise ValueError(f"{self.shape}: no installed noise on {circuit.name}")
+            raise ShapeRowAbortedError(f"{self.shape}: no installed noise on {circuit.name}")
         self.keys.update(keys)
         return circuit, noise_model
 
@@ -290,9 +295,9 @@ def _validate_members(ensemble: FuzzyNoiseModelEnsemble, shape: str) -> None:
         params = member.crisp_params
         if not np.all(np.isfinite(params)):
             invalid = np.flatnonzero(~np.isfinite(params)).tolist()
-            raise ValueError(f"{shape}: target defect at components {invalid}: {params}")
+            raise ShapeRowAbortedError(f"{shape}: target defect at components {invalid}: {params}")
         if member.is_degenerate:
-            raise ValueError(f"{shape}: degenerate damping parameters {params}")
+            raise ShapeRowAbortedError(f"{shape}: degenerate damping parameters {params}")
 
 
 def build_ensemble(
@@ -598,7 +603,7 @@ def run_shape(
         }
         for row in measured:
             if not all(map(math.isfinite, (row.engine_value, row.reference_value, row.delta))):
-                raise ValueError(
+                raise ShapeRowAbortedError(
                     f"{shape_label}/{circuit.name}/{row.metric_name}: non-finite result"
                 )
             floor = maxima.get((circuit.name, row.metric_name)) if mode == "counts" else None
@@ -628,6 +633,104 @@ def run_shape(
     if diagnostics is not None:
         diagnostics.update(clamp=asdict(report), circuits=details)
     return rows
+
+
+@dataclass(frozen=True)
+class ShapeCollection:
+    """The rows of every model that completed, their diagnostics, and the aborted models."""
+
+    rows: list[ResultRow]
+    measurements: dict[str, dict[str, Any]]
+    aborted: dict[str, str]
+
+
+def collect_shape_rows(
+    models: Mapping[str, TSKRuleBase],
+    references: Mapping[ReferenceScope, NoiseModel],
+    snapshot: CalibrationSnapshot,
+    circuits: Sequence[QuantumCircuit],
+    *,
+    resolved: Mapping[Mode, bool],
+    clamp: tuple[Vector, Vector],
+    members: int,
+    shots: int,
+    seed: int,
+    floors: Sequence[FloorRow],
+    circuit_parameters: Mapping[str, int],
+    run: Callable[..., list[ResultRow]] = run_shape,
+) -> ShapeCollection:
+    """Measure each model in every scope and mode; a guard's refusal aborts that model only.
+
+    A model's rows join the run's only when all of its scopes and modes complete, so an
+    aborted model leaves no partial rows. Any exception other than ``ShapeRowAbortedError`` stops
+    the run, as before: only the guards' own refusals are row-level (FR-5, FR-7).
+    """
+    rows: list[ResultRow] = []
+    measurements: dict[str, dict[str, Any]] = {}
+    aborted: dict[str, str] = {}
+    for shape, rule_base in models.items():
+        shape_rows: list[ResultRow] = []
+        shape_measurements: dict[str, Any] = {}
+        try:
+            for scope, reference_nm in references.items():
+                for mode in MODES:
+                    diagnostics: dict[str, Any] = {}
+                    shape_rows.extend(
+                        run(
+                            shape,
+                            rule_base,
+                            snapshot,
+                            reference_nm,
+                            circuits,
+                            mode=mode,
+                            clamp=clamp,
+                            members=members,
+                            shots=shots,
+                            seed=seed,
+                            floors=floors,
+                            probe_resolved=resolved[mode],
+                            reference_variant=scope,
+                            circuit_parameters=circuit_parameters,
+                            diagnostics=diagnostics,
+                        )
+                    )
+                    shape_measurements[f"{scope}/{mode}"] = diagnostics
+        except ShapeRowAbortedError as exc:
+            aborted[shape] = str(exc)
+            continue
+        rows.extend(shape_rows)
+        measurements[shape] = shape_measurements
+    return ShapeCollection(rows, measurements, aborted)
+
+
+def identical_models(models: Mapping[str, TSKRuleBase], points: Vector) -> list[tuple[str, ...]]:
+    """Group models of one type whose crisp outputs are exactly equal at every point.
+
+    Each model is read through its own defuzzifier (weighted average for type-1, Nie-Tan for
+    interval type-2). Equality is exact: the question is whether two names are one model, as
+    ``TanhMF`` and ``TanhBellMF`` are under the ``equal-slope`` strategy. Only groups of two or
+    more are returned, in the models' order.
+    """
+    outputs: dict[str, tuple[bool, Vector]] = {}
+    for name, base in models.items():
+        defuzzifier = (
+            NieTanDefuzzifier() if base.is_interval_type2 else WeightedAverageDefuzzifier()
+        )
+        values = [
+            np.asarray(defuzzifier.defuzzify(base.evaluate(np.asarray(x, dtype=float))), float)
+            for x in points
+        ]
+        outputs[name] = (base.is_interval_type2, np.array(values))
+    groups: list[list[str]] = []
+    for name, (interval, found) in outputs.items():
+        for group in groups:
+            first_interval, first_values = outputs[group[0]]
+            if first_interval == interval and np.array_equal(first_values, found):
+                group.append(name)
+                break
+        else:
+            groups.append([name])
+    return [tuple(group) for group in groups if len(group) > 1]
 
 
 def resolution_probe(
@@ -703,18 +806,28 @@ def rank(
     probe: Sequence[ProbeRow],
     *,
     mode: Mode,
+    identical: Sequence[Sequence[str]] = (),
 ) -> Ranking:
-    """Rank scope-matched shapes by mean Hellinger, subject to probe and margin."""
+    """Rank scope-matched candidates by mean Hellinger, subject to probe and margin.
+
+    Each group in ``identical`` is one candidate, named by joining its members with " = " and
+    read from its first member's rows. ``candidates`` lists them best first once means exist.
+    """
     metric = "hellinger" if mode == "counts" else "diagonal_hellinger"
+    groups = {name: tuple(group) for group in identical for name in group}
     distances: dict[str, dict[str, float]] = {}
     fidelities: dict[str, dict[str, float]] = {}
     for row in rows:
         if row.reference_variant != SCOPES[0]:
             continue
+        group = groups.get(row.shape)
+        if group is not None and row.shape != group[0]:
+            continue
+        candidate = " = ".join(group) if group is not None else row.shape
         if row.mode == mode and row.metric == metric:
-            distances.setdefault(row.shape, {})[row.circuit] = row.engine_value
+            distances.setdefault(candidate, {})[row.circuit] = row.engine_value
         if row.mode == "density_matrix" and row.metric == "state_fidelity":
-            fidelities.setdefault(row.shape, {})[row.circuit] = row.engine_value
+            fidelities.setdefault(candidate, {})[row.circuit] = row.engine_value
     shapes = tuple(distances)
     if len(shapes) < 2:
         return Ranking(None, shapes, "At least two shapes are required")
@@ -731,6 +844,7 @@ def rank(
             return Ranking(None, shapes, "Missing counts-mode Hellinger floor")
         threshold = max(maxima[name, metric] for name in circuits)
     means = {shape: float(np.mean(list(distances[shape].values()))) for shape in shapes}
+    shapes = tuple(sorted(shapes, key=lambda shape: means[shape]))
     best = min(means.values())
     tied = [shape for shape in shapes if means[shape] - best <= threshold]
     leader = max(tied, key=lambda shape: float(np.mean(list(fidelities[shape].values()))))
@@ -838,6 +952,54 @@ def _reference_provenance(snapshot: CalibrationSnapshot, scope: ReferenceScope) 
     }
 
 
+def snapshot_target_fn(
+    snapshot: CalibrationSnapshot, *, source: str = "snapshot"
+) -> tuple[Target, float, Vector]:
+    """The anchored target, the median usable ``sx`` length, and the per-qubit target spread.
+
+    The target is ``feature_target_fn`` at that length with coherence in microseconds, the
+    archive's unit (#57); the spread is ``snapshot_target``'s standard deviation (FR-9).
+    """
+    lengths = gate_lengths(snapshot.properties)
+    parsed = parse_snapshot({"properties": dict(snapshot.properties)}, source=source)
+    targets = qubit_targets(parsed, lengths)
+    summary = snapshot_target(targets)
+    if summary is None:
+        raise ValueError("No usable per-qubit sx targets in the snapshot")
+    usable_lengths = [
+        lengths[q.index] for q, usable in zip(parsed.qubits, targets.usable, strict=True) if usable
+    ]
+    duration = float(np.median(usable_lengths))
+    target = partial(feature_target_fn, t_seconds=duration, coherence_unit="us")
+    return target, duration, np.asarray(summary.std, dtype=float)
+
+
+def _code_state(repo: Path) -> dict[str, Any]:
+    """The checked-out commit and whether a tracked file differs from it.
+
+    Untracked files are not counted, so an evidence folder inside the clone does not mark the
+    next run dirty.
+    """
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=no"], cwd=repo, text=True
+    )
+    return {"commit": commit, "dirty": bool(status.strip())}
+
+
+def _survey_record(repo: Path, survey: Path) -> dict[str, str]:
+    """The survey's path with ``/`` separators and the SHA-256 of its bytes."""
+    return {
+        "path": PurePosixPath(*survey.parts).as_posix(),
+        "sha256": hashlib.sha256((repo / survey).read_bytes()).hexdigest(),
+    }
+
+
+def _environment_record() -> dict[str, str | None]:
+    """The thread setting the verification relies on, or None when unset."""
+    return {"omp_num_threads": os.environ.get("OMP_NUM_THREADS")}
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path("."))
@@ -879,17 +1041,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     survey_path = args.repo / args.survey
     survey = load_survey(survey_path)
     clamp = survey.clamp
-    lengths = gate_lengths(snapshot.properties)
-    parsed = parse_snapshot({"properties": dict(snapshot.properties)}, source=args.snapshot)
-    targets = qubit_targets(parsed, lengths)
-    summary = snapshot_target(targets)
-    if summary is None:
-        raise ValueError("No usable per-qubit sx targets in the snapshot")
-    usable_lengths = [
-        lengths[q.index] for q, usable in zip(parsed.qubits, targets.usable, strict=True) if usable
-    ]
-    duration = float(np.median(usable_lengths))
-    target_fn = partial(feature_target_fn, t_seconds=duration, coherence_unit="us")
+    target_fn, duration, spread = snapshot_target_fn(snapshot, source=args.snapshot)
     rng = np.random.default_rng(args.seed)
     circuits = [
         random_clifford_circuit(args.n_qubits, args.depth, rng=rng),
@@ -911,7 +1063,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         snapshot,
         survey,
         target_fn,
-        summary.std,
+        spread,
         reference,
         circuits,
         floors=floors,
@@ -925,6 +1077,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     reference_manifest = {SCOPES[0]: _reference_provenance(snapshot, SCOPES[0])}
     reference_manifest[SCOPES[0]]["basis_gates"] = _basis(reference)
     ranking = Ranking(None, (), "The run stopped after the resolution probe")
+    aborted: dict[str, str] = {}
+    identical: list[tuple[str, ...]] = []
     if any(resolved.values()) and not args.probe_only:
         references = {SCOPES[0]: reference, SCOPES[1]: build_reference(snapshot, scope=SCOPES[1])}
         reference_manifest[SCOPES[1]] = _reference_provenance(snapshot, SCOPES[1])
@@ -944,39 +1098,39 @@ def main(argv: Sequence[str] | None = None) -> int:
         for shape, rule_base in models.items():
             metadata = model_manifest.setdefault(shape, {})
             metadata["parameters"] = asdict(count_trainable_parameters(rule_base))
-            measurements: dict[str, Any] = {}
-            for scope, model in references.items():
-                for mode in MODES:
-                    diagnostics: dict[str, Any] = {}
-                    rows.extend(
-                        run_shape(
-                            shape,
-                            rule_base,
-                            snapshot,
-                            model,
-                            circuits,
-                            mode=mode,
-                            clamp=clamp,
-                            members=args.members,
-                            shots=args.shots,
-                            seed=args.seed,
-                            floors=floors,
-                            probe_resolved=resolved[mode],
-                            reference_variant=scope,
-                            circuit_parameters=circuit_parameters,
-                            diagnostics=diagnostics,
-                        )
-                    )
-                    measurements[f"{scope}/{mode}"] = diagnostics
-            metadata["measurements"] = measurements
+        collected = collect_shape_rows(
+            models,
+            references,
+            snapshot,
+            circuits,
+            resolved=resolved,
+            clamp=clamp,
+            members=args.members,
+            shots=args.shots,
+            seed=args.seed,
+            floors=floors,
+            circuit_parameters=circuit_parameters,
+        )
+        rows.extend(collected.rows)
+        aborted = collected.aborted
+        for shape, measurements in collected.measurements.items():
+            model_manifest[shape]["measurements"] = measurements
+        for shape, reason in aborted.items():
+            model_manifest[shape]["aborted"] = reason
+        features = np.clip(ArchiveUnitFeatureExtractor().extract(snapshot), *clamp)
+        identical = identical_models(
+            {shape: models[shape] for shape in args.shapes},
+            np.vstack([survey.samples, features]),
+        )
         ranking = rank(
             [row for row in rows if row.shape in args.shapes],
             floors,
             probe,
             mode=args.primary_mode,
+            identical=identical,
         )
     lo, hi = clamp
-    code_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    code = _code_state(args.repo)
     manifest = {
         "generated_at": datetime.now(UTC).isoformat(),
         "verification": "provisional",
@@ -987,7 +1141,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "backend": snapshot.properties.get("backend_name", snapshot.backend),
         "timestamp": snapshot.timestamp.isoformat(),
         "last_update_date": snapshot.properties.get("last_update_date"),
-        "code_commit": code_commit,
+        "code_commit": code["commit"],
+        "code_dirty": code["dirty"],
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "qiskit": qiskit.__version__,
         "qiskit_aer": qiskit_aer.__version__,
@@ -1011,7 +1166,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "ranking_scope": SCOPES[0],
         "noise_scope": SCOPE_NOTE,
         "feature_units": UNIT_NOTE,
-        "survey": str(survey_path),
+        "survey": _survey_record(args.repo, args.survey)["path"],
+        "survey_sha256": _survey_record(args.repo, args.survey)["sha256"],
+        **_environment_record(),
         "anchor_sx_seconds": duration,
         "clamp_bounds": {"lo": lo.tolist(), "hi": hi.tolist()},
         "requested_shapes": args.shapes,
@@ -1027,6 +1184,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         ),
         "interval_gaussian_survey_spread": survey.qubit_spread.tolist(),
         "mode_resolved": resolved,
+        "identical_models": [list(group) for group in identical],
+        "aborted_shapes": aborted,
         "ranking": asdict(ranking),
         "references": reference_manifest,
         "elapsed_seconds": time.perf_counter() - start,
@@ -1034,7 +1193,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     rows.sort(key=lambda row: MODES.index(row.mode))
     write_evidence(args.out, manifest, rows, floors, probe)
     print(f"Evidence written to {args.out}. {ranking.reason}.")
-    return 0 if any(resolved.values()) else 2
+    if not any(resolved.values()):
+        return 2
+    return 3 if aborted else 0
 
 
 if __name__ == "__main__":
