@@ -8,6 +8,7 @@ network and no token: the real device class runs against a fake service.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import math
 import re
@@ -905,6 +906,61 @@ def test_score_adds_the_control_from_the_archive_and_scores_both_arms(
     assert back["options"]["execution"]["rep_delay"] == hs.REP_DELAY_S
     cross_check = json.loads((job_dir / "properties-at-execution.json").read_text(encoding="utf-8"))
     assert cross_check == {"asked_for": T_EXECUTE.isoformat()}
+
+
+# --- the QPU time under either of IBM's names (the lead's decision, 2026-12-11) ---------------
+
+
+@pytest.mark.parametrize(
+    ("usage", "expected"),
+    [
+        ({"quantum_seconds": 12.5}, 12.5),
+        ({"qpu_charge_time_seconds": 7.25, "status": "complete"}, 7.25),
+        ({"quantum_seconds": 3.0, "qpu_charge_time_seconds": 7.25}, 3.0),
+        ({"quantum_seconds": 0, "qpu_charge_time_seconds": 5.0}, 0),
+        ({"quantum_seconds": None, "qpu_charge_time_seconds": 7.25}, 7.25),
+        ({"status": "complete"}, None),
+        ({}, None),
+    ],
+)
+def test_qpu_seconds_reads_either_name_the_old_one_first(
+    usage: dict[str, Any], expected: float | None
+) -> None:
+    assert hs.qpu_seconds({"usage": usage}) == expected
+
+
+def test_qpu_seconds_is_none_without_a_usage_entry() -> None:
+    assert hs.qpu_seconds({"timestamps": {}}) is None
+    assert hs.qpu_seconds({"usage": None}) is None
+
+
+class NewLayoutDevice(ScriptedDevice):
+    """IBM's metrics as API version 2026-04-15 lays them out: the QPU time under its new name."""
+
+    def fetch(self, job_id: str, circuits: Sequence[QuantumCircuit]) -> hs.Fetched:
+        fetched = super().fetch(job_id, circuits)
+        usage = {"qpu_charge_time_seconds": 7.25, "status": "complete"}
+        return dataclasses.replace(fetched, metrics={**fetched.metrics, "usage": usage})
+
+
+def test_a_score_records_the_qpu_time_sent_under_the_new_name(
+    tmp_path: Path,
+    controls_file: Path,
+    live_doc: dict[str, Any],
+    archive_docs: list[tuple[str, dict[str, Any]]],
+    props: dict[str, Any],
+) -> None:
+    device = NewLayoutDevice(live_doc)
+    job_dir = _build(tmp_path, controls_file, device, archive_docs)
+    after = _state_at(props, 42, T_EXECUTE + timedelta(minutes=5))
+    assert _score(job_dir, device, [*archive_docs, ("snapshots/after.json", after)]) == 0
+
+    summary = json.loads((job_dir / "daily-summary.json").read_text(encoding="utf-8"))
+    operations = json.loads((job_dir / "operations.json").read_text(encoding="utf-8"))
+    metrics = json.loads((job_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert summary["quantum_seconds"] == 7.25
+    assert operations["quantum_seconds"] == 7.25
+    assert metrics["usage"] == {"qpu_charge_time_seconds": 7.25, "status": "complete"}
 
 
 def test_incomplete_score_is_excluded_from_the_final_report(
