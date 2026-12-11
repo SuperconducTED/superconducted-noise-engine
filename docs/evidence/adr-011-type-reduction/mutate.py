@@ -27,12 +27,23 @@ exited 0):
   code means.
 - ``--selftest`` applies one mutant that stops the test module from importing, and passes only
   when it is reported as a harness error.
+
+Stricter since 2026-12-11 (@BurakOztekin's review of ``08a375a5``, 6157023450: with a plugin that
+broke every test's setup, M1 read ``KILLED (679 errors)`` and the script exited 0):
+
+- A mutant is KILLED only when pytest exits 1 **and** its ``-rfE`` short summary has at least one
+  ``FAILED`` line **and** no ``ERROR`` line. An exit 1 from setup or teardown errors, alone or
+  beside failures, is a HARNESS ERROR, as in ``mutate_a42.py`` (PR #169).
+- A baseline comes first: the unmutated tests, with the same command and environment, must exit 0.
+  Otherwise the script stops with exit 1 before any file is touched, whatever broke the
+  environment (``PYTEST_PLUGINS``, an installed plugin, a stray ``conftest.py``).
 """
 
 from __future__ import annotations
 
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -188,13 +199,26 @@ def first_failure(stdout: str) -> str:
     return "?"
 
 
-def classify(returncode: int) -> str:
-    """pytest's exit code: 1 is a kill, 0 a survivor, anything else a harness error."""
-    if returncode == 1:
-        return "KILLED"
+FAILED = re.compile(r"^FAILED ", re.MULTILINE)
+ERRORED = re.compile(r"^ERROR ", re.MULTILINE)
+
+
+def classify(returncode: int, stdout: str) -> str:
+    """A kill is exit 1 with a FAILED line and no ERROR line; 0 a survivor; else a harness error."""
     if returncode == 0:
         return "SURVIVED"
+    if returncode == 1 and FAILED.search(stdout) and not ERRORED.search(stdout):
+        return "KILLED"
     return "HARNESS ERROR"
+
+
+def pytest_command() -> list[str]:
+    """The command the baseline and every mutant run; -rfE lists failures and errors."""
+    return [sys.executable, "-m", "pytest", TESTS, "-q", "-rfE", "-p", "no:cacheprovider"]
+
+
+def last_line(stdout: str) -> str:
+    return (stdout.strip().splitlines() or ["(no output)"])[-1]
 
 
 def exit_code(outcomes: list[str]) -> int:
@@ -210,6 +234,14 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 2
+    baseline = subprocess.run(pytest_command(), capture_output=True, text=True)
+    if baseline.returncode != 0:
+        print(
+            f"baseline: the unmutated tests do not pass (pytest exit {baseline.returncode}, "
+            f"{len(ERRORED.findall(baseline.stdout))} ERROR lines): {last_line(baseline.stdout)}"
+        )
+        print("no mutant was run; the environment, not a mutant, decides this outcome")
+        return 1
     selftest = argv == ["--selftest"]
     mutants = SELFTEST if selftest else MUTANTS
     chosen = list(mutants) if selftest or argv == ["all"] else argv
@@ -228,22 +260,21 @@ def main(argv: list[str]) -> int:
                 results.append((label, f"NOT APPLIED (pattern found {text.count(old)} times)"))
                 continue
             target.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
-            run = subprocess.run(
-                [sys.executable, "-m", "pytest", TESTS, "-q", "-p", "no:cacheprovider"],
-                capture_output=True,
-                text=True,
-            )
+            run = subprocess.run(pytest_command(), capture_output=True, text=True)
             shutil.copyfile(backups[target], target)
             if sha(target) != original[target]:
                 raise RuntimeError(f"restore failed after {label}")
-            last = (run.stdout.strip().splitlines() or ["(no output)"])[-1]
-            kind = classify(run.returncode)
+            last = last_line(run.stdout)
+            kind = classify(run.returncode, run.stdout)
             if kind == "KILLED":
                 outcome = f"KILLED  ({last}) by {first_failure(run.stdout)}"
             elif kind == "SURVIVED":
                 outcome = f"SURVIVED  ({last})"
             else:
-                outcome = f"HARNESS ERROR (pytest exit {run.returncode})  ({last})"
+                errors = len(ERRORED.findall(run.stdout))
+                outcome = (
+                    f"HARNESS ERROR (pytest exit {run.returncode}, {errors} ERROR lines)  ({last})"
+                )
             results.append((label, outcome))
     finally:
         for target in targets:
