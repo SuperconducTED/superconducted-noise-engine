@@ -1,0 +1,184 @@
+{
+  "complete": false,
+  "interim_note": "interim: not the decision, and it must not stop or extend the run",
+  "closed_unscored": null,
+  "first_day": "2026-11-02",
+  "last_day": "2026-11-04",
+  "days": [
+    {
+      "date": "2026-11-02",
+      "status": "empty"
+    },
+    {
+      "date": "2026-11-03",
+      "status": "empty"
+    },
+    {
+      "date": "2026-11-04",
+      "status": "empty"
+    }
+  ],
+  "arm_a": {
+    "rows": {
+      "discriminating": 0,
+      "control": 0
+    },
+    "completed_days": 0,
+    "minimum_days": 10,
+    "mean_abs_error": {
+      "discriminating": {
+        "reading": null,
+        "level": null,
+        "reading_at_execution": null
+      },
+      "control": {
+        "reading": null,
+        "level": null,
+        "reading_at_execution": null
+      }
+    },
+    "A1_level_beats_reading": {
+      "rows": 0,
+      "mean_d": null,
+      "batch_means": {
+        "batch_means": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "batch_rows": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "q": 0,
+        "mean_of_batches": null,
+        "t": null,
+        "critical": null,
+        "sd_zero": false,
+        "inconclusive": true,
+        "passes": false
+      },
+      "passes": false,
+      "inconclusive": true,
+      "block3_sensitivity": {
+        "block_days": 3,
+        "interval": null,
+        "below_zero": false
+      }
+    },
+    "A2_level_beats_reading_at_execution": {
+      "rows": 0,
+      "mean_d": null,
+      "batch_means": {
+        "batch_means": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "batch_rows": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "q": 0,
+        "mean_of_batches": null,
+        "t": null,
+        "critical": null,
+        "sd_zero": false,
+        "inconclusive": true,
+        "passes": false
+      },
+      "passes": false,
+      "inconclusive": true,
+      "block3_sensitivity": {
+        "block_days": 3,
+        "interval": null,
+        "below_zero": false
+      }
+    },
+    "A3_sign_holds_on_controls": false,
+    "A4_band_calibration_report": {
+      "part_of_s1": false,
+      "stratum": "discriminating",
+      "rows": 0,
+      "nominal": 0.8,
+      "coverage": null,
+      "coverage_widened": null,
+      "mean_width": null,
+      "no_information_coverage": null,
+      "no_information_coverage_widened": null
+    },
+    "c_and_s_res": {
+      "c": null,
+      "s_res": null,
+      "qubit_days": 0,
+      "c_interval_90": null,
+      "c_interval_block_days": 3
+    }
+  },
+  "arm_b": {
+    "jobs": 0,
+    "completed_jobs": 0,
+    "minimum_jobs": 10,
+    "paired_spearman": {
+      "batch_means": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "batch_rows": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "q": 0,
+      "mean_of_batches": null,
+      "t": null,
+      "critical": null,
+      "sd_zero": false,
+      "inconclusive": true,
+      "passes": false
+    },
+    "inconclusive": true,
+    "passes": false,
+    "descriptive": {
+      "mean_spearman": {
+        "reading": null,
+        "level": null,
+        "band": null
+      },
+      "best_pick_hits": {
+        "reading": 0,
+        "level": 0,
+        "band": 0
+      },
+      "mean_regret": {
+        "reading": null,
+        "level": null,
+        "band": null
+      },
+      "near_ties": 0,
+      "band_coverage": {
+        "layouts": 0,
+        "covered": 0,
+        "share": null
+      }
+    }
+  },
+  "s1": {
+    "row": "too few completed days",
+    "reading": "Inconclusive: nothing is read."
+  },
+  "arm_b_reading": {
+    "row": "Arm B inconclusive",
+    "reading": "Nothing is added."
+  },
+  "reading": "Inconclusive: nothing is read."
+}
