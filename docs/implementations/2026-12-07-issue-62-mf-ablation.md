@@ -204,3 +204,33 @@ circuit, and a row reads `yes` when its mode resolved and `|delta|` exceeds its 
 4. **Mutation** (predictions committed before the run): every mutant and the control as predicted.
 5. **Scope:** no file under `src/` changes; the branch's tree holds no `.decision2-*` path.
 6. Nothing is pushed until the code, the gates and the runs are recorded here.
+
+### Results, 2026-12-11 (laptop, provisional)
+
+| Commit | What it holds |
+| --- | --- |
+| `593c3861` | This record renamed to `issue-62`, its byte-order mark removed. |
+| `a450851b` | The plan and criteria above. |
+| `5df782b5` | The 432-file copy removed. |
+| `1a59e2d5` | The tests, before the code, with their failing run (`tests-before-code.txt`). |
+| `fa5ac677` | The tests' one rename: the abort class is `ShapeRowAbortedError`, the repository's suffix for errors (ruff's N818 refused `ShapeRowAborted` when the code was written). No assertion changed. |
+| `d2319e5c` | The code. |
+| `daa1a84f` | `mutate_review.py` with its predictions, before its run. |
+| `08822651` | Mutation run 1. |
+| the next commit | The gates, the two runs (`gates.txt`) and this section. |
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** At `1a59e2d5`: 13 failed, each on a name the code did not have yet (`ShapeRowAborted`, `collect_shape_rows`, `identical_models`, `snapshot_target_fn`, `candidates`, the `identical` keyword, the manifest helpers), the counts ranking test among them; 25 passed, the `resolved = yes` and byte-identity tests among them. |
+| 2 | **Holds.** 38 passed. `ruff check .` clean; `ruff format --check .` 152 files formatted; `mypy --strict` no issues in 52 source files; `check_ids.py` clean. Full suite alone: 1,477 passed, exit 0 (282 s). |
+| 3 | **Holds.** Two runs at `08822651` (106 s and 75 s) give `results.tsv`, `floors.tsv` and `probe.tsv` byte-identical to each other and to both runs at `0936ff21`. The manifest has `identical_models: [["TanhMF", "TanhBellMF"]]`, `code_dirty: false`, the survey's SHA-256 (`efe9a8df...`), `omp_num_threads: "1"` and no aborted shape. Winner `GaussianMF`; candidates, best first: `GaussianMF`, `TriangularMF`, `TrapezoidalMF`, `IntervalGaussianMF`, `TanhMF = TanhBellMF`, `TanhSigmoidMF`; margin 1.01e-6, 0.029% of the probe's mean difference. |
+| 4 | **Holds.** Run 1 (`mutate_review.run1.out.txt`): the control a collection error (exit 2); R01 to R06 and R08 to R14 killed; R07 (identity across types, equivalent on this survey) and R15 (the exit code, which no test reaches) survived, as predicted; **0 against the prediction**. |
+| 5 | **Holds.** No file under `src/` differs from `0936ff21`; the tree holds no `.decision2-*` path. |
+| 6 | Holds at this commit: nothing pushed before it. |
+
+**Still not proven or not done.** `main`'s exit 3 is untested (R15): `main` needs the `calibration-data` ref, which no
+test reads. R13 is killed only on Windows; on POSIX the two paths are the same. The questions left open in the plan's
+design decisions stay open: the winner's margin and the seed-coupled floor (Bengisu), the section 7 defaults (the lead),
+and section 6.4's tie rule. The findings table, the evidence folder of a run, the NC rows, the desktop verification and
+ADR-019's closure follow this PR (FR-8, FR-14, NFR-7). The suite grows by 38 items at this branch's merge, against 24
+at `0936ff21` (NC-021, Rule 6).
