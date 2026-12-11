@@ -1,0 +1,18 @@
+baseline: 19 passed in 5.31s
+mutant	file	prediction	outcome	ERROR lines	failing tests	matches
+C00 control: a node id that does not exist	-	harness error (pytest exit 4)	survived	0	-	False
+D01 a window starting at the day's midnight does not hold it	sweep_days.py	killed	killed	0	test_a_day_is_covered_only_by_a_window_that_holds_all_of_it	True
+D02 a window ending at the next midnight does not hold the day	sweep_days.py	killed	killed	0	test_a_day_is_covered_only_by_a_window_that_holds_all_of_it	True
+D03 coverage read from the start date again (amendment 3's rule)	sweep_days.py	killed	killed	0	test_a_day_is_covered_only_by_a_window_that_holds_all_of_it	True
+D04 coverage ignores --step	sweep_days.py	killed	killed	0	test_a_step_filter_applies_to_coverage_too	True
+D05 the day closes at its own midnight	sweep_days.py	killed	killed	0	test_a_day_is_covered_only_by_a_window_that_holds_all_of_it, test_a_step_filter_applies_to_coverage_too	True
+D06 the uncovered list holds the covered days	sweep_days.py	killed	killed	0	test_a_day_is_covered_only_by_a_window_that_holds_all_of_it, test_a_step_filter_applies_to_coverage_too	True
+L01 the step filter keeps every run	capture_lifetimes.py	killed	killed	0	test_with_a_step_only_runs_at_that_step_count	True
+L02 a mixed list read without a step	capture_lifetimes.py	killed	killed	0	test_a_list_with_two_steps_is_refused_without_a_step	True
+L03 a step without a list accepted	capture_lifetimes.py	killed	killed	0	test_a_step_without_a_list_is_refused	True
+L04 the refusal names the steps without their unit	capture_lifetimes.py	killed	killed	0	test_a_list_with_two_steps_is_refused_without_a_step	True
+L05 the kept count is the listed count	capture_lifetimes.py	killed	killed	0	test_with_a_step_only_runs_at_that_step_count	True
+L06 the kept count printed without a step too	capture_lifetimes.py	killed	killed	0	test_the_sweep_level_line_counts_what_only_a_poll_held	True
+L07 the P1 line does not name the step it read	capture_lifetimes.py	killed	killed	0	test_with_a_step_only_runs_at_that_step_count	True
+L08 the line without a step relabelled	capture_lifetimes.py	killed	killed	0	test_the_sweep_level_line_counts_what_only_a_poll_held	True
+14 mutants and 1 control: 14 killed, 0 survived, 0 harness errors among the mutants; 1 against the prediction
