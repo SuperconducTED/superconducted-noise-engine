@@ -233,3 +233,29 @@ None. A value is copied; nothing is computed.
    which `qpu_seconds` returns (the zero test pins it), so `operations.json` and the day-15 report do not change.
    Burak's desktop reproduction (criterion 8) runs at the new head and covers it.
 7. Nothing is pushed until the lead says so.
+
+### Results, 2026-12-11 (laptop, provisional)
+
+| Commit | What it holds |
+| --- | --- |
+| `b486c7e9` | This section's plan and criteria. |
+| `521c3e3a` | The tests, before the code, with their failing run (`cost-field-2026-12-11/tests-before-code.txt`). |
+| `e8fc3550` | `qpu_seconds` and its use in `run_score`. |
+| `3036e98a` | `mutate_cost.py` with its predictions, before its run. |
+| `a142c009` | Mutation run 1. |
+| the next commit | The gates (`gates.txt`) and this section. |
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** At `521c3e3a`: the eight `qpu_seconds` items fail with `AttributeError` (no `qpu_seconds` in the module); the new-layout scoring test fails on `assert None == 7.25`; the old-name scoring test passes. 9 failed, 1 passed. |
+| 2 | **Holds.** The 10 selected items pass. At `a142c009`: `ruff check .` clean; `ruff format --check .` 180 files formatted; `mypy --strict` no issues in 55 source files; `check_ids.py` clean. Full suite alone: 1,836 passed, 2 skipped, exit 0 (407 s), 9 more than at `a4c6cc5c`. |
+| 3 | **Holds.** Against `a724c021`, the only code or test files changed are `scripts/hardware_submit.py` and `tests/test_hardware_submit.py`; the rehearsal checker is unchanged. Against `413786ef`, the predictors, `hardware_reading_vs_level.py` and `hardware_t1_check.py` are unchanged. |
+| 4 | **Holds.** Run 1 (`mutate_cost.run1.out.txt`): the control a usage error (pytest exit 4); K01 to K05 killed, each with `FAILED` lines and no `ERROR` line; **0 against the prediction**. |
+| 5 | **Holds.** `check_old_mutants.py`: 42, 16, 33 and 8 texts, each once. `mutate_a42.py`'s 12 mutant texts and its control text: each once. |
+| 6 | **Not run, as planned.** The rehearsal's device reports `quantum_seconds: 0`, which `qpu_seconds` returns (the zero case, and K03, pin it). Burak's desktop reproduction at the new head covers it. |
+| 7 | Holds at this commit: nothing pushed. |
+
+**Still not proven.** Which name IBM's service sends to the pinned client is still unknown; this change makes either one
+land in `operations.json`. The first real answer is job 1's `metrics.json`. If the service sent a third name, or a
+value under `usage` in another shape, the field would be null again; L1's report would then read `metrics.json`, and
+it would be recorded. **For the merge:** the suite grows by 9 more items at this branch's merge (NC-021, Rule 6).
