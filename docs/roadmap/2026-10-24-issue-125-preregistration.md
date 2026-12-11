@@ -778,17 +778,14 @@ named at the freezing commit. The record is `docs/implementations/2026-12-01-iss
     holds only the error, and the day is left out of the comparison.
 
     **The evidence**, in `docs/evidence/hardware-reading-vs-level/archive-timing-2026-11-20/` (laptop, provisional, no
-    register row). Most late files arrive in a daily bulk commit between 08:00 and 14:00 UTC, after scoring at about
-    04:00. A replay of 60 days at queue delays of about 1 minute, 2, 6 and 12 hours finds the file held at scoring
-    different from the file at the pinned commit on 4, 5, 9 and 25 days. One of the five quantities the predictors read
-    differs on 1, 0, 3 and 5 of them. **One limit**, read from PR #142's `run_score` at `cfe6353f`: the score does not
-    record which archive commit it read, and the data branch's history cannot stand in for it. *Corrected 2026-12-05,
-    after @BurakOztekin's review 6157230073:* this paragraph said a scoring morning's archive could be reconstructed from
-    that history by each file's arrival time, as `archive_timing.py` does. It cannot. That script takes a commit's
-    committer time as its files' arrival, and a commit's time is when it was made, not when a fetch could first see it.
-    For the same reason the replay above may count too few days: a file pushed after its commit's time reached a scoring
-    fetch later than the replay assumes. Its figures are not re-run. Amendment 42 makes each score record the commit it
-    read.
+    register row). Most late files' add commits have committer timestamps between 08:00 and 14:00 UTC, after scoring at
+    about 04:00. A commit-time proxy replay of 60 days at queue delays of about 1 minute, 2, 6 and 12 hours selects a
+    different file from the pinned tip on 4, 5, 9 and 25 days. One of the five quantities the predictors read differs
+    in those proxy-selected pairs on 1, 0, 3 and 5 days. **Limit:** these are not counts of the files actually available
+    to historical scoring fetches. The replay treats a commit's committer timestamp as its availability time, but the
+    data branch's history does not say when a commit was pushed or fetched. The actual held files and comparison
+    counts could differ in either direction; the proxy figures were not re-run. Amendment 42 makes each future score
+    record the commit it read.
 
     **Not built yet.** `run_score` writes `properties-at-execution.json`, and no script reads it back (PR #142 at
     `cfe6353f`; only its tests do). So the count after day 15 has no code. It is owed before day 15's report
