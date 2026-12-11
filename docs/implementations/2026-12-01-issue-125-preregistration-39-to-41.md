@@ -317,6 +317,23 @@ None. No figure, rule or count changes.
    or `tests/` changes.
 6. CI passes on the pushed head.
 
+### Results, 2026-12-11
+
+The note is five lines appended to amendment 40's "Limit" paragraph, after "record the commit it read.", in the
+paragraph's indentation. Checked on the branch after the edit, with the commands shown, on the laptop.
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** `git diff --numstat 436ff93a` on the pre-registration: 5 added, 0 removed, in one hunk after line 788. |
+| 2 | **Holds.** `git diff origin/main` on the pre-registration (`main` at `e418900c`) has no removed line. |
+| 3 | **Holds.** The note names 2026-12-05, 2026-12-09, review 6157230073 and PR #172; it says what the first text claimed, what the 2026-12-05 text said, and what #172 put in its place. |
+| 4 | **Holds.** "4, 5, 9 and 25 days" and "1, 0, 3 and 5 days" each appear once in the paragraph, as at `436ff93a`. |
+| 5 | **Holds.** `check_ids.py`: no duplicate or colliding identifier. `ruff check .` is clean; `ruff format --check .`: 180 files already formatted. The two files changed are this record and the pre-registration. |
+| 6 | Read on the PR after the push; CI on the pushed head is its record. |
+
+Not done here: the test suite was not run, since no code, test or package file changes. Bengisu's review and
+@BurakOztekin's re-review of PR #165 are still owed.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590

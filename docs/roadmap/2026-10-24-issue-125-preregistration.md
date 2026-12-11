@@ -786,6 +786,11 @@ named at the freezing commit. The record is `docs/implementations/2026-12-01-iss
     data branch's history does not say when a commit was pushed or fetched. The actual held files and comparison
     counts could differ in either direction; the proxy figures were not re-run. Amendment 42 makes each future score
     record the commit it read.
+    *Corrected 2026-12-05, after Burak's review 6157230073, and again 2026-12-09, by his PR #172 (merged into this
+    branch 2026-12-11):* until 2026-12-05 this paragraph said a scoring morning's archive could be rebuilt from the
+    data branch's history by each file's arrival time, as `archive_timing.py` does. It cannot. The 2026-12-05 text
+    then said the replay might count too few days; #172 replaced that with the limit above, in either direction, and
+    named the figures a commit-time proxy. No figure changed.
 
     **Not built yet.** `run_score` writes `properties-at-execution.json`, and no script reads it back (PR #142 at
     `cfe6353f`; only its tests do). So the count after day 15 has no code. It is owed before day 15's report
