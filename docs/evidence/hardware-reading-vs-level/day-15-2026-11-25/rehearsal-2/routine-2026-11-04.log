@@ -1,0 +1,132 @@
+Traceback (most recent call last):
+  File "C:\t1d\scripts\hardware_submit.py", line 1595, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\t1d\scripts\hardware_submit.py", line 1569, in main
+    job_dir = run_build(
+              ^^^^^^^^^^
+  File "C:\t1d\scripts\hardware_submit.py", line 633, in run_build
+    job_id = device.submit(circuits, shots, options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t1d\scripts\hardware_submit.py", line 439, in submit
+    result = sampler.run([(circuit, None, n_shots)]).result()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t1d-env\venv\Lib\site-packages\qiskit_ibm_runtime\sampler.py", line 109, in run
+    return self._run(coerced_pubs)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t1d-env\venv\Lib\site-packages\qiskit_ibm_runtime\base_primitive.py", line 188, in _run
+    return self._service._run(
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\t1d-env\venv\Lib\site-packages\qiskit_ibm_runtime\fake_provider\local_service.py", line 172, in _run
+    qrt_options = copy.deepcopy(options)
+                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 162, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 259, in _reconstruct
+    state = deepcopy(state, memo)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 162, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 259, in _reconstruct
+    state = deepcopy(state, memo)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 201, in _deepcopy_tuple
+    y = [deepcopy(a, memo) for a in x]
+         ^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 162, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 259, in _reconstruct
+    state = deepcopy(state, memo)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 162, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 259, in _reconstruct
+    state = deepcopy(state, memo)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 221, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+                             ^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 136, in deepcopy
+    y = copier(x, memo)
+        ^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 196, in _deepcopy_list
+    append(deepcopy(a, memo))
+           ^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 143, in deepcopy
+    y = copier(memo)
+        ^^^^^^^^^^^^
+  File "C:\t1d-env\venv\Lib\site-packages\qiskit\circuit\quantumcircuit.py", line 1596, in __deepcopy__
+    clbits=_copy.deepcopy(self._data.clbits, memo),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 167, in deepcopy
+    _keep_alive(x, memo) # Make sure x lives at least as long as d
+    ^^^^^^^^^^^^^^^^^^^^
+  File "<python>\Lib\copy.py", line 242, in _keep_alive
+    memo[id(memo)].append(x)
+MemoryError
+report written: C:\t1d-out\rehearsal-2\sealed\report.json
+warning: in the working copy of 'routine-2026-11-02.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routine-2026-11-02.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '2026-11-04/live-properties.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '2026-11-04/manifest.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '2026-11-04/sealed.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '2026-11-04/selection.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '2026-11-04/submission.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routine-2026-11-04.json', LF will be replaced by CRLF the next time Git touches it
+[master 731cb1f] data(issue-125): morning of 2026-11-04
+ 10 files changed, 97183 insertions(+)
+ create mode 100644 2026-11-04/circuits.qpy
+ create mode 100644 2026-11-04/live-properties.json
+ create mode 100644 2026-11-04/manifest.json
+ create mode 100644 2026-11-04/predictors.tsv
+ create mode 100644 2026-11-04/sealed.json
+ create mode 100644 2026-11-04/selection.json
+ create mode 100644 2026-11-04/submission.json
+ create mode 100644 routine-2026-11-04.json
+ create mode 100644 routine-2026-11-04.log
