@@ -205,3 +205,44 @@ Laptop, 2026-12-11, provisional until a second machine repeats them (`gates.txt`
 **For the merge.** The suite grows by 35 items, so NC-021 is re-measured at this branch's merge (Rule 6). This change is
 one more item to review and merge before the freezing commit. Questions 1, 2, 3, 4 and 6 stay with the lead; the
 script encodes the suggested answers to 1 and 4.
+
+## After the first results: absent tags, run 2 (2026-12-11)
+
+Three things the results above did not cover, and two corrections to them.
+
+**The command line, by hand.** Every test calls `main()` in-process. Run as the operator will run it, from the branch's
+root with `PYTHONPATH=src;.`: `--help` exits 0; a `.env` without a token is refused (exit 2) both when listing and with
+`--cancel-waiting`, before any network; a day with `missed.json` and `--cancel-waiting` is refused (exit 2, "recorded
+missed before its submit"); the probe's day folder held the same two files after (`gates.txt`).
+
+**Absent tags.** qiskit-ibm-runtime 0.46.1's `QiskitRuntimeService._decode_job` builds each listed job with
+`tags=raw_data.get("tags")`, which is `None` when the response leaves the field out. The tag check
+`tag not in job.tags` then raised `TypeError` instead of refusing. Nothing was cancelled either way, but the
+operator would have seen a traceback rather than the refusal. In house order: the failing test `4f327fac`
+(`tests-before-code-2.txt`: 1 failed, the `TypeError` at the tag check, and 35 passed), then the fix `df212354`
+(`if tag not in (job.tags or []):`), then the mutation script changed before its second run (`4ec317d4`: `L09`
+matches the new text, and `L25` takes the fix back out), then run 2.
+
+**Mutation run 2, at `df212354`** (`mutate_lookup.run2.out.txt`, `64a62f38`): baseline 36 passed; the control a harness
+error (pytest exit 2) and the 25 mutants as predicted, 24 killed and 1 equivalent survivor (`L01`); **0 against the
+prediction**. `L25` was caught by the no-tags test alone.
+
+**Full suite, run 2, alone on the laptop, at `64a62f38`:** 1,860 passed, 2 skipped, exit 0 (330 s). Run 1's one failure
+was an out-of-memory `git show` while other Python work ran beside it; run 2 had nothing beside it.
+
+**Corrections to the results table above.**
+- Criterion 2 was marked "Holds" on run 1, which had one failure. Run 2 is the run of record for criterion 2, and with
+  it the criterion **holds** (laptop, provisional).
+- Criterion 4 said the branch adds five files. It adds nine: the script, the test file, this file, and six under
+  `docs/evidence/hardware-reading-vs-level/dead-submit-lookup-2026-12-11/` (the mutation script, its two outputs, the
+  two failing runs before code, and `gates.txt`). `scripts/hardware_submit.py` and the existing tests are still
+  unchanged against `413786ef`.
+- "No test changed after the code" held for `242b0e0f`. Since then one test has been added (`4f327fac`), before its
+  fix. The suite grows by 36 items, not 35, for NC-021 at this branch's merge.
+
+**Still not proven.**
+- `metrics()` raises `IBMRuntimeError` when its request fails, and `main` catches only `RefusedError`. A network error
+  while listing therefore stops the script with a traceback. Every job is listed before any cancel, so nothing has been
+  cancelled at that point, and the operator runs it again.
+- Criterion 7, the live read-only listing of job 1's folder, waits for job 1.
+- Every figure is from the laptop.

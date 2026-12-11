@@ -22,3 +22,22 @@ exit=0
 ## hardware_submit.py and the existing tests unchanged against 413786ef
 $ git diff --stat 413786ef -- scripts/hardware_submit.py tests/test_hardware_submit.py tests/test_hardware_t1_check.py
 lines of diff: 0
+
+# run 2, after the fix for absent tags; nothing else running on the laptop
+## at 64a62f38
+$ ruff check .
+All checks passed!
+$ ruff format --check .
+180 files already formatted
+$ mypy --strict
+Success: no issues found in 56 source files
+$ python scripts/check_ids.py
+No duplicate or colliding ADR / NC identifiers.
+$ pytest tests/test_hardware_lookup.py -q
+============================= 36 passed in 1.86s ==============================
+## full suite at 64a62f38: pytest tests -q
+================= 1860 passed, 2 skipped in 330.49s (0:05:30) =================
+exit=0
+## the command line, by hand (help; a .env without a token, listing and --cancel-waiting; a day recorded missed with --cancel-waiting)
+help exit=0; no token exit=2 twice (refused before any network); missed exit=2 ("recorded missed before its submit"); the probe folder held the same two files after
+## also seen on the laptop today, cause not established: a python -c import of superconducted.calibration.poller exited 139 while run 1 of the full suite was running (about 4 GB free afterwards)
