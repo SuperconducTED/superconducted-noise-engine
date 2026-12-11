@@ -135,7 +135,8 @@ def tagged_jobs(service: Any, tag: str, created_after: datetime) -> list[Any]:
         service.jobs(job_tags=[tag], backend_name=BACKEND, created_after=created_after, limit=None)
     )
     for job in jobs:
-        if tag not in job.tags:
+        # The library takes a job's tags from the response, which may leave them out (None).
+        if tag not in (job.tags or []):
             raise RefusedError(
                 f"the service returned {job.job_id()} without the tag {tag}: "
                 "look at IBM's web list by hand"
