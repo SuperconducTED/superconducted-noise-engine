@@ -1,0 +1,24 @@
+# Gates for the operator's look-up, laptop, 2026-12-11 (provisional)
+# fresh worktree of mert/issue-125-dead-submit-lookup; C:\t1d-env\venv (Python 3.12.10, the pinned environment); PYTHONPATH=src;.
+## at c57635d8
+$ ruff check .
+All checks passed!
+$ ruff format --check .
+180 files already formatted
+$ mypy --strict
+Success: no issues found in 56 source files
+$ python scripts/check_ids.py
+No duplicate or colliding ADR / NC identifiers.
+$ pytest tests/test_hardware_lookup.py -q
+============================= 35 passed in 1.87s ==============================
+## full suite at 242b0e0f (the code commit): pytest tests -q
+FAILED tests/test_feature_distribution.py::test_the_committed_survey_reproduces_from_the_archive
+============ 1 failed, 1858 passed, 2 skipped in 315.59s (0:05:15) ============
+exit=1
+# the one failure: git show inside the test ended with "fatal: Out of memory, malloc failed (tried to allocate 1048576 bytes)"
+## that test alone, right after, at 242b0e0f
+======================== 1 passed in 93.29s (0:01:33) =========================
+exit=0
+## hardware_submit.py and the existing tests unchanged against 413786ef
+$ git diff --stat 413786ef -- scripts/hardware_submit.py tests/test_hardware_submit.py tests/test_hardware_t1_check.py
+lines of diff: 0

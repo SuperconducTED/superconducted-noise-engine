@@ -165,3 +165,43 @@ From the branch's root, in the pinned environment (`C:\t1d-env\venv` on the lapt
   on PR #165.
 - `docs/implementations/2026-11-05-hardware-test-submission.md`, F6 (the unconfirmed submit).
 - `scripts/hardware_submit.py` (`submit_unconfirmed`, `ibm_device`, `IbmDevice`), `scripts/hardware_t1_check.py`.
+
+## Tests before code
+
+Committed at `53ada628`, before the script (`242b0e0f`): 35 test items in `tests/test_hardware_lookup.py`. Without the
+script the file does not collect: `ModuleNotFoundError: No module named 'scripts.hardware_lookup'`, pytest exit 2,
+"Interrupted: 1 error during collection" (`docs/evidence/hardware-reading-vs-level/dead-submit-lookup-2026-12-11/tests-before-code.txt`).
+No test changed after the code. `mypy --strict` covers `src/superconducted` and `scripts` (`pyproject.toml`), not
+`tests/`; the names test reads `hl.BACKEND` and the like, which mypy run by hand on the test file reports as not
+explicitly exported. The project's gate does not check it, and the test was left as committed.
+
+## Mutation check
+
+Script and predictions committed at `c75bfd34`, before the run: 24 mutants and a control, each replacing one piece of
+text in `scripts/hardware_lookup.py` and running `tests/test_hardware_lookup.py`. Predictions: 23 killed; `L01`
+survives as an equivalent mutant (`dead_submit` is read only by `refuse_cancel`, which refuses a missed day before it
+reads `dead_submit`); the control `C00` a collection error, pytest exit 2, the form `tests-before-code.txt` showed.
+
+**Run 1, at `242b0e0f`** (`mutate_lookup.run1.out.txt`, committed `c57635d8`): baseline 35 passed; the control a
+harness error (pytest exit 2) and the 24 mutants as predicted, 23 killed and 1 survived; **0 against the prediction**.
+Every killed mutant was caught by the tests its prediction named. One reading note: the failing-tests column cuts a
+parametrized id at its first space (`[a`, `[two`), because the script reads names with `\S+`; the outcome and the
+error count do not depend on that column.
+
+## Results
+
+Laptop, 2026-12-11, provisional until a second machine repeats them (`gates.txt`).
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | Tests before code, failing run recorded | **Holds.** `53ada628` before `242b0e0f`; exit 2, recorded. |
+| 2 | Tests pass; ruff, format, mypy, `check_ids`; full suite | **Holds, with one note.** 35 passed. At `c57635d8`: `ruff check .` clean, `ruff format --check .` 180 files formatted, `mypy --strict` no issues in 56 source files (55 before, plus this script), `check_ids.py` clean. Full suite at `242b0e0f`: 1,858 passed, 2 skipped, 1 failed. The failure was `tests/test_feature_distribution.py::test_the_committed_survey_reproduces_from_the_archive`, whose `git show` ended "fatal: Out of memory, malloc failed" while the laptop was short of memory. Run alone right after, at the same commit, it passed (93 s). It reads only the archive and the feature-survey script, neither touched here. |
+| 3 | Mutation check as predicted | **Holds.** Run 1: 25 of 25 as predicted. |
+| 4 | New files only | **Holds.** `git diff 413786ef` on `scripts/hardware_submit.py`, `tests/test_hardware_submit.py` and `tests/test_hardware_t1_check.py` is empty; the branch adds five files under `scripts/`, `tests/` and `docs/`. |
+| 5 | No network, no token, no results | **Holds** in the tests: a fake service only; the token test (and `L22`); the fake's `result()` raises, and no test failed on it. |
+| 6 | Nothing written | **Holds** in the tests: `test_nothing_is_written_into_the_jobs_folder` compares every file's bytes before and after a cancel. |
+| 7 | Live check after job 1 | **Not run.** It needs job 1, after the freezing commit. |
+
+**For the merge.** The suite grows by 35 items, so NC-021 is re-measured at this branch's merge (Rule 6). This change is
+one more item to review and merge before the freezing commit. Questions 1, 2, 3, 4 and 6 stay with the lead; the
+script encodes the suggested answers to 1 and 4.
