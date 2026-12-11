@@ -15,6 +15,10 @@ before the edit. Classification, as ``mutate.py`` now has it:
 The control ``C00`` makes the test module fail to import. The selection is a test file, so that is
 a collection error, pytest exit 2: the outcome ``mutate.selftest.out.txt`` records for X00, the
 control of ``mutate.py``. The script exits 1 when any outcome differs from its prediction.
+
+Changed after its commit and before any run: C00's text was ``import pytest`` alone, which also
+occurs inside the plugin source the tests write, and the script refused to start (each text must
+occur exactly once). It now includes the next statement.
 """
 
 from __future__ import annotations
@@ -37,8 +41,8 @@ MUTANTS: tuple[tuple[str, Path, str, str, str, str], ...] = (
     (
         "C00 control: the test module does not import",
         TESTS,
-        "import pytest\n",
-        "import pytest\nimport no_such_module_c00\n",
+        "import pytest\n\nROOT = ",
+        "import pytest\nimport no_such_module_c00\n\nROOT = ",
         "harness error (pytest exit 2)",
         "a test file whose import fails is a collection error, exit 2",
     ),
