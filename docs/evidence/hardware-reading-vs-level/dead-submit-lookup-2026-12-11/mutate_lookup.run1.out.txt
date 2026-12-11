@@ -1,0 +1,28 @@
+baseline: 35 passed in 2.04s
+mutant	prediction	outcome	matches	errors	failing tests
+C00 control: the module does not import	harness error (pytest exit 2)	harness error (pytest exit 2)	True	1	-
+L01 the missed clause dropped from dead_submit	survived	survived	True	0	-
+L02 the missed refusal dropped	killed	killed	True	0	test_cancel_is_refused_on_a_day_recorded_missed
+L03 the check read through the main job's test	killed	killed	True	0	test_a_check_whose_submit_died_is_cancelled_while_waiting
+L04 the prefix guard dropped	killed	killed	True	0	test_a_check_record_with_the_main_jobs_tag_is_refused_before_connecting, test_a_record_whose_tags_are_not_one_of_ours_is_refused_before_connecting[a
+L05 two tags allowed, the first taken	killed	killed	True	0	test_a_record_whose_tags_are_not_one_of_ours_is_refused_before_connecting[two
+L06 no day of margin	killed	killed	True	0	test_the_service_is_asked_for_every_job_with_the_tag_on_ibm_fez_since_the_day_before
+L07 the library's default limit of 10	killed	killed	True	0	test_the_service_is_asked_for_every_job_with_the_tag_on_ibm_fez_since_the_day_before
+L08 the backend filter dropped	killed	killed	True	0	test_the_service_is_asked_for_every_job_with_the_tag_on_ibm_fez_since_the_day_before
+L09 a returned job without the tag accepted	killed	killed	True	0	test_a_returned_job_without_the_tag_is_refused_and_nothing_is_cancelled
+L10 RUNNING counted as waiting	killed	killed	True	0	test_a_job_that_is_not_waiting_is_left[RUNNING], test_the_status_is_read_again_before_the_cancel
+L11 waiting narrowed to QUEUED	killed	killed	True	0	test_a_waiting_job_is_cancelled[INITIALIZING], test_a_waiting_job_is_cancelled[VALIDATING]
+L12 a cancel whatever the status	killed	killed	True	0	test_a_job_that_is_not_waiting_is_left[CANCELLED], test_a_job_that_is_not_waiting_is_left[DONE], test_a_job_that_is_not_waiting_is_left[ERROR], test_a_job_that_is_not_waiting_is_left[RUNNING], test_the_status_is_read_again_before_the_cancel
+L13 more than one: the first taken	killed	killed	True	0	test_more_than_one_job_cancels_nothing_and_exits_5
+L14 more than one exits 0	killed	killed	True	0	test_more_than_one_job_cancels_nothing_and_exits_5
+L15 none found exits 0	killed	killed	True	0	test_none_found_exits_4_and_says_it_is_not_proof
+L16 listing alone goes on to the cancel	killed	killed	True	0	test_without_cancel_waiting_a_queued_job_is_only_listed
+L17 the cancel refusal skipped	killed	killed	True	0	test_cancel_is_refused_on_a_day_recorded_missed, test_cancel_is_refused_on_a_day_whose_job_id_is_on_disk, test_cancel_of_a_check_is_refused_when_its_id_is_on_disk
+L18 the connection made before the folder is read	killed	killed	True	0	test_a_check_record_with_the_main_jobs_tag_is_refused_before_connecting, test_a_folder_whose_name_is_not_a_date_is_refused_before_connecting, test_a_folder_without_its_record_is_refused_before_connecting[check], test_a_folder_without_its_record_is_refused_before_connecting[main], test_a_record_whose_tags_are_not_one_of_ours_is_refused_before_connecting[a, test_a_record_whose_tags_are_not_one_of_ours_is_refused_before_connecting[no, test_a_record_whose_tags_are_not_one_of_ours_is_refused_before_connecting[two, test_a_t1_check_reads_its_tag_from_t1_sealed, test_cancel_is_refused_on_a_day_recorded_missed, test_cancel_is_refused_on_a_day_whose_job_id_is_on_disk, test_cancel_of_a_check_is_refused_when_its_id_is_on_disk, test_the_service_is_asked_for_every_job_with_the_tag_on_ibm_fez_since_the_day_before, test_the_tag_comes_from_the_days_submission_record
+L19 the usage entry not printed	killed	killed	True	0	test_each_job_is_printed_with_its_status_creation_time_in_utc_and_usage_entry
+L20 the creation time printed in its own zone	killed	killed	True	0	test_each_job_is_printed_with_its_status_creation_time_in_utc_and_usage_entry
+L21 a refused cancel not caught	killed	killed	True	0	test_a_cancel_the_service_refuses_exits_2
+L22 the connection's arguments printed	killed	killed	True	0	test_the_token_is_in_no_output_and_no_result_is_fetched
+L23 the id on disk not printed	killed	killed	True	0	test_listing_a_healthy_day_prints_the_id_on_disk_beside_the_list
+L24 a channel of its own	killed	killed	True	0	test_it_connects_with_the_same_arguments_as_the_morning
+24 mutants and 1 control: 23 killed, 1 survived, 0 harness errors among the mutants; control harness error (pytest exit 2); 0 against the prediction
