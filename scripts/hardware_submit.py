@@ -644,6 +644,20 @@ def run_build(
 # score
 
 
+def qpu_seconds(metrics: Mapping[str, Any]) -> Any:
+    """IBM's QPU time for a job, under either name the service has used for it.
+
+    ``usage.quantum_seconds``, the name in API version 2025-05-01, which qiskit-ibm-runtime 0.46.1
+    asks for; when that is absent or null, ``usage.qpu_charge_time_seconds``, the name since API
+    version 2026-04-15 (qiskit-ibm-runtime PR #3434). ``None`` when neither is there. A reported 0
+    is kept. ``metrics.json`` keeps the whole entry, so which name the service used is read there.
+    The lead's decision of 2026-12-11 (#125, amendment 42's PR).
+    """
+    usage = metrics.get("usage") or {}
+    value = usage.get("quantum_seconds")
+    return usage.get("qpu_charge_time_seconds") if value is None else value
+
+
 def _as_utc(value: Any) -> datetime:
     stamp = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
     return stamp.replace(tzinfo=UTC) if stamp.tzinfo is None else stamp.astimezone(UTC)
@@ -783,7 +797,7 @@ def run_score(
         "queue_seconds": (
             t_execute - _as_utc(submission.get("t_submit", submission["t_s"]))
         ).total_seconds(),
-        "quantum_seconds": fetched.metrics.get("usage", {}).get("quantum_seconds"),
+        "quantum_seconds": qpu_seconds(fetched.metrics),
         **daily_summary(a_rows, b_score),
     }
     write_json_lf(out / "daily-summary.json", summary)
