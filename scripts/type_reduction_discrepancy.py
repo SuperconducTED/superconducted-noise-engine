@@ -21,8 +21,17 @@ switch vertex's average is computed in rationals and rounded once
 (:func:`_weighted_average_exact`), so each endpoint is the exact endpoint rounded to the
 nearest double. Burak's review of ``ae8d2bf9`` found it returning ``0.0`` where the exact
 answer was 0.2 and 1e-92. The iterative route, BMM and Nie-Tan stay float, because ADR-011
-studies them as float implementations; their error stays within ``64 R eps max|c|``, which
-on inputs near the largest double is wide.
+studies them as float implementations. Their error is within ``64 R eps max|c|`` only where
+something checks it, and not in general (Burak's review of ``08a375a5``, 2026-12-02):
+
+- the iterative route, against the exhaustive one: on the tests' cases, and in every row of the
+  committed sweeps (``km_route_gap_over_tolerance_max`` at most 1, which ``compare_sweep.py``
+  checks on the new file). It can stop at a float fixed point far outside the bound: the
+  counterexample below misses by about 1.0 where the bound is about 3e-14;
+- BMM and Nie-Tan, against their exact values: on the tests' cases only, the review's inputs and
+  degenerate footprints among them.
+
+On inputs near the largest double the bound itself is wide.
 
 The module lives in ``scripts/`` and never in ``src/``: ADR-011's "no iterative
 numerical defuzzification at bootstrap" stands, and this is a reference that

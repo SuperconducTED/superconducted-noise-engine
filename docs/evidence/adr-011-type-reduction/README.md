@@ -284,10 +284,14 @@ What changed, and what did not:
   returning `0.0` where the exact value was 0.2 (values `[1e308, 1e308, -1e308, -1e308, 1.0]`, equal weights) and 1e-92
   (weights `[1e-200, 1e200]`, values `[1e308, 0.0]`).
 - **The float routes are unchanged.** The iterative route, BMM and Nie-Tan keep the float average, as ADR-011 studies
-  them. Their error stays within `64 R eps max|c|`, which on those inputs is about `1e294`, and the tests now record
-  their limits there by that bound.
+  them. On those inputs their error stays within `64 R eps max|c|`, which there is about `1e294`, and the tests now
+  record their limits there by that bound. *Limited 2026-12-11 (Burak's review 6157023450):* that holds where a test
+  or the sweep's gap column checks it, not for every input; the iterative route's counterexample misses it by about
+  1.0 (the module docstring states the bound per route).
 - **The data rows agree with `2026-11-11-35da0446.tsv` to rounding.** `compare_sweep.py` exits 0, with a largest
-  relative difference of 1.363e-11 (`compare-2026-12-01.txt`). `km_passes_max`, `km_passes_mean` and `km_guard_stops` are
+  relative difference of 1.363e-11 (`compare-2026-12-01.txt`). *Corrected 2026-12-11:* that run gave the committed
+  file first, so its gap check read `2026-11-11-35da0446.tsv`; in the usage's order, the new sweep first, it also
+  exits 0 with the same output (`reproduce-2026-12-11.txt`). `km_passes_max`, `km_passes_mean` and `km_guard_stops` are
   unchanged in every row. The route-gap columns move in 92 rows, as they must when the reference moves in its last bits:
   the largest `km_route_gap_max` is 8.757e-15 (8.771e-15 before, same cell) and the largest
   `km_route_gap_over_tolerance_max` 0.0228 (0.0229). Every invariant above still holds.
