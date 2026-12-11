@@ -1,0 +1,43 @@
+mutant	file	prediction	outcome	matches	seconds	pytest
+H01 no interval at three days	scripts/hardware_submit.py	caught	caught: assertion	True	43.4	1 failed, 15 passed in 29.72s
+H02 empty-points guard dropped	scripts/hardware_submit.py	equivalent: with no points every day's sum(x^2) is 0, and the next guard returns None	survived	True	29.3	56 passed in 19.42s
+H03 numerator without x	scripts/hardware_submit.py	caught	caught: assertion	True	36.5	1 failed, 13 passed in 22.16s
+H04 denominator without the square	scripts/hardware_submit.py	caught	caught: assertion	True	31.0	1 failed, 13 passed in 22.36s
+H05 undefined-c guard dropped	scripts/hardware_submit.py	caught	caught: timeout	True	120.1	-
+H06 floor instead of ceil blocks	scripts/hardware_submit.py	caught	caught: assertion	True	29.8	1 failed, 12 passed in 21.10s
+H07 two-day blocks	scripts/hardware_submit.py	caught	caught: assertion	True	28.6	1 failed, 12 passed in 20.41s
+H08 blocks not circular	scripts/hardware_submit.py	caught	caught: crash	True	27.8	1 failed, 12 passed in 19.84s
+H09 empty draw not redrawn	scripts/hardware_submit.py	caught	caught: assertion	True	28.7	1 failed, 16 passed, 1 warning in 20.52s
+H10 80% instead of 90%	scripts/hardware_submit.py	caught	caught: assertion	True	28.9	1 failed, 12 passed in 20.73s
+H11 ends swapped	scripts/hardware_submit.py	caught	caught: assertion	True	28.6	1 failed, 12 passed in 20.44s
+H12 another seed	scripts/hardware_submit.py	caught	caught: assertion	True	28.4	1 failed, 12 passed in 20.41s
+H13 starts miss the last day	scripts/hardware_submit.py	caught	caught: assertion	True	28.5	1 failed, 12 passed in 20.54s
+H14 two seed words	scripts/hardware_submit.py	caught	caught: crash	True	29.6	1 failed, 35 passed in 21.36s
+H15 A1's seed for c	scripts/hardware_submit.py	caught	caught: assertion	True	29.6	1 failed, 53 passed in 21.46s
+H16 every point on the first day	scripts/hardware_submit.py	caught	caught: assertion	True	29.4	1 failed, 53 passed in 21.34s
+H17 block length reported wrong	scripts/hardware_submit.py	caught	caught: assertion	True	29.4	1 failed, 53 passed in 21.22s
+H18 x and y swapped for c	scripts/hardware_submit.py	caught	caught: assertion	True	29.1	1 failed, 35 passed in 20.99s
+H19 third row's old words	scripts/hardware_submit.py	caught	caught: assertion	True	29.8	1 failed, 54 passed in 21.60s
+H20 last row's old key in the table	scripts/hardware_submit.py	caught	caught: crash	True	28.9	1 failed, 33 passed in 20.82s
+H21 last row's old key in the chain	scripts/hardware_submit.py	caught	caught: crash	True	29.0	1 failed, 33 passed in 20.99s
+P01 no extra candidates	scripts/hardware_test_predictors.py	caught	caught: assertion	True	13.8	1 failed, 54 passed in 6.13s
+P02 marked dropped before the median	scripts/hardware_test_predictors.py	caught	caught: assertion	True	13.3	1 failed, 54 passed in 5.78s
+P03 no stop at k	scripts/hardware_test_predictors.py	caught	caught: assertion	True	13.8	1 failed, 54 passed in 6.01s
+P04 test inverted	scripts/hardware_test_predictors.py	caught	caught: assertion	True	13.8	1 failed, 53 passed in 6.11s
+P05 skipped not recorded	scripts/hardware_test_predictors.py	caught	caught: assertion	True	14.8	1 failed, 54 passed in 5.90s
+P06 skipped returned empty	scripts/hardware_test_predictors.py	caught	caught: assertion	True	14.2	1 failed, 54 passed in 6.26s
+P07 always a configuration	scripts/hardware_test_predictors.py	caught	caught: crash	True	24.8	1 failed, 55 passed in 16.75s
+P08 never a configuration	scripts/hardware_test_predictors.py	caught	caught: assertion	True	23.8	1 failed, 62 passed in 15.85s
+P09 the stand-in target has no measure	scripts/hardware_test_predictors.py	caught	caught: crash	True	23.3	1 failed, 55 passed in 15.46s
+P10 the stand-in target misses the last qubit	scripts/hardware_test_predictors.py	caught	caught: assertion	True	24.0	1 failed, 55 passed in 15.99s
+P11 the stand-in target has one qubit too many	scripts/hardware_test_predictors.py	equivalent: the extra index is in every gate of the stand-in and has no gate entry, so it is never marked	survived	True	14.8	83 passed in 6.92s
+P12 nothing ever marked	scripts/hardware_test_predictors.py	caught	caught: assertion	True	23.8	1 failed, 55 passed in 15.91s
+P13 no guard for no file	scripts/hardware_test_predictors.py	caught	caught: crash	True	23.9	1 failed, 60 passed in 16.13s
+P14 path filter dropped	scripts/hardware_test_predictors.py	equivalent: the listing is given the exact path, and archive paths end in .json	survived	True	14.7	83 passed in 6.82s
+P15 one-file check dropped	scripts/hardware_test_predictors.py	caught	caught: crash	True	23.9	1 failed, 61 passed in 16.08s
+P16 whole archive listed again	scripts/hardware_test_predictors.py	equivalent: the path filter keeps the one file; only slower on the real archive	survived	True	14.9	83 passed in 6.94s
+P17 time not recorded	scripts/hardware_test_predictors.py	caught	caught: assertion	True	23.9	1 failed, 55 passed in 15.90s
+P18 configuration flag recorded wrong	scripts/hardware_test_predictors.py	caught	caught: assertion	True	23.7	1 failed, 55 passed in 15.91s
+P19 the last collected file	scripts/hardware_test_predictors.py	equivalent: collect already drops every file after --at, so the last file is the latest at or before it	caught: crash	False	23.7	1 failed, 60 passed in 15.96s
+P20 marked set not passed	scripts/hardware_test_predictors.py	caught	caught: assertion	True	23.6	1 failed, 55 passed in 15.79s
+P21 skipped not nested	scripts/hardware_test_predictors.py	caught	caught: assertion	True	24.1	1 failed, 55 passed in 16.26s

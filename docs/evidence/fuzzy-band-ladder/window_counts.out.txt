@@ -1,0 +1,20 @@
+ref 5828b4a2, backend ibm_fez
+files 2249, distinct states 924
+last file before 2026-08-10T00:00:00+00:00: 2026-08-07T03:21:59+00:00 (snapshots/2026-08/ibm_fez/20260807T032159000000Z.json)
+first file at or after it: 2026-08-10T14:02:35+00:00 (snapshots/2026-08/ibm_fez/20260810T140235000000Z.json)
+H=24 gamma: train change 397 = fit 328 + calibration 69; fit pairs with t + H >= 2026-08-10: 0; test change 327 (pairs.tsv 327)
+  test days with rows 51, calendar span 2026-09-01 to 2026-10-22 (52 days)
+  rolling window pairs at test rows: min 69, median 157, max 211; rows below 20: 0
+H=24 lambda: train change 397 = fit 328 + calibration 69; fit pairs with t + H >= 2026-08-10: 0; test change 327 (pairs.tsv 327)
+  test days with rows 51, calendar span 2026-09-01 to 2026-10-22 (52 days)
+  rolling window pairs at test rows: min 69, median 157, max 211; rows below 20: 0
+H=168 gamma: train change 423 = fit 364 + calibration 59; fit pairs with t + H >= 2026-08-10: 12; test change 344 (pairs.tsv 344)
+  test days with rows 46, calendar span 2026-09-01 to 2026-10-16 (46 days)
+  rolling window pairs at test rows: min 59, median 138, max 218; rows below 20: 0
+H=168 lambda: train change 423 = fit 364 + calibration 59; fit pairs with t + H >= 2026-08-10: 12; test change 344 (pairs.tsv 344)
+  test days with rows 46, calendar span 2026-09-01 to 2026-10-16 (46 days)
+  rolling window pairs at test rows: min 59, median 138, max 218; rows below 20: 0
+training set 2026-10-17-e5688d2f.tsv: before 2026-07-20: 330
+training set 2026-10-17-e5688d2f.tsv: before 2026-08-10: 423
+training set 2026-10-17-e5688d2f.tsv: before 2026-09-01: 518
+training set 2026-10-17-e5688d2f.tsv: total: 797

@@ -252,3 +252,19 @@ first file.
 Commits since the results section: the probe and the script change `5143c875`; this record and
 the re-run in the commit that follows. `src`, `tests`, `scripts` and `pyproject.toml` are still the
 objects of `32b65ccb`, where the full suite ran.
+
+## Closure, 2026-12-01
+
+Appended; nothing above is edited. Every item of #148's "Done when" holds:
+
+| Item | Where |
+| --- | --- |
+| The fix and its tests on `main` | PR #162, merged as `1869d858` on 2026-11-23 |
+| `ruff check`, `ruff format --check` and `mypy --strict` clean | CI run 45168915578 on `1869d858`, success; and criterion 9 above, on the laptop |
+| NC-021 re-measured at the merge commit (Rule 6) | 1439 at `1869d858`, by PR #164, merged as `95886511` on 2026-11-25 |
+| An implementation doc | this record |
+
+The note above that three dated documents owe an as-of line is answered in the same PR as this
+section: each now has a dated paragraph naming PR #162, and nothing above it is edited. The
+issue is closed by hand with a comment, because neither PR carried a closing keyword (the "No
+closing keyword" bullet above).

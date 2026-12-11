@@ -1,0 +1,11 @@
+scripts of 883c061bed48015431f386604d5320580c6834c9; tests of 609fc67b72ec8488c3ef73486d141917a8ecaaff
+PASSED tests/test_hardware_day_15.py::test_a_day_reads_what_its_folder_holds[with-id]
+PASSED tests/test_hardware_day_15.py::test_a_day_reads_what_its_folder_holds[missed]
+PASSED tests/test_hardware_day_15.py::test_a_day_reads_what_its_folder_holds[empty-folder]
+PASSED tests/test_hardware_day_15.py::test_scored_days_that_keep_their_submission_files_are_not_listed
+FAILED tests/test_hardware_day_15.py::test_a_day_reads_what_its_folder_holds[no-id]
+FAILED tests/test_hardware_day_15.py::test_the_closure_names_a_day_and_a_check_whose_ids_were_never_written
+FAILED tests/test_hardware_t1_check.py::test_a_check_whose_submit_dies_is_named_by_the_closure
+FAILED tests/test_hardware_submit.py::test_a_submit_that_dies_leaves_a_day_the_report_calls_unconfirmed
+4 failed, 4 passed, 217 deselected in 3.33s
+pytest exit 1
