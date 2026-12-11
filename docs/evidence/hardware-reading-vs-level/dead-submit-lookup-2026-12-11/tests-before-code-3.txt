@@ -1,0 +1,46 @@
+# Tests before code, 3 (2026-12-11): the five tests of the lead's answer 2, run against f4c6a9ac's script
+# PYTHONPATH=src;. python -m pytest tests/test_hardware_lookup.py -q -rfE --tb=line -p no:cacheprovider -o addopts=
+# laptop, pinned environment (Python 3.12.10, pytest 9.0.3); pytest's temporary paths shown as <tmp>
+
+................................F.FFF...                                 [100%]
+================================== FAILURES ===================================
+E   assert False
+     +  where False = <tests.test_hardware_lookup.FakeJob object at 0x000001F74862B8C0>.cancelled
+---------------------------- Captured stdout call -----------------------------
+tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00
+job job-a  status QUEUED  created 2026-12-18T03:46:12+00:00  tags issue-125-job-03  usage null
+job job-b  status DONE  created 2026-12-18T03:46:12+00:00  tags issue-125-job-03  usage null
+job job-c  status VALIDATING  created 2026-12-18T03:46:12+00:00  tags issue-125-job-03  usage null
+3 jobs carry issue-125-job-03: nothing cancelled; the lead decides.
+tests/test_hardware_lookup.py:426: assert False
+E   AssertionError: assert 5 == 2
+     +  where 5 = _run(WindowsPath('<tmp>/test_a_refusal_among_several_j0/jobs/2026-12-18'), WindowsPath('<tmp>/test_a_refusal_among_several_j0/.env'), <function _factory.<locals>.factory at 0x000001F7487644A0>, '--cancel-waiting')
+     +    where WindowsPath('<tmp>/test_a_refusal_among_several_j0/jobs/2026-12-18') = _day(WindowsPath('<tmp>/test_a_refusal_among_several_j0'))
+     +    and   WindowsPath('<tmp>/test_a_refusal_among_several_j0/.env') = _env(WindowsPath('<tmp>/test_a_refusal_among_several_j0'))
+     +  and   2 = hs.EXIT_REFUSED
+---------------------------- Captured stdout call -----------------------------
+tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00
+job job-a  status QUEUED  created 2026-12-18T03:46:12+00:00  tags issue-125-job-03  usage null
+job job-b  status QUEUED  created 2026-12-18T03:46:12+00:00  tags issue-125-job-03  usage null
+2 jobs carry issue-125-job-03: nothing cancelled; the lead decides.
+tests/test_hardware_lookup.py:459: AssertionError: assert 5 == 2
+E   assert False
+     +  where False = <tests.test_hardware_lookup.FakeJob object at 0x000001F74862DB80>.cancelled
+---------------------------- Captured stdout call -----------------------------
+tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00
+job job-a  status QUEUED  created 2026-12-18T03:46:12+00:00  tags issue-125-job-03  usage null
+job job-b  status QUEUED  created 2026-12-18T03:46:12+00:00  tags issue-125-job-03  usage null
+2 jobs carry issue-125-job-03: nothing cancelled; the lead decides.
+tests/test_hardware_lookup.py:476: assert False
+E   AssertionError: assert 'post this output on #125' in 'tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00\njob job-a  status DONE  created 2026-12-18...:46:12+00:00  tags issue-125-job-03  usage null\n2 jobs carry issue-125-job-03: nothing cancelled; the lead decides.\n'
+     +  where 'tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00\njob job-a  status DONE  created 2026-12-18...:46:12+00:00  tags issue-125-job-03  usage null\n2 jobs carry issue-125-job-03: nothing cancelled; the lead decides.\n' = CaptureResult(out='tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00\njob job-a  status DONE  ...:00  tags issue-125-job-03  usage null\n2 jobs carry issue-125-job-03: nothing cancelled; the lead decides.\n', err='').out
+     +    where CaptureResult(out='tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00\njob job-a  status DONE  ...:00  tags issue-125-job-03  usage null\n2 jobs carry issue-125-job-03: nothing cancelled; the lead decides.\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x000001F6AB3B9A30>.readouterr
+tests/test_hardware_lookup.py:484: AssertionError: assert 'post this output on #125' in 'tag issue-125-job-03  on ibm_fez  created after 2026-12-17T00:00:00+00:00\njob job-a  status DONE  created 2026-12-18...:46:12+00:00  tags issue-125-job-03  usage null\n2 jobs carry issue-125-job-03: nothing cancelled; the lead decides.\n'
+=========================== short test summary info ===========================
+FAILED tests/test_hardware_lookup.py::test_more_than_one_job_settles_each_and_exits_5
+FAILED tests/test_hardware_lookup.py::test_a_refusal_among_several_jobs_does_not_stop_the_next_cancel
+FAILED tests/test_hardware_lookup.py::test_with_several_jobs_each_status_is_read_again_before_its_cancel
+FAILED tests/test_hardware_lookup.py::test_more_than_one_job_says_to_post_the_output_on_125
+4 failed, 36 passed in 2.28s
+exit=1

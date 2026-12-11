@@ -1,0 +1,52 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.7.0
+rootdir: <branch root>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, cov-7.1.0
+collected 36 items
+
+tests\test_hardware_lookup.py ...................F................       [100%]
+
+================================== FAILURES ===================================
+____ test_a_returned_job_with_no_tags_is_refused_and_nothing_is_cancelled _____
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-669/test_a_returned_job_with_no_ta0')
+
+    def test_a_returned_job_with_no_tags_is_refused_and_nothing_is_cancelled(tmp_path: Path) -> None:
+        """The library builds a job's tags from the response's ``tags``, which may be absent (None)."""
+        bare = FakeJob("job-x", ["QUEUED"])
+        bare.tags = None  # type: ignore[assignment]
+        factory, _ = _factory(bare)
+>       assert _run(_day(tmp_path), _env(tmp_path), factory, "--cancel-waiting") == hs.EXIT_REFUSED
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_lookup.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_hardware_lookup.py:173: in _run
+    return hl.main(["--day-dir", str(day), "--env-file", str(env), *extra], service_factory=factory)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\hardware_lookup.py:216: in main
+    return run_lookup(
+scripts\hardware_lookup.py:170: in run_lookup
+    jobs = tagged_jobs(service, lookup.tag, lookup.created_after)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+service = <tests.test_hardware_lookup.FakeService object at 0x00000285CC59D190>
+tag = 'issue-125-job-03'
+created_after = datetime.datetime(2026, 12, 17, 0, 0, tzinfo=datetime.timezone.utc)
+
+    def tagged_jobs(service: Any, tag: str, created_after: datetime) -> list[Any]:
+        """Every job on the run's backend that carries ``tag``; one without it is refused."""
+        jobs = list(
+            service.jobs(job_tags=[tag], backend_name=BACKEND, created_after=created_after, limit=None)
+        )
+        for job in jobs:
+>           if tag not in job.tags:
+               ^^^^^^^^^^^^^^^^^^^
+E           TypeError: argument of type 'NoneType' is not iterable
+
+scripts\hardware_lookup.py:138: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_hardware_lookup.py::test_a_returned_job_with_no_tags_is_refused_and_nothing_is_cancelled
+======================== 1 failed, 35 passed in 2.61s =========================
