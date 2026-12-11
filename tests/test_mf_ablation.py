@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import numpy as np
 import pytest
+from qiskit import QuantumCircuit
+from qiskit_aer.noise import NoiseModel
 from scripts import mf_ablation as ablation
 from scripts.first_ensemble_run import _load_snapshot
 
@@ -21,6 +26,12 @@ from superconducted.benchmarks.circuits import (
 from superconducted.benchmarks.metrics import HellingerDistance
 from superconducted.benchmarks.reference import build_reference
 from superconducted.training.parameters import count_trainable_parameters
+from superconducted.training.targets import (
+    feature_target_fn,
+    gate_lengths,
+    qubit_targets,
+    snapshot_target,
+)
 from superconducted.types import SimulationResult
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -190,11 +201,238 @@ def test_rank_uses_scope_matched_rows_and_requires_margin() -> None:
     ]
     outcome = ablation.rank(rows, floors, probe, mode="counts")
     assert outcome.winner == "a"
-    assert outcome.shapes == ("a", "b")
+    assert outcome.candidates == ("a", "b")
     rows[1] = replace(rows[1], engine_value=0.11)
     outcome = ablation.rank(rows, floors, probe, mode="counts")
     assert outcome.winner is None
     assert "fidelity leads among ties: b" in outcome.reason
+
+
+# --- the lead's fixes after review, 2026-12-11 ---------------------------------------------
+
+
+def test_the_guards_raise_a_shape_row_abort() -> None:
+    class InvalidMember:
+        crisp_params = np.array([np.nan, 0.0])
+        is_degenerate = False
+
+    class DegenerateMember:
+        crisp_params = np.array([0.0, 0.0])
+        is_degenerate = True
+
+    assert issubclass(ablation.ShapeRowAborted, ValueError)
+    for member, message in ((InvalidMember(), "target defect"), (DegenerateMember(), "degenerate")):
+        members = cast("ablation.FuzzyNoiseModelEnsemble", [member])
+        with pytest.raises(ablation.ShapeRowAborted, match=message):
+            ablation._validate_members(members, "TanhMF")
+
+
+def test_an_install_with_no_noise_is_refused() -> None:
+    circuit = QuantumCircuit(1, name="tiny")
+    circuit.sx(0)
+    with pytest.raises(ablation.ShapeRowAborted, match="GaussianMF: no installed noise on tiny"):
+        ablation._AuditedPostGate("GaussianMF").install(circuit, NoiseModel(), lambda *_: None)
+
+
+def test_a_non_finite_result_aborts_the_shape_row(
+    monkeypatch: pytest.MonkeyPatch,
+    survey: ablation.SurveyTable,
+) -> None:
+    snapshot = _load_snapshot(FIXTURE)
+    reference = build_reference(snapshot, scope="single_qubit_relaxation")
+    nan = float("nan")
+    row = SimpleNamespace(metric_name="hellinger", engine_value=nan, reference_value=0.1, delta=nan)
+    monkeypatch.setattr(ablation, "run_benchmark", lambda *_, **__: [row])
+    base = ablation.build_rule_base("GaussianMF", survey, _target)
+    with pytest.raises(ablation.ShapeRowAborted, match="non-finite result"):
+        ablation.run_shape(
+            "GaussianMF",
+            base,
+            snapshot,
+            reference,
+            [ghz_state_circuit(2)],
+            mode="counts",
+            clamp=survey.clamp,
+            members=2,
+            shots=128,
+            seed=42,
+        )
+
+
+def _collection_row(shape: str) -> ablation.ResultRow:
+    return ablation.ResultRow(
+        shape, "T1", "c", 2, None, "counts", "hellinger", 0.1, 0.0, 0.1, 0.05, "no", 0, 2, 128, "s"
+    )
+
+
+def test_an_aborted_model_is_recorded_and_the_others_still_run() -> None:
+    calls: list[tuple[str, str, str]] = []
+
+    def fake(shape: str, rule_base: object, *args: object, **options: Any) -> list[Any]:
+        calls.append((shape, options["reference_variant"], options["mode"]))
+        if shape == "B" and len([c for c in calls if c[0] == "B"]) == 2:
+            raise ablation.ShapeRowAborted("B: no installed noise on qft_n2")
+        options["diagnostics"]["seen"] = True
+        return [_collection_row(shape)]
+
+    models = cast("dict[str, ablation.TSKRuleBase]", {"A": object(), "B": object(), "C": object()})
+    references = cast("dict[str, NoiseModel]", {"s": object(), "f": object()})
+    collected = ablation.collect_shape_rows(
+        models,
+        references,
+        cast("ablation.CalibrationSnapshot", None),
+        [],
+        resolved={"density_matrix": True, "counts": False},
+        clamp=(np.zeros(3), np.ones(3)),
+        members=2,
+        shots=128,
+        seed=42,
+        floors=[],
+        circuit_parameters={},
+        run=fake,
+    )
+    assert collected.aborted == {"B": "B: no installed noise on qft_n2"}
+    assert [row.shape for row in collected.rows] == ["A"] * 4 + ["C"] * 4
+    assert set(collected.measurements) == {"A", "C"}
+    assert [c[0] for c in calls] == ["A"] * 4 + ["B"] * 2 + ["C"] * 4
+
+
+def test_an_error_that_is_not_a_guard_still_stops_the_run() -> None:
+    def fake(*args: object, **options: Any) -> list[Any]:
+        raise RuntimeError("a defect, not a refusal")
+
+    with pytest.raises(RuntimeError, match="a defect"):
+        ablation.collect_shape_rows(
+            cast("dict[str, ablation.TSKRuleBase]", {"A": object()}),
+            cast("dict[str, NoiseModel]", {"s": object()}),
+            cast("ablation.CalibrationSnapshot", None),
+            [],
+            resolved={"density_matrix": True, "counts": True},
+            clamp=(np.zeros(3), np.ones(3)),
+            members=2,
+            shots=128,
+            seed=42,
+            floors=[],
+            circuit_parameters={},
+            run=fake,
+        )
+
+
+def test_tanh_and_tanh_bell_are_one_model_on_the_committed_survey(
+    survey: ablation.SurveyTable,
+) -> None:
+    models = {shape: ablation.build_rule_base(shape, survey, _target) for shape in ablation.SHAPES}
+    assert ablation.identical_models(models, survey.samples) == [("TanhMF", "TanhBellMF")]
+    pair = {shape: models[shape] for shape in ("GaussianMF", "IntervalGaussianMF")}
+    assert ablation.identical_models(pair, survey.samples) == []
+
+
+def _dm_rows(values: dict[str, tuple[float, float]]) -> list[ablation.ResultRow]:
+    rows = []
+    for shape, (hellinger, fidelity) in values.items():
+        base = ablation.ResultRow(
+            shape,
+            "T1",
+            "suite",
+            2,
+            None,
+            "density_matrix",
+            "diagonal_hellinger",
+            hellinger,
+            0.0,
+            hellinger,
+            None,
+            "yes",
+            0,
+            2,
+            None,
+            "single_qubit_relaxation",
+        )
+        rows += [base, replace(base, metric="state_fidelity", engine_value=fidelity)]
+    return rows
+
+
+DM_PROBE = [
+    ablation.ProbeRow("suite", "density_matrix", (0.1,), (0.1,), (0.1,), 0.5, 0.01, None, True)
+]
+
+
+def test_rank_in_density_matrix_mode_reports_the_margin_over_the_probe() -> None:
+    rows = _dm_rows({"a": (0.30, 0.90), "b": (0.10, 0.95), "c": (0.20, 0.92)})
+    outcome = ablation.rank(rows, [], DM_PROBE, mode="density_matrix")
+    assert outcome.winner == "b"
+    assert outcome.candidates == ("b", "c", "a")
+    assert outcome.margin == pytest.approx(0.10)
+    assert outcome.margin_over_probe == pytest.approx(0.20)
+
+
+def test_identical_models_are_one_candidate() -> None:
+    rows = _dm_rows({"a": (0.30, 0.90), "b": (0.10, 0.95), "c": (0.10, 0.95)})
+    tied = ablation.rank(rows, [], DM_PROBE, mode="density_matrix")
+    assert tied.winner is None
+    assert "Margin does not exceed" in tied.reason
+    merged = ablation.rank(rows, [], DM_PROBE, mode="density_matrix", identical=[("b", "c")])
+    assert merged.winner == "b = c"
+    assert merged.candidates == ("b = c", "a")
+    assert merged.margin == pytest.approx(0.20)
+
+
+def test_the_target_is_feature_target_fn_in_microseconds_at_the_median_sx_length(
+    survey: ablation.SurveyTable,
+) -> None:
+    snapshot = _load_snapshot(FIXTURE)
+    lengths = gate_lengths(snapshot.properties)
+    parsed = ablation.parse_snapshot({"properties": dict(snapshot.properties)}, source="fixture")
+    targets = qubit_targets(parsed, lengths)
+    usable = [lengths[q.index] for q, ok in zip(parsed.qubits, targets.usable, strict=True) if ok]
+    summary = snapshot_target(targets)
+    assert summary is not None
+    target, duration, spread = ablation.snapshot_target_fn(snapshot)
+    assert duration == float(np.median(usable))
+    np.testing.assert_array_equal(spread, summary.std)
+    for x in survey.samples[:5]:
+        expected = feature_target_fn(x, t_seconds=duration, coherence_unit="us")
+        np.testing.assert_array_equal(target(x), expected)
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_the_code_state_is_dirty_only_for_tracked_changes(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "a.txt").write_text("one\n", encoding="utf-8")
+    _git(tmp_path, "add", "a.txt")
+    _git(tmp_path, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "a")
+    state = ablation._code_state(tmp_path)
+    assert state["dirty"] is False
+    assert len(state["commit"]) == 40
+    (tmp_path / "evidence.txt").write_text("output\n", encoding="utf-8")
+    assert ablation._code_state(tmp_path)["dirty"] is False
+    (tmp_path / "a.txt").write_text("two\n", encoding="utf-8")
+    assert ablation._code_state(tmp_path)["dirty"] is True
+
+
+def test_the_survey_is_recorded_by_posix_path_and_hash(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "survey.tsv").write_bytes(b"a\tb\n1\t2\n")
+    record = ablation._survey_record(tmp_path, Path("docs") / "survey.tsv")
+    assert record == {
+        "path": "docs/survey.tsv",
+        "sha256": hashlib.sha256(b"a\tb\n1\t2\n").hexdigest(),
+    }
+
+
+def test_the_thread_setting_is_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")
+    assert ablation._environment_record() == {"omp_num_threads": "1"}
+    monkeypatch.delenv("OMP_NUM_THREADS")
+    assert ablation._environment_record() == {"omp_num_threads": None}
 
 
 @pytest.mark.slow
@@ -256,3 +494,101 @@ def test_certified_harness_and_loaded_rule_base(
             )
             assert {row.circuit for row in rows} == {circuit.name for circuit in circuits}
             assert all(item["installed_noise_keys"] for item in diagnostics["circuits"].values())
+
+
+def _small_suite() -> list[QuantumCircuit]:
+    rng = np.random.default_rng(42)
+    return [
+        random_clifford_circuit(2, 3, rng=rng),
+        ghz_state_circuit(2),
+        qft_circuit(2),
+        vqe_ansatz_circuit(2, rng=rng),
+    ]
+
+
+@pytest.mark.slow
+def test_resolved_rows_follow_the_floor_once_the_probe_separates(
+    survey: ablation.SurveyTable,
+) -> None:
+    snapshot = _load_snapshot(FIXTURE)
+    reference = build_reference(snapshot, scope="single_qubit_relaxation")
+    circuits = _small_suite()
+    floors = ablation.measure_floor(circuits, reference, shots=128, repeats=3, seed=42, members=2)
+    maxima = ablation._floor_maxima(floors)
+    base = ablation.build_rule_base("GaussianMF", survey, _target)
+    options: dict[str, Any] = dict(clamp=survey.clamp, members=2, shots=128, seed=42, floors=floors)
+    for mode in ablation.MODES:
+        rows = ablation.run_shape(
+            "GaussianMF",
+            base,
+            snapshot,
+            reference,
+            circuits,
+            mode=mode,
+            probe_resolved=True,
+            **options,
+        )
+        for row in rows:
+            bound = maxima[row.circuit, row.metric] if mode == "counts" else 0.0
+            assert row.resolved == ("yes" if abs(row.delta) > bound else "no")
+        if mode == "density_matrix":
+            assert any(row.resolved == "yes" for row in rows)
+        unresolved = ablation.run_shape(
+            "GaussianMF",
+            base,
+            snapshot,
+            reference,
+            circuits,
+            mode=mode,
+            probe_resolved=False,
+            **options,
+        )
+        assert all(row.resolved == "no" for row in unresolved)
+
+
+def _tables(survey: ablation.SurveyTable) -> tuple[bytes, bytes, bytes]:
+    snapshot = _load_snapshot(FIXTURE)
+    reference = build_reference(snapshot, scope="single_qubit_relaxation")
+    circuits = _small_suite()
+    floors = ablation.measure_floor(circuits, reference, shots=128, repeats=3, seed=42, members=2)
+    probe = ablation.resolution_probe(
+        snapshot,
+        survey,
+        _target,
+        np.array([0.0001, 0.0001]),
+        reference,
+        circuits,
+        floors=floors,
+        members=2,
+        shots=128,
+        seed=42,
+    )
+    base = ablation.build_rule_base("TriangularMF", survey, _target)
+    rows = [
+        row
+        for mode in ablation.MODES
+        for row in ablation.run_shape(
+            "TriangularMF",
+            base,
+            snapshot,
+            reference,
+            circuits,
+            mode=mode,
+            clamp=survey.clamp,
+            members=2,
+            shots=128,
+            seed=42,
+            floors=floors,
+            probe_resolved=True,
+        )
+    ]
+    return (
+        ablation._tsv(rows, ablation.ResultRow),
+        ablation._tsv(floors, ablation.FloorRow),
+        ablation._tsv(probe, ablation.ProbeRow),
+    )
+
+
+@pytest.mark.slow
+def test_two_runs_with_one_seed_give_byte_identical_tables(survey: ablation.SurveyTable) -> None:
+    assert _tables(survey) == _tables(survey)
