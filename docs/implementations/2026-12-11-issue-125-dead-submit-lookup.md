@@ -246,3 +246,64 @@ was an out-of-memory `git show` while other Python work ran beside it; run 2 had
   cancelled at that point, and the operator runs it again.
 - Criterion 7, the live read-only listing of job 1's folder, waits for job 1.
 - Every figure is from the laptop.
+
+## The lead's answers to questions 1 to 4, and the change they need (2026-12-11, plan)
+
+Answered by the lead in session on 2026-12-11, after this branch was pushed and reviewed by no one yet.
+
+| # | Question | Answer | Change |
+| --- | --- | --- | --- |
+| 1 | A job already `RUNNING` | **Leave it.** It is a job that ran in amendment 41's sense: its results are never fetched, and its QPU time is reported with the run's costs. | None: the script already leaves it, and `L10` pins it. |
+| 2 | More than one job with the tag | **The same rule for each job.** Each one still waiting is cancelled, each one that ran is left, the exit stays 5 so the case stands out, and it is reported. | Script and tests, below. |
+| 3 | Where the printed output goes | **A comment on issue #125, the same morning.** GitHub's timestamp records when the look-up was done, and nothing in the run's folders changes. | The operator step and the script's docstring only. |
+| 4 | What "still queued" means | **The scorer's `WAITING` set:** `INITIALIZING`, `QUEUED` and `VALIDATING`. None of them has run on the device, so a cancel costs nothing. | None: the script already reads `WAITING`, and `L11` pins it. |
+
+Question 6 (which usage field the scoring code reads) is a separate decision and stays open.
+
+**Why answer 2 needs no amendment.** Amendment 41 says "A job still queued is cancelled. A job that ran is left as it
+is." Applied to each job carrying the tag, it gives answer 2 word for word. Two jobs for one tag would mean a second
+submit on one day, which `run_build` refuses since `d11a7cb5`, so the case should not arise; if it does, it is
+something the run's record must show, hence exit 5 and the #125 comment.
+
+### The change (planned)
+
+| File | Change |
+| --- | --- |
+| `scripts/hardware_lookup.py` | One function, `settle(device, job_id)`, applies amendment 41 to one job: read the status again, cancel it if waiting, otherwise print that it is left; a refusal is returned, not raised. `run_lookup` prints the more-than-one line before acting, settles **every** job when `--cancel-waiting` is given, raises one `RefusedError` naming every refusal after all have been tried, and returns 5 when more than one job carries the tag, otherwise 0. The docstring and `--help` say so, and that the output is posted on #125. |
+| `tests/test_hardware_lookup.py` | `test_more_than_one_job_cancels_nothing_and_exits_5` is replaced (it pins the behaviour answer 2 changes) by five tests: each job settled, exit 5; listing only without `--cancel-waiting`, exit 5; a refusal on one job does not stop the cancel of the next, exit 2; each status read again before its cancel; the #125 line printed. |
+| `docs/evidence/.../dead-submit-lookup-2026-12-11/` | `tests-before-code-3.txt`; `mutate_lookup.py` changed before run 3 (below); `mutate_lookup.run3.out.txt`; `gates-2.txt`. |
+| this file | This section, then its results. |
+
+**Exit codes after the change.** 0 one job; 2 refused, including a cancel the service refused (with more than one job,
+after every job has been tried); 4 none found; 5 more than one, each settled when `--cancel-waiting` is given.
+
+**The operator step, rows that change** (step 4's table and step 5):
+
+| Printed | Exit | Do |
+| --- | --- | --- |
+| more than one | 5 | run the same command with `--cancel-waiting`: it cancels each one still waiting and leaves the rest |
+| any outcome | any | post the whole printed output in a comment on issue #125 the same morning; for exit 5, say that one day had more than one submit |
+
+**Mutation check, run 3 (planned before the code).** The code moves, so three mutants' text changes and the reasons of
+two more change; four mutants are added. Each prediction is written in the script before the run.
+
+- `L13` now drops the more-than-one line (`if len(jobs) > 1:` guards only the print); killed by the tests that read it.
+- `L14` now returns 0 where the last line returns 5 for more than one; killed by the exit-5 tests.
+- `L16` now cancels when listing only (`if cancel_waiting:` before the loop becomes `if True:`); killed by the
+  list-only tests.
+- `L26` settles only the first job (`jobs[:1]`); killed by the each-job test.
+- `L27` raises at the first refusal; killed by the refusal-among-many test.
+- `L28` drops the raise after the loop; killed by both refusal tests.
+- `L29` drops the #125 line's text; killed by the #125 test.
+
+### Acceptance criteria (for this change)
+
+1. **Tests before code.** The five tests are committed before the code. Four fail on `f4c6a9ac`'s script (each-job,
+   refusal-among-many, read-again, #125 line); the listing-only one passes there, since that behaviour does not
+   change. The run is recorded.
+2. **After the code:** the test file passes; the single-job tests pass unchanged; `ruff check .`,
+   `ruff format --check .`, `mypy --strict` and `scripts/check_ids.py` pass; the full suite passes alone, with its
+   count recorded (laptop, provisional).
+3. **Mutation run 3:** every mutant and the control as predicted.
+4. `scripts/hardware_submit.py` is still unchanged against `413786ef`.
+5. Nothing is pushed until the lead says so.
