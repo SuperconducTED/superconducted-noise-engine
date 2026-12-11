@@ -411,22 +411,77 @@ def test_none_found_exits_4_and_says_it_is_not_proof(
     assert "not proof" in capsys.readouterr().out
 
 
-def test_more_than_one_job_cancels_nothing_and_exits_5(
+def test_more_than_one_job_settles_each_and_exits_5(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The lead's answer 2 (2026-12-11): amendment 41 for each job carrying the tag."""
+    first = FakeJob("job-a", ["QUEUED"])
+    second = FakeJob("job-b", ["DONE"])
+    third = FakeJob("job-c", ["VALIDATING"])
+    factory, _ = _factory(first, second, third)
+    assert (
+        _run(_day(tmp_path), _env(tmp_path), factory, "--cancel-waiting") == hl.EXIT_MORE_THAN_ONE
+    )
+    assert hl.EXIT_MORE_THAN_ONE == 5
+    assert first.cancelled
+    assert not second.cancelled
+    assert third.cancelled
+    out = capsys.readouterr().out
+    assert "3 jobs carry" in out
+    assert "cancelled job-a" in out
+    assert "left job-b as it is: DONE" in out
+    assert "cancelled job-c" in out
+
+
+def test_more_than_one_job_is_only_listed_without_cancel_waiting(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     first = FakeJob("job-a", ["QUEUED"])
     second = FakeJob("job-b", ["QUEUED"])
     factory, _ = _factory(first, second)
-    assert (
-        _run(_day(tmp_path), _env(tmp_path), factory, "--cancel-waiting") == hl.EXIT_MORE_THAN_ONE
-    )
-    assert hl.EXIT_MORE_THAN_ONE == 5
+    assert _run(_day(tmp_path), _env(tmp_path), factory) == hl.EXIT_MORE_THAN_ONE
     assert not first.cancelled
     assert not second.cancelled
     out = capsys.readouterr().out
     assert "job job-a" in out
     assert "job job-b" in out
     assert "2 jobs carry" in out
+
+
+def test_a_refusal_among_several_jobs_does_not_stop_the_next_cancel(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    first = FakeJob(
+        "job-a", ["QUEUED"], cancel_error=RuntimeInvalidStateError("Job cannot be cancelled: 409")
+    )
+    second = FakeJob("job-b", ["QUEUED"])
+    factory, _ = _factory(first, second)
+    assert _run(_day(tmp_path), _env(tmp_path), factory, "--cancel-waiting") == hs.EXIT_REFUSED
+    assert second.cancelled
+    captured = capsys.readouterr()
+    assert "2 jobs carry" in captured.out
+    assert "cancelled job-b" in captured.out
+    assert "job-a" in captured.err
+    assert "Job cannot be cancelled" in captured.err
+
+
+def test_with_several_jobs_each_status_is_read_again_before_its_cancel(tmp_path: Path) -> None:
+    first = FakeJob("job-a", ["QUEUED", "RUNNING"])
+    second = FakeJob("job-b", ["QUEUED"])
+    factory, _ = _factory(first, second)
+    assert (
+        _run(_day(tmp_path), _env(tmp_path), factory, "--cancel-waiting") == hl.EXIT_MORE_THAN_ONE
+    )
+    assert not first.cancelled
+    assert second.cancelled
+
+
+def test_more_than_one_job_says_to_post_the_output_on_125(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    factory, _ = _factory(FakeJob("job-a", ["DONE"]), FakeJob("job-b", ["DONE"]))
+    assert _run(_day(tmp_path), _env(tmp_path), factory) == hl.EXIT_MORE_THAN_ONE
+    assert "post this output on #125" in capsys.readouterr().out
 
 
 # --- what is printed, and what is not ---------------------------------------------------------
