@@ -1,0 +1,103 @@
+# Part 1: section 1's table at a few points (anchored convention)
+
+## A, g59: survey row 0, grid g59, anchored gamma, R = 27
+   x = [155.1924205171878, 109.59537464376824, 0.03532605293469551]
+   tolerance 64 R eps max|c| = 7.771e-17
+   switch index: k_l = 9, k_r = 18 (of 27 sorted rules)
+   quantity      derived (exact, shown as the nearest double)   script
+   y_l                         0.00016858811734418524   0.00016858811734418524
+   y_r                         0.00020092177949813768   0.00020092177949813768
+   y_bmm                       0.00017843329276658523   0.0001784332927665852
+   y_nt                        0.00018275377635241512   0.00018275377635241515
+   Db_bmm                         0.19551313502555018   0.1955131350255511
+   Db_nt                           0.0618912902354833   0.06189129023548247
+   iterative KM passes: left 2, right 1
+
+## A, g59: survey row 0, grid g59, anchored lambda, R = 27
+   x = [155.1924205171878, 109.59537464376824, 0.03532605293469551]
+   tolerance 64 R eps max|c| = 1.462e-16
+   switch index: k_l = 3, k_r = 24 (of 27 sorted rules)
+   quantity      derived (exact, shown as the nearest double)   script
+   y_l                         0.00027090817528655013   0.00027090817528655013
+   y_r                          0.0003737104414568138   0.0003737104414568138
+   y_bmm                       0.00032204196564758226   0.0003220419656475822
+   y_nt                         0.0003188160276914083   0.0003188160276914083
+   Db_bmm                        0.002600552828834384   0.002600552828834989
+   Db_nt                          0.03398058049117334   0.03398058049117313
+   iterative KM passes: left 3, right 3
+
+## A, 0.3: survey row 0, grid 0.3, anchored gamma, R = 27
+   x = [155.1924205171878, 109.59537464376824, 0.03532605293469551]
+   tolerance 64 R eps max|c| = 7.771e-17
+   switch index: k_l = 9, k_r = 18 (of 27 sorted rules)
+   quantity      derived (exact, shown as the nearest double)   script
+   y_l                         0.00016841428214015215   0.00016841428214015215
+   y_r                         0.00019734905625533425   0.00019734905625533425
+   y_bmm                       0.00017366448328322471   0.00017366448328322471
+   y_nt                         0.0001773968057901337   0.00017739680579013372
+   Db_bmm                         0.31855047071828385   0.3185504707182842
+   Db_nt                          0.18955957236008228   0.18955957236008159
+   iterative KM passes: left 1, right 2
+
+## A, 0.3: survey row 0, grid 0.3, anchored lambda, R = 27
+   x = [155.1924205171878, 109.59537464376824, 0.03532605293469551]
+   tolerance 64 R eps max|c| = 1.462e-16
+   switch index: k_l = 3, k_r = 24 (of 27 sorted rules)
+   quantity      derived (exact, shown as the nearest double)   script
+   y_l                         0.00027686753490134124   0.00027686753490134124
+   y_r                          0.0003727416060736689   0.0003727416060736689
+   y_bmm                       0.00032357984073006575   0.0003235798407300658
+   y_nt                         0.0003244030885181082   0.0003244030885181082
+   Db_bmm                        0.012774358514909767   0.012774358514909236
+   Db_nt                         0.004187596964305367   0.0041875969643051835
+   iterative KM passes: left 3, right 3
+
+Point B: the row with the most passes at g59 anchored lambda, of 975 rows
+## B, g59: survey row 289, grid g59, anchored lambda, R = 27
+   x = [146.22514339040416, 105.42349107941176, 0.01903357872596154]
+   tolerance 64 R eps max|c| = 1.462e-16
+   switch index: k_l = 6, k_r = 21 (of 27 sorted rules)
+   quantity      derived (exact, shown as the nearest double)   script
+   y_l                          0.0002918797740116336   0.0002918797740116336
+   y_r                         0.00035090170371142586   0.00035090170371142586
+   y_bmm                        0.0003193273944366607   0.00031932739443666074
+   y_nt                         0.0003186916098302214   0.00031869160983022144
+   Db_bmm                        0.034958945520147645   0.03495894552014738
+   Db_nt                         0.045730951953572324   0.04573095195357211
+   iterative KM passes: left 4, right 3
+
+# Part 2: P9 on rows of g59 anchored lambda
+   y_NT - y_BMM = (S_hi - S_lo)(Y_hi - Y_lo) / (2 (S_lo + S_hi))
+   both sides in exact rationals
+
+## the first row: survey row 0
+   S_lo = 0.3672288754413261, S_hi = 21.365559717264404
+   rho = S_hi / S_lo = 58.1805
+   Y_lo = 0.00032538073710245796, Y_hi = 0.0003187031941927066
+   Y_hi - Y_lo = -6.6775e-06
+   y_NT - y_BMM = -3.225938e-06; right-hand side -3.225938e-06
+   the two sides equal exactly: True
+   sign of y_NT - y_BMM is the sign of Y_hi - Y_lo: True
+   size against the band width: |y_NT - y_BMM| / (y_r - y_l) = 0.0314
+
+## the largest |y_BMM - y_NT|: survey row 884
+   S_lo = 2.4586360951404536, S_hi = 25.844881006082826
+   rho = S_hi / S_lo = 10.5119
+   Y_lo = 0.0003550694995756014, Y_hi = 0.00031857428623478833
+   Y_hi - Y_lo = -3.6495e-05
+   y_NT - y_BMM = -1.507738e-05; right-hand side -1.507738e-05
+   the two sides equal exactly: True
+   sign of y_NT - y_BMM is the sign of Y_hi - Y_lo: True
+   size against the band width: |y_NT - y_BMM| / (y_r - y_l) = 0.2087
+
+## the median |y_BMM - y_NT|: survey row 743
+   S_lo = 5.424848596452051, S_hi = 25.61496638087342
+   rho = S_hi / S_lo = 4.7218
+   Y_lo = 0.0003132059889799198, Y_hi = 0.0003177557167310221
+   Y_hi - Y_lo = 4.5497e-06
+   y_NT - y_BMM = 1.479705e-06; right-hand side 1.479705e-06
+   the two sides equal exactly: True
+   sign of y_NT - y_BMM is the sign of Y_hi - Y_lo: True
+   size against the band width: |y_NT - y_BMM| / (y_r - y_l) = 0.0302
+
+predictions that failed: 0
