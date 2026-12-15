@@ -55,9 +55,9 @@ not change*.
 ## What not to do here
 
 - **Do not hand-edit anything under `health/`.** All three files are generated.
-  `state-index.tsv` is append-only in the poll path; the one permitted rewrite
-  is the dispatched backfill's `--rebuild`, which exists because a historical
-  sweep files documents out of chronological order.
+  `state-index.tsv` is append-only in the poll path. A dispatched backfill's
+  `--rebuild` is permitted only after a digest-definition change or when the
+  index is malformed. A routine historical sweep does not require a rebuild.
 - **Do not read `is_new_state` as chronology.** It records what the poller could
   see when it wrote the row. Derive first sightings from `last_update_date`, as
   the metrics engine does.
