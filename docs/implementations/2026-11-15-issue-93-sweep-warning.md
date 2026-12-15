@@ -243,3 +243,11 @@ whole `FAILED` line, so an assertion message holding `::warning::` would yield a
 node id, the second token of the line, and splits that. The recorded names are the same in both runs.
 
 **Not done here.** Baha's re-review. Burak's desktop run of these tests is still not arranged.
+
+## 2026-12-16: correcting the data-branch README
+
+The earlier plan and results above said the outdated `calibration-data` README sentence was carried
+by Issue #109, but that issue did not explicitly list the correction. The README was corrected
+separately at `calibration-data` `956ff5e126d8dd0698637aa710da4a92e089a086`: `--rebuild` is
+permitted only after a digest-definition change or when the index is malformed, and a routine
+historical sweep does not require it. No data or executable code changed.

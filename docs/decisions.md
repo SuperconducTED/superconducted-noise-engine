@@ -1785,7 +1785,7 @@ sweeps. The lead decided it on 2026-11-15, following File 06's "#93, option 1" (
 | | |
 | --- | --- |
 | **Pinned by** | `tests/test_file_snapshots.py`: `test_a_sweep_behind_the_index_prints_one_line_and_owes_no_rebuild` and `test_a_live_poll_behind_the_index_still_warns_without_a_rebuild`, each shown red on the old script and mutation-checked (`docs/evidence/issue-93-sweep-warning/`) |
-| **Not changed here** | The `calibration-data` README's sentence that `--rebuild` "exists because a historical sweep files documents out of chronological order"; carried by Issue #109 |
+| **Data-branch README** | Corrected separately at `calibration-data` `956ff5e126d8dd0698637aa710da4a92e089a086`: a routine sweep does not require `--rebuild`. |
 
 ---
 
