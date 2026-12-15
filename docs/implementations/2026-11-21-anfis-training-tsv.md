@@ -146,3 +146,29 @@ The mutation script counts a mutant as killed only when pytest exits 1. Any othe
 a harness error and fails the script, so a broken test run cannot pass as a kill.
 
 Windows laptop, one machine. The desktop verification record (NFR-8) is still owed, as the PR body says.
+
+## Desktop verification, 2026-12-16
+
+The checks below ran on Burak's desktop by Copilot, in a detached worktree at
+PR #163 head `d2f00ba9e25d3a1639dad27476d7371e30ced501`. Host:
+`DESKTOP-2CST637`, Linux `6.18.58.1-microsoft-standard-WSL2`, Python 3.12.3.
+The existing repository `.venv` was used without installing packages. Its observed
+pytest 9.0.3, Ruff 0.15.12, mypy 1.20.2, NumPy 2.4.4, SciPy 1.17.1,
+Qiskit 2.4.1, Qiskit Aer 0.17.2, Qiskit IBM Runtime 0.46.1, pytest-cov 7.1.0,
+ipykernel 7.2.0 and matplotlib 3.11.2 match the requirements pins.
+`python-dotenv` was **1.1.1**, not the pinned **1.2.2**; this was not an
+exact-pin run. `python -m pip check` reported no broken requirements.
+
+From the worktree root, with `VENV` set to the existing repository `.venv`:
+
+| Command | Result |
+| --- | --- |
+| `"$VENV/bin/ruff" check .` | All checks passed |
+| `"$VENV/bin/ruff" format --check .` | 148 files already formatted |
+| `PYTHONPATH=src "$VENV/bin/mypy" --strict src/superconducted` | No issues in 32 source files |
+| `"$VENV/bin/python" scripts/check_ids.py` | No duplicate or colliding ADR / NC identifiers |
+| `PYTHONPATH=src "$VENV/bin/python" -m pytest tests/ -q -o addopts='' -p no:cacheprovider` | 1454 passed, 0 skipped, in 235.07s |
+
+This records a pre-merge desktop run, not the canonical phase batch verification
+or an NC-021 measurement on the eventual merge commit. The filename-prefix
+check still does not verify the file contents or the rest of the archive SHA.
