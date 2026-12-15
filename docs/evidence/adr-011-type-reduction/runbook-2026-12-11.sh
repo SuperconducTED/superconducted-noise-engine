@@ -8,7 +8,8 @@
 # From the repository root, at the commit under review, in a clean tree. <out dir> must be outside the
 # tree. Every step keeps its whole output in <out dir>/<step>.txt and prints its last two lines. The
 # script stops at the first step that fails, with that step's exit code. The mutation runs in a
-# `git archive` copy, because mutate.py edits the source file and restores it.
+# `git archive` copy, because mutate.py edits the source file and restores it. That copy uses a unique
+# temporary directory under <out dir> and is removed on exit.
 set -euo pipefail
 
 PY="$1"
@@ -41,9 +42,8 @@ step tests "$PY" -m pytest tests/test_type_reduction.py tests/test_type_reductio
 step sweep "$PY" -m scripts.type_reduction_discrepancy --range-source "$SURVEY" --footprint 0.1 --footprint 0.3 --footprint 0.6 --footprint g59 --points 2000 --seed 84 --out "$SWEEP"
 step compare "$PY" "$E/compare_sweep.py" "$SWEEP" "$COMMITTED"
 
-COPY="$OUT/mutation-tree"
-rm -rf "$COPY"
-mkdir -p "$COPY"
+COPY="$(mktemp -d "$OUT/mutation-tree.XXXXXX")"
+trap 'rm -rf -- "$COPY"' EXIT
 git archive HEAD | tar -x -C "$COPY"
 cd "$COPY"
 step mutate "$PY" "$E/mutate.py" all

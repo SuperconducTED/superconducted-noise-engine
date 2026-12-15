@@ -177,3 +177,11 @@ def test_the_runbook_stops_on_a_failure_and_gives_compare_the_new_sweep_first() 
     compare = next(words for words in lines if any(w.endswith("compare_sweep.py") for w in words))
     first = next(i for i, w in enumerate(compare) if w.endswith("compare_sweep.py")) + 1
     assert compare[first] == written
+
+
+def test_the_runbook_uses_a_unique_temporary_mutation_tree() -> None:
+    """A caller's pre-existing ``mutation-tree`` directory must never be recursively deleted."""
+    text = RUNBOOK.read_text(encoding="utf-8")
+    assert 'COPY="$(mktemp -d "$OUT/mutation-tree.XXXXXX")"' in text
+    assert """trap 'rm -rf -- "$COPY"' EXIT""" in text
+    assert 'rm -rf "$COPY"' not in text
