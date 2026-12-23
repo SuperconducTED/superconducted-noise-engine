@@ -132,7 +132,7 @@ def main() -> int:
     expect("no past-time read does not hide too little QPU time", 1, both, "FAIL  past-time read")
     results.append(("and both are reported", "FAIL  QPU time" in both[1] and "2 failed" in both[1]))
     ok = lambda **_: Service(document)  # noqa: E731
-    expect("a short commit fails", 1, run(ok, frozen_at=head[:8]), "40-character")
+    expect("a short commit fails", 1, run(ok, frozen_at=head[:8]), "40 characters")
     expect("another first day fails", 1, run(ok, first_day="2027-02-01"), "declared")
     dry = "docs/evidence/hardware-reading-vs-level/dry-run-2026-11-05/controls.json"
     expect("other controls fail", 1, run(ok, controls=dry), "is not the frozen")

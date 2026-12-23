@@ -101,9 +101,9 @@ Appended by the freezing commit, before any QPU job. No decision rule, threshold
     submits nothing, may be repeated.
 
     Besides what amendment 27 names, the data branch receives, each morning, the sealed folder in encrypted form. The
-    key is a secret of the repository, and before day 15 only the morning's own run uses it. Anyone who can change the
-    repository's workflows could read it, so until day 15 the seal rests on the team's agreement as well as on the
-    encryption.
+    key is a secret of the repository. Before day 15 only the morning's own run and the workflow's `check` mode use it,
+    and neither prints what it opens. Anyone who can change the repository's workflows could read it, so until day 15 the
+    seal rests on the team's agreement as well as on the encryption.
 45. **Rows of section 2 still marked open.** "Bootstrap unit" (amendment 8, "proposed, not frozen"): the decision rule
     uses amendment 25's batch means, and blocks of 3 days stay as the sensitivity it names. "Band in Arm B" (amendment
     4) and "Decision rule", both "under Bengisu's review": @bengisucvd approved sections 3.11 and 3.12 as they stood at

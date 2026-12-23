@@ -117,3 +117,18 @@ No team machine can host the run, and the lead chose GitHub's runners with Cloud
 
 **Predictions.** (1) A mock freeze on a throwaway merge of the four branches ends in 0 and gives a header that `hardware_cloud_check.py` accepts. (2) With another first day, a short commit, an untracked file or the unfrozen draft the check fails. (3) A merge that is
 not in HEAD, and a taken amendment number, are refused before any controls are drawn. (4) A git failure inside the controls run is reported with git's message and leaves the pre-registration untouched.
+
+## Results of the second plan, 2026-12-23 (laptop, provisional)
+
+All four predictions held, on a throwaway merge of #165, #169, #173, `mert/issue-125-cloud-mornings` at `1bc885ec` and this kit at `1d357d16`; nothing of it is pushed.
+
+| # | Outcome |
+| --- | --- |
+| 1 | held: exit 0; the cloud check accepts the frozen header. The controls are again 52, 147, 116, 121 with the same hash as in the two earlier mock freezes at this instant |
+| 2 | held: 15 cases, 0 broken (`rehearsal-output.txt`). The first run showed one "broken" case: the short commit was refused, and the rehearsal looked for other words. The rehearsal was corrected and run again |
+| 3 | held, both before any controls were drawn |
+| 4 | held with a planted failure: git's message is shown and the tree is unchanged |
+
+After the mock freeze one sentence of amendment 44 was corrected: the workflow's `check` mode uses the seal key too. The laptop slept for 79 minutes during that run, which it survived; on Monday it must be kept awake, because the freeze has to be pushed the same day.
+
+**Not checked:** the freeze with the real merges, and the check against IBM. The third mock freeze's failure is still unexplained; if it returns, git's message will now be shown.
