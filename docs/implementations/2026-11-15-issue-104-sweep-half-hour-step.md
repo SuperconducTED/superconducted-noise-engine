@@ -543,3 +543,21 @@ in `4183044f`, tests and code in one commit. He asked for the changes to be look
 `mutate_amendment_3.py` runs only up to `1e6d3cac`. It is dated evidence and is not edited. `V04` takes `R07`'s place, and
 where `R07` was predicted to survive ("the fetch is not under test"), `V04` is predicted killed: his tests cover it.
 (`C07` of the same script has matched two places since amendment 4's code, before this change.)
+
+### Results (2026-12-23, laptop, provisional)
+
+| # | Result |
+| --- | --- |
+| V1 | **Holds.** With the two scripts put back to `1e6d3cac`, his 4 new test cases fail (4 failed, 19 deselected). At `4183044f` the two test files pass whole, 23 passed. |
+| V2 | **Holds.** Script committed before the run; baseline passed, the control a harness error (pytest exit 4), 3 mutants killed and 2 survived, 0 against the prediction (`mutation-review-2026-12-23.tsv`). |
+| V3 | **Holds.** `ruff check`, `ruff format --check` and `check_ids.py` clean. |
+
+**Both fixes stand as he wrote them.** Two notes, neither blocking:
+
+- `V02` survives because no test holds an empty record. The line is one `raise`; a test for it is his to add or leave.
+- Fix 2 also protects the committed list. GitHub expires a run's log after 90 days, so the README's command for
+  `sweep-runs-2026-09-30_11-19.tsv` stops being repeatable once the first of those logs expires, about 2026-12-29. The old
+  code would then have overwritten that file with a shorter list; the new code leaves it alone.
+
+**Not done here.** The full suite on the new head on the laptop; CI ran it at `4183044f`, 6 of 6 green. NC-021 at this
+PR's merge (Rule 6): his change adds four test cases.
