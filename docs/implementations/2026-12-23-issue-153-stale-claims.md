@@ -135,3 +135,7 @@ The next rows to cross are NC-075 on 16 January, NC-087 on 23 January, NC-095 an
 ## Related docs
 
 `docs/numerical-claims.md` Rules 3, 4, 6 and 7; `docs/implementations/2026-11-14-issue-92-rows.md`; PR #71 (`check_ids.py`); PR #176.
+
+**Full suite at `5403becb`** (laptop, 2026-12-23), in two halves at the same time: `tests/test_*.py` 2454 passed, 2 skipped, 1 warning in 487 s; the `tests/`
+folders 177 passed in 81 s. Together 2631 passed and 2 skipped of 2633, which is `main`'s 2595 at `fa727925` plus the 38 tests here. The two skips need
+`qiskit_experiments`. Only documents changed after that commit; the register and id checks and their 60 tests were run again on the final text.
