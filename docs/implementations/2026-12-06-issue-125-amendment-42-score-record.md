@@ -259,3 +259,54 @@ None. A value is copied; nothing is computed.
 land in `operations.json`. The first real answer is job 1's `metrics.json`. If the service sent a third name, or a
 value under `usage` in another shape, the field would be null again; L1's report would then read `metrics.json`, and
 it would be recorded. **For the merge:** the suite grows by 9 more items at this branch's merge (NC-021, Rule 6).
+
+## Burak's review 6362217965 and amendment 43's day floor (2026-12-23, plan)
+
+### Problem / Motivation
+
+@BurakOztekin's review of `d2197cad` (2026-12-15): recording `control_file: null` does not say whether that day counts in
+the comparison, what the denominator is, or what is reported with no comparable day. He asked for the rule in the
+pre-registration and for the behaviour to be checked, before the freeze. Amendment 43 (PR #165, `mert/issue-125-amendment-43`,
+the lead's decision of 2026-12-23) states it. Its part 1 is a rule for the count script owed before day 15. Its part 2 is
+code in this PR's file: A1 and A2 are each decided only on at least 10 days on which both of that condition's
+predictors have a usable row.
+
+**What the code does today** (`d2197cad`): `level_minus_other` drops a row without both predictions, and only `completed_days`,
+which counts any scored discriminating row, is held to `MIN_ARM_A_DAYS`. With the control missing on 11 of 14 strong
+days, A2 passes on 24 rows from 3 days and S1 reads "A1, A2 and A3 pass".
+
+### What changes (planned)
+
+| File | Change |
+| --- | --- |
+| `scripts/hardware_submit.py` | `run_report`'s `condition` counts the days of its pairs, reports them as `days`, and is inconclusive, and does not pass, below `MIN_ARM_A_DAYS`. The docstring says so. |
+| `tests/test_hardware_submit.py` | Tests only added: the floor at 10, 9 and 3 days for A2 and for A1, a control missing on part of each day, and a score with no control file read by the report. |
+| `docs/evidence/hardware-reading-vs-level/day-floor-2026-12-23/` | The failing run before code, the selected tests, the mutation script and its run, the gates. |
+| this file | This section, then its results. |
+
+`run_score` does not change: it already writes the null, and the day's rows stay for A1, A4 and `c`.
+
+### Implementation approach
+
+`pairs` holds `(D, day)` only for rows with both predictions, so the number of distinct days in it is amendment 43's
+count. `batch_means` keeps the raw test beside it, so the report still shows what the test alone gave. `s1_reading` is not
+changed: it already reads amendment 29's first row when either condition is inconclusive.
+
+### Mathematical / Statistical details
+
+No new number. The floor is amendment 28's 10 of 14, whose no-information values were measured with up to four missed
+days (0.045 to 0.081, N2 at `1a220220`); the reasons are in amendment 43.
+
+### Verification (criteria and predictions, fixed before the tests)
+
+1. **Tests before code.** On `d2197cad`'s script the below-floor cases fail on `inconclusive`, and the others fail on the
+   missing `days` key. The run is recorded.
+2. **After the code:** every existing test passes unchanged; the full suite passes, with its count; `ruff check .`,
+   `ruff format --check .`, `mypy --strict` and `check_ids.py` pass.
+3. **Mutation** (`mutate_floor.py`, committed with its predictions before its run, the runner of `mutate_cost.py`): every
+   outcome as predicted.
+4. **The old mutants still apply:** `check_old_mutants.py`, and `mutate_a42.py`'s and `mutate_cost.py`'s texts, each once.
+5. **Scope:** against `d2197cad`, the only code or test files changed are the two above.
+6. **Rehearsal** not re-run here: two scored days are inconclusive under both rules. Burak's desktop run (criterion 8)
+   moves to the new head.
+7. Nothing is pushed until the lead says so.
