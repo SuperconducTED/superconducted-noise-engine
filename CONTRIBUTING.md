@@ -34,6 +34,8 @@ never reported in public: follow the
   a colliding identifier.
 - **Numbers.** A number you add to a public-facing document gets a row in
   [`docs/numerical-claims.md`](docs/numerical-claims.md) in the same pull request.
+  If you edit a row last verified more than 90 days ago, re-verify it and update its date, or
+  write `**STALE**` in its Notes; `python scripts/check_stale_claims.py` (run in CI) checks this.
 - **Implementation document.** Every meaningful change adds
   `docs/implementations/YYYY-MM-DD-<slug>.md`, copied from
   [`docs/implementations/_TEMPLATE.md`](docs/implementations/_TEMPLATE.md).
@@ -51,6 +53,7 @@ pip install -e . --no-deps
 ruff check .
 ruff format --check .
 python scripts/check_ids.py
+python scripts/check_stale_claims.py
 mypy --strict
 pytest tests/
 ```
