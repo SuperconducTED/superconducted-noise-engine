@@ -334,6 +334,62 @@ paragraph's indentation. Checked on the branch after the edit, with the commands
 Not done here: the test suite was not run, since no code, test or package file changes. Bengisu's review and
 @BurakOztekin's re-review of PR #165 are still owed.
 
+## Amendment 43, a day without the execution-time reading (2026-12-23, plan)
+
+### Problem / Motivation
+
+@BurakOztekin's review 6362174718 of `da4bbdc7` (2026-12-15): amendment 42 ties a day's place in amendment 40's
+comparison to IBM's read being complete, and says nothing about a control file that is absent or holds missing values.
+His review 6362217965 of PR #169 asks the same: recording `control_file: null` does not say whether the day counts, what
+the denominator is, or what is reported when no day can be compared.
+
+Following the same null through the decision rule showed a second effect. Amendment 36 counts a day as completed when it
+has one scored discriminating row, whichever predictors were usable. A1 and A2 drop a row without both predictions. So
+A2 can be decided on far fewer days than amendment 28's floor, with `completed_days` still at 14.
+
+**The lead's decision, 2026-12-23, in session ("Adopt both parts"):** the comparison needs both reads complete (part 1),
+and A1 and A2 each need amendment 28's 10 days (part 2).
+
+### What changes (planned)
+
+| File | Change |
+| --- | --- |
+| `docs/roadmap/2026-10-24-issue-125-preregistration.md` | By additions only: section 3.17 with amendment 43, its row at section 2's foot, section 6.7's state. |
+| `docs/evidence/hardware-reading-vs-level/missing-control-2026-12-23/` | `missing_values.py`, committed before its run of record, and its output. |
+| this file | This section, then its results. |
+
+The code for part 2 is on PR #169, which already changes `run_report`'s file. Part 1's count script stays owed before
+day 15's report (section 6.5), as amendment 42 left it.
+
+### Mathematical / Statistical details
+
+Part 2 introduces no new number. For a condition with other predictor `o`, let `n_o` be the number of run days holding at
+least one discriminating row with finite `|p_hat - p_level|` and `|p_hat - p_o|`. The condition is inconclusive when
+`n_o < 10`. Amendment 28 took 10 of 14 from the measured range: up to four wholly missed days, where a predictor with no
+information passes 0.045 to 0.081 (N2 at `1a220220`). For A2, a day with no usable control is a wholly missed day, so `n_o >=
+10` keeps A2 inside that range. Below it the test's size is not measured.
+
+### Design decisions
+
+- **A floor per condition, over changing amendment 36's "completed day".** A day whose control is missing still gives A1,
+  A4 and `c` their rows. Redefining "completed" would throw those away in the count.
+- **Inconclusive, over dropping A2 and reading A1 alone.** S1 needs both conditions; amendment 29's first row already says
+  what an unread run reports.
+- **The same floor for A1.** `reading` missing at `t_s` has the same effect, and one rule for both is simpler to audit.
+- **It changes the decision rule**, unlike amendment 42, and narrows what amendments 36 and 37 accept. The text says so,
+  and Bengisu's requested review of this PR covers it.
+
+### Verification (criteria, fixed before the edits)
+
+1. `git diff da4bbdc7` on the pre-registration removes no line.
+2. Amendment 43 answers each of Burak's points: inclusion, reason, denominator, and no comparable day.
+3. It names the execution-time control apart from proposal D's four control qubits.
+4. `missing_values.py` is committed before its run of record. Predicted from a trial run at `50b69d3c`: 3,962 files, 214
+   days, missing values on qubit 72 only (`T2` 3,962, `T1` 36). Not yet known: whether each of those files marks qubit 72
+   not operational.
+5. `check_ids.py`, `ruff check .` and `ruff format --check .` pass; no file under `src/`, `scripts/` or `tests/` changes.
+6. Nothing is pushed until the lead says so.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590
