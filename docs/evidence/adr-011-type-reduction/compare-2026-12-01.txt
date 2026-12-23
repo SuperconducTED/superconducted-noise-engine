@@ -1,0 +1,2 @@
+96 rows, largest relative difference 1.363e-11
+rows differing in columns not compared: {'km_passes_max': 0, 'km_passes_mean': 0, 'km_guard_stops': 0, 'km_route_gap_max': 92, 'km_route_gap_over_tolerance_max': 92}

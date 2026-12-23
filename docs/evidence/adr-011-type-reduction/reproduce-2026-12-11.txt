@@ -1,0 +1,37 @@
+# Burak's review 6157023450 of PR #143, findings 1 and 2 reproduced unchanged at 08a375a5 (2026-12-11, laptop,
+# C:\t1d-env\venv: Python 3.12.10, pytest 9.0.3; PYTHONPATH=src). Commands from the repository root.
+
+## Finding 1: a plugin that breaks every test's setup, loaded through PYTEST_PLUGINS
+## plugin breaksetup.py:
+##   """A pytest plugin that breaks every test's setup, as in Burak's review of 08a375a5."""
+##   import pytest
+##   
+##   
+##   @pytest.hookimpl(tryfirst=True)
+##   def pytest_runtest_setup(item: pytest.Item) -> None:
+##       raise RuntimeError("setup broken on purpose by the breaksetup plugin")
+$ PYTEST_PLUGINS=breaksetup python docs/evidence/adr-011-type-reduction/mutate.py "M1 route_gap=0.0"
+target scripts\type_reduction_discrepancy.py, sha256 4848ffe4f54c9aec
+tests tests/test_type_reduction.py
+M1 route_gap=0.0                                     KILLED  (============================= 679 errors in 3.92s =============================) by test_both_routes_match_vertex_enumeration[1]
+1 mutants: 1 killed, 0 survived, 0 harness errors, 0 not applied
+mutate.py exit=0
+
+## Finding 2 and the 2026-12-01 record's compare
+== F2 at 08a375a5: a gap of 100 planted in the first row of a copy of 2026-12-01-e5410b77.tsv (new-gap100.tsv)
+$ compare_sweep.py 2026-11-11-35da0446.tsv new-gap100.tsv   (the runbook's order, committed first)
+96 rows, largest relative difference 1.363e-11
+rows differing in columns not compared: {'km_passes_max': 0, 'km_passes_mean': 0, 'km_guard_stops': 0, 'km_route_gap_max': 92, 'km_route_gap_over_tolerance_max': 92}
+exit=0
+$ compare_sweep.py new-gap100.tsv 2026-11-11-35da0446.tsv   (the usage's order, new first)
+FAIL: 1 rows where the iterative route misses the exhaustive one by more than
+their tolerance; largest 100 tolerances
+exit=1
+== the 1 Dec record's check, in the usage's order: the committed new sweep first
+$ compare_sweep.py 2026-12-01-e5410b77.tsv 2026-11-11-35da0446.tsv
+96 rows, largest relative difference 1.363e-11
+rows differing in columns not compared: {'km_passes_max': 0, 'km_passes_mean': 0, 'km_guard_stops': 0, 'km_route_gap_max': 92, 'km_route_gap_over_tolerance_max': 92}
+exit=0
+
+## The 2026-12-01 laptop script (C:\t1d-local\run143.sh, not in the repository), line 33:
+##   "$PY" "$E/compare_sweep.py" "$E/2026-11-11-35da0446.tsv" "$OUT/sweep1.tsv" > "$OUT/compare.txt" 2>&1
