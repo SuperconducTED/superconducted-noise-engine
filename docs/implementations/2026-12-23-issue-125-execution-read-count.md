@@ -61,3 +61,50 @@ Listing such a day as excluded would hide that.
 ## What this cannot show
 
 What IBM's service really returns for a past time. No test here asks it, so the first real file is written on job 1's scoring morning.
+
+---
+
+# Results, 2026-12-23 (laptop, provisional)
+
+| # | Prediction | Outcome |
+| --- | --- | --- |
+| 1 | the tests cannot be collected without the script | held |
+| 2 | rehearsal folder as it is: 2 scored, 0 compared, null, `nothing returned` twice | held |
+| 3 | with real reads put in: 2 compared, 1 differs, the second day | held (22 values on that day) |
+| 4 | every mutant killed | held: 16 of 16, the control survived |
+
+The rehearsal folder was already closed, so its copies needed no change for prediction 2.
+
+## Implementation notes
+
+- **Reused, not rewritten:** `_record` and `_live_record` parse the two documents, `_git_json` reads the control file, and `write_json_lf` writes the result.
+- **Output:** one sentence, the three counts, and one entry per scored day with its reasons, its differing values, its Arm A qubits and the archive
+  record used.
+- **Exit codes:** 0 when written; 2 when the run is open, a day is broken or `--out` exists.
+
+## How to run it after day 15
+
+From the clone that ran the test, after the day-15 routine has closed the run and unsealed the scores:
+
+```sh
+git fetch origin calibration-data
+python -m scripts.hardware_execution_read --jobs-dir <jobs folder> --repo . --out <evidence folder>/execution-read-count.json
+```
+
+## Verification
+
+- `python -m pytest tests/test_hardware_execution_read.py`: 29 passed.
+- `ruff check .`, `ruff format --check .`, `mypy --strict` (56 files), `scripts/check_ids.py`: clean.
+- Evidence: `docs/evidence/hardware-reading-vs-level/execution-read-count-2026-12-23/`.
+- The full suite, alone: see the last line of this file.
+
+## Not done
+
+- **No test against IBM's service.** The first real `properties-at-execution.json` is written on job 1's scoring morning. Its shape should be looked at then: if
+  IBM's read cannot be parsed, every day would be listed as `missing values`.
+- The pre-registration's row "no code yet" (section 6) is not edited, so that Burak's review target on PR #165 stays `a40c6141`.
+- The branch rests on PR #169 and can merge only after it. NC-021 is re-measured then.
+
+## Related docs
+
+Pre-registration sections 3.15 to 3.17 (PR #165); `docs/implementations/2026-11-05-hardware-test-submission.md`; PR #169.
