@@ -269,7 +269,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "rmse": rmse,
                 "rmse_unit": "raw target units (dimensionless)",
                 "loss_history": list(result.loss_history),
-                "loss_unit": "standardized units: squared error summed over outputs, mean over gradient rows",
+                "loss_unit": "standardized units: squared error summed over outputs, "
+                "mean over gradient rows",
                 "diagnostics": diagnostics,
                 "parameter_count": asdict(result.parameter_count),
                 "clamp_box": {"low": low.tolist(), "high": high.tolist()},
