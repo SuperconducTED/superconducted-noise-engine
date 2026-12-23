@@ -100,9 +100,18 @@ outputs. Leave out the user name if a path shows it.
 The freezing commit gives `<FREEZE>`, `<CONTROLS>` and the first day. Its exact commands are posted then. In outline:
 
 1. `git fetch origin`, then `git checkout --detach <FREEZE>`; `git status --porcelain` prints nothing.
-2. `.env` from `.env.example`, in `C:\h125\repo`. **The account's owner types the token on the machine.** It is never sent by
-   message, email or screenshot, and nobody else types it.
-3. A read-only look at the account, which spends no QPU time: `ibm_fez` is visible and enough of the monthly allowance is left.
+2. `.env` from `.env.example`, in `C:\h125\repo`, holding **a key made for this run only** on the lead's IBM account
+   (named `h125-desktop`, for example). The lead types it at the desktop, or hands it to Burak through a password manager's
+   one-time share. It never goes into chat, email, an issue, a screenshot or git. **The lead deletes the key on IBM's API
+   keys page once the day-15 report is in**, or at once if it may have been seen. The calibration poller has its own secret and
+   must not share this key, so that deleting it stops nothing else.
+3. A look at the account, which spends no QPU time, from `C:\h125\repo` in PowerShell:
+
+        C:\h125\venv\Scripts\python.exe -c "from dotenv import dotenv_values as d; from qiskit_ibm_runtime import QiskitRuntimeService as S; v=d('.env'); s=S(token=v['IBM_QUANTUM_TOKEN'], channel=v.get('IBM_QUANTUM_CHANNEL') or 'ibm_quantum_platform', instance=v.get('IBM_QUANTUM_INSTANCE') or None); print(s.usage()); print(s.backend('ibm_fez').status().status_msg)"
+
+   `ibm_fez` has to answer, and the usage has to leave room for the whole run: the design's ceiling of 25 s for each of 14 jobs
+   plus about 16 s for the two `T1` checks is 366 s, of the Open Plan's 600 s in any 28 days. Nothing else should run on
+   this account until the last job is done.
 4. `git fetch origin data/hardware-125`, then `git worktree add --track -b data/hardware-125 C:/h125/jobs origin/data/hardware-125`, then one
    `git push` from it. It must finish without asking for a password, because the morning push runs unattended.
 5. The daily task: the A5 command with `-Daily`, the real arguments, `--commit-data` and `--push-data`.
@@ -111,9 +120,15 @@ The freezing commit gives `<FREEZE>`, `<CONTROLS>` and the first day. Its exact 
 
 - **Windows, not WSL2.** Under WSL2 the schedule and the hold would have to be written, tested and reviewed this week.
 - **An overnight firing test (A5).** The rehearsal does not use Task Scheduler, and that is the part the desktop has never run.
-- **Whose IBM account** is open. If it is Burak's, no token leaves its owner, Burak's allowance has to be checked, and the
-  lead's account becomes the named fallback. If it is the lead's, the lead has to type the token at the desktop. The
-  design (section 8) has the lead submitting, so using Burak's account is a change the freezing commit must record.
+- **The lead's IBM account submits**, as the design has it (the lead's decision, 2026-12-23). **Dr. Fırat Akba's account is the
+  fallback**, as the lead states. The design asks for "a team member other than Mert, to be named" before job 2, so the freezing
+  commit names it. It is used only if the lead's account cannot submit, under its own key and by the same rules, and the
+  day it is first used is written in the run's log. It is not a way to repeat a missed morning: no morning is repeated.
+- **A key for this run only.** A key acts as its owner on the whole account, so the lead's everyday key does not go onto
+  another person's machine. IBM's guide for untrusted machines says to delete a key after such use
+  (https://quantum.cloud.ibm.com/docs/en/guides/cloud-setup-untrusted, read 2026-12-23).
+- **The 28-day window** the design marks as unverified is confirmed by IBM's Open Plan page
+  (https://quantum.cloud.ibm.com/docs/en/guides/instances, read 2026-12-23): 10 minutes in any rolling 28 days.
 
 ## Verification
 
@@ -123,7 +138,7 @@ Checked on the laptop on 2026-12-23, at `fc31b7c0`:
   morning's files arrived on `data/hardware-125`. Until now those steps had run only against a scripted runner.
 - `hardware_schedule.ps1` without `-Register` prints the daily task at 03:45 UTC with these arguments.
 
-Not checked: any step on the desktop itself.
+Not checked: any step on the desktop itself, and the account command in part B, which needs a key.
 
 ## Related Docs
 
