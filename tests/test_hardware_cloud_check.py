@@ -80,6 +80,10 @@ def frozen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Freeze:
     made = Freeze(tmp_path, HEADER.format(day="2026-12-29"))
     monkeypatch.chdir(made.repo)
     monkeypatch.setattr(hs, "serialize_configuration", lambda configuration: {})
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    _git(made.repo, "remote", "add", "origin", str(remote))
+    _git(made.repo, "push", "-q", "origin", "HEAD:refs/heads/calibration-data")
     return made
 
 
@@ -95,7 +99,7 @@ def test_a_good_freeze_and_account_pass_in_both_uses(
 
     assert check.main(frozen.arguments(), factory=factory) == 0
     out = capsys.readouterr().out
-    assert out.count("ok    ") == 7 and "0 failed" in out
+    assert out.count("ok    ") == 8 and "0 failed" in out
     assert check.main(frozen.arguments("--needed"), factory=factory) == 0
     assert capsys.readouterr().out.count("ok    ") == 3
 
@@ -185,3 +189,27 @@ def test_as_a_program_it_uses_the_checkout_it_is_started_in(tmp_path: Path) -> N
         text=True,
     )
     assert "the frozen checkout was read" in done.stderr
+
+
+def test_an_archive_that_cannot_be_fetched_or_is_old_is_reported(
+    frozen: Freeze,
+    properties: dict[str, Any],
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(check, "OLDEST_ARCHIVE", -check.OLDEST_ARCHIVE)
+    assert check.main(frozen.arguments(), factory=lambda **_: Service(properties)) == 1
+    assert "FAIL  archive: CheckError: the newest archive commit" in capsys.readouterr().out
+    _git(frozen.repo, "remote", "set-url", "origin", str(frozen.repo / "nowhere"))
+    assert check.main(frozen.arguments(), factory=lambda **_: Service(properties)) == 1
+    assert "FAIL  archive" in capsys.readouterr().out
+
+
+def test_an_unknown_usage_answer_shows_its_fields_and_not_their_values(
+    frozen: Freeze, properties: dict[str, Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    service = Service(properties)
+    service.usage = lambda: {"plan": "private-value"}  # type: ignore[method-assign]
+    assert check.main(frozen.arguments(), factory=lambda **_: service) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  QPU time" in out and "plan" in out and "private-value" not in out

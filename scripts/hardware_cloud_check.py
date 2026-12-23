@@ -6,7 +6,8 @@ the frozen commit's code. Two uses:
 - ``--needed``: the freeze guard, the declared first day, and that the device answers. A failure
   leaves the day free for the next request. Anything else would only cost mornings: the routine
   decides about a paused device or a refused option itself.
-- without it, everything an operator wants to know beforehand as well: the captures parse and are
+- without it, everything an operator wants to know beforehand as well: the archive can be fetched
+  and is fresh, the captures parse and are
   complete for the control qubits, IBM serves this account a past reading, and enough QPU time is
   left. The freeze is left out while there is none (no ``--frozen-at``).
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -26,15 +28,18 @@ import numpy as np
 from dotenv import dotenv_values
 
 from scripts.hardware_submit import (
+    ARCHIVE_REF,
     BACKEND,
     REP_DELAY_S,
     IbmDevice,
+    _fetch_archive,
     check_frozen,
     check_rep_delay,
     ibm_device,
 )
 from scripts.hardware_test_predictors import _live_record, load_controls
 
+OLDEST_ARCHIVE = timedelta(hours=26)
 NEEDED_S = 366  # 14 jobs at the design's 25 s ceiling, and about 16 s for the two T1 checks
 
 
@@ -71,6 +76,16 @@ class Checks:
         if declared != self._args.first_day:
             raise CheckError(f"declared {declared}, this run says {self._args.first_day}")
         return str(declared)
+
+    def archive(self) -> str:
+        """The fetch a real morning makes. Every rehearsal pins the archive and skips it."""
+        _fetch_archive(Path("."))
+        command = ["git", "log", "-1", "--format=%ct", ARCHIVE_REF]
+        done = subprocess.run(command, check=True, capture_output=True, text=True)
+        age = datetime.now(UTC) - datetime.fromtimestamp(int(done.stdout), UTC)
+        if age > OLDEST_ARCHIVE:
+            raise CheckError(f"the newest archive commit is {age} old")
+        return f"fetched, newest commit {age.total_seconds() / 3600:.1f} h old"
 
     @property
     def _connected(self) -> IbmDevice:
@@ -120,7 +135,8 @@ class Checks:
         usage = self._service.usage()
         left = usage.get("usage_remaining_seconds")
         if left is None:
-            raise CheckError(f"read this by eye, {NEEDED_S} s must be left: {usage}")
+            # The names only: this repository's logs are public.
+            raise CheckError(f"IBM's answer has no such field, only {sorted(usage)}")
         if left < NEEDED_S:
             raise CheckError(f"{left} s left, {NEEDED_S} needed")
         return f"{left} s left, {NEEDED_S} needed"
@@ -152,6 +168,7 @@ def main(argv: Sequence[str] | None = None, *, factory: Callable[..., Any] | Non
     todo += [("device", checks.device)]
     if not args.needed:
         todo += [
+            ("archive", checks.archive),
             ("repetition delay", checks.rep_delay),
             ("live capture", checks.live),
             ("past-time read", checks.past),

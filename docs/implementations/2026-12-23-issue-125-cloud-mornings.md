@@ -155,8 +155,9 @@ The key file for IBM is written outside every checkout and removed at the end; t
 
 ## Proposed amendment for the freeze, to replace the desktop text (the lead decides; not in force)
 
-> **The machine.** Every morning runs on a new GitHub-hosted Linux runner, with the frozen commit's code and the package versions listed in the freezing commit. A Cloudflare Worker asks for the run; a person may ask as well. The first
-> run to push the day's claim to `data/hardware-125` does the morning and any other run stops, so at most one job is submitted a day. A morning that fails after its claim is a failed day in amendment 18's sense and is not run again. Day 15,
+> **The machine.** Every morning runs on a new GitHub-hosted Linux runner. What builds, submits, scores and reports is the frozen commit's code, with the package versions listed in the freezing commit. The workflow and the wrapper that start it come
+> from `main` on that day; they decide nothing fixed here, and any change to them during the run is recorded with its date and reason. A Cloudflare Worker asks for the run; a person may ask as well. The first
+> run to push the day's claim to `data/hardware-125` does the morning and any other run stops, so the routine's submission step runs at most once a day. A morning that fails after its claim is a failed day in amendment 18's sense and is not run again. Day 15,
 > which submits nothing, may be repeated.
 >
 > **The sealed folder.** Besides what amendment 27 names, the data branch receives, each morning, the sealed folder in encrypted form. The key is a secret of the repository. It is not printed or used before day 15 except by the morning's own run. Anyone who can change
@@ -195,6 +196,9 @@ That run did not compare the scores with the run on one machine. The expected on
 **Package versions.** The run printed both environments. They are now `scripts/hardware_cloud_lock/` and every morning installs exactly that list or stops before its claim. A test found that the list lacked `pyarrow`, because the rehearsed commit is older
 than that requirement; it is added. The Python version is held to 3.12.16. **The locked install has not run on GitHub yet either.**
 
+**Added after a second review:** the operator's check fetches the archive as a real morning does, which no rehearsal does, and shows only the field names of an unexpected usage answer, because this repository's logs are public. The proposed amendment
+above said that everything is the frozen commit's code, and "one job a day", which days 1 and 14 with their `T1` job are not; both are corrected.
+
 ## What Changed
 
 | File | Change |
@@ -204,7 +208,7 @@ than that requirement; it is added. The Python version is held to 3.12.16. **The
 | `scripts/hardware_cloud_install.sh`, `scripts/hardware_cloud_lock/` | the two environments, every package pinned |
 | `.github/workflows/hardware-125.yml` | the morning and the check by request; the rehearsal on `rehearse-125/**` |
 | `cloudflare/h125-clock/` | the Worker, its tests, the lead's setup steps |
-| `tests/test_hardware_cloud.py`, `_check.py`, `_clock.py` | 50 tests |
+| `tests/test_hardware_cloud.py`, `_check.py`, `_clock.py` | 52 tests |
 | `docs/evidence/hardware-reading-vs-level/cloud-mornings-2026-12-23/` | GitHub's schedule history, both rehearsals, the planted faults |
 
 ## Mathematical / Statistical Details
