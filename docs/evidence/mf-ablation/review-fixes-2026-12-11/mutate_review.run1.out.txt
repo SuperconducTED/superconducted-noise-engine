@@ -1,0 +1,19 @@
+baseline: 38 passed in 26.76s
+mutant	prediction	outcome	matches	errors	failing tests
+C00 control: the module does not import	harness error (pytest exit 2)	harness error (pytest exit 2)	True	1	-
+R01 the collection catches no refusal	killed	killed	True	0	test_an_aborted_model_is_recorded_and_the_others_still_run
+R02 an aborted model's partial rows kept	killed	killed	True	0	test_an_aborted_model_is_recorded_and_the_others_still_run
+R03 the empty-noise guard dropped	killed	killed	True	0	test_an_install_with_no_noise_is_refused
+R04 the finiteness guard raises a plain ValueError	killed	killed	True	0	test_the_guards_raise_a_shape_row_abort
+R05 the non-finite-result guard raises a plain ValueError	killed	killed	True	0	test_a_non_finite_result_aborts_the_shape_row
+R06 identity within a tolerance	killed	killed	True	0	test_tanh_and_tanh_bell_are_one_model_on_the_committed_survey
+R07 identity across types	survived	survived	True	0	-
+R08 rank ignores the identical groups	killed	killed	True	0	test_identical_models_are_one_candidate
+R09 candidates in input order	killed	killed	True	0	test_identical_models_are_one_candidate, test_rank_in_density_matrix_mode_reports_the_margin_over_the_probe
+R10 the ratio is the bare margin	killed	killed	True	0	test_rank_in_density_matrix_mode_reports_the_margin_over_the_probe
+R11 coherence read in seconds	killed	killed	True	0	test_the_target_is_feature_target_fn_in_microseconds_at_the_median_sx_length
+R12 untracked files count as dirty	killed	killed	True	0	test_the_code_state_is_dirty_only_for_tracked_changes
+R13 the survey path with the system's separator	killed	killed	True	0	test_the_survey_is_recorded_by_posix_path_and_hash
+R14 the thread setting not read	killed	killed	True	0	test_the_thread_setting_is_recorded
+R15 an aborted model exits 0	survived	survived	True	0	-
+15 mutants and 1 control: 13 killed, 2 survived, 0 harness errors among the mutants; control harness error (pytest exit 2); 0 against the prediction

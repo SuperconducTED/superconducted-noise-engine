@@ -1,0 +1,48 @@
+# Tests before code (2026-12-11): the review fixes' tests, run against 5df782b5's scripts/mf_ablation.py (unchanged since 0936ff21)
+# PYTHONPATH=src;. python -m pytest tests/test_mf_ablation.py -q -rfE --tb=line -p no:cacheprovider -o addopts=
+# laptop, pinned environment (Python 3.12.10, pytest 9.0.3); pytest's temporary paths shown as <tmp>
+
+......................FFFFFFFFFFFFF...                                   [100%]
+================================== FAILURES ===================================
+E   AttributeError: 'Ranking' object has no attribute 'candidates'
+tests/test_mf_ablation.py:204: AttributeError: 'Ranking' object has no attribute 'candidates'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute 'ShapeRowAborted'
+tests/test_mf_ablation.py:223: AttributeError: module 'scripts.mf_ablation' has no attribute 'ShapeRowAborted'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute 'ShapeRowAborted'
+tests/test_mf_ablation.py:233: AttributeError: module 'scripts.mf_ablation' has no attribute 'ShapeRowAborted'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute 'ShapeRowAborted'
+tests/test_mf_ablation.py:247: AttributeError: module 'scripts.mf_ablation' has no attribute 'ShapeRowAborted'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute 'collect_shape_rows'
+tests/test_mf_ablation.py:280: AttributeError: module 'scripts.mf_ablation' has no attribute 'collect_shape_rows'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute 'collect_shape_rows'
+tests/test_mf_ablation.py:305: AttributeError: module 'scripts.mf_ablation' has no attribute 'collect_shape_rows'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute 'identical_models'
+tests/test_mf_ablation.py:325: AttributeError: module 'scripts.mf_ablation' has no attribute 'identical_models'
+E   AttributeError: 'Ranking' object has no attribute 'candidates'
+tests/test_mf_ablation.py:364: AttributeError: 'Ranking' object has no attribute 'candidates'
+E   TypeError: rank() got an unexpected keyword argument 'identical'
+tests/test_mf_ablation.py:374: TypeError: rank() got an unexpected keyword argument 'identical'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute 'snapshot_target_fn'. Did you mean: 'snapshot_target'?
+tests/test_mf_ablation.py:390: AttributeError: module 'scripts.mf_ablation' has no attribute 'snapshot_target_fn'. Did you mean: 'snapshot_target'?
+E   AttributeError: module 'scripts.mf_ablation' has no attribute '_code_state'
+tests/test_mf_ablation.py:412: AttributeError: module 'scripts.mf_ablation' has no attribute '_code_state'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute '_survey_record'
+tests/test_mf_ablation.py:424: AttributeError: module 'scripts.mf_ablation' has no attribute '_survey_record'
+E   AttributeError: module 'scripts.mf_ablation' has no attribute '_environment_record'
+tests/test_mf_ablation.py:433: AttributeError: module 'scripts.mf_ablation' has no attribute '_environment_record'
+=========================== short test summary info ===========================
+FAILED tests/test_mf_ablation.py::test_rank_uses_scope_matched_rows_and_requires_margin
+FAILED tests/test_mf_ablation.py::test_the_guards_raise_a_shape_row_abort - A...
+FAILED tests/test_mf_ablation.py::test_an_install_with_no_noise_is_refused - ...
+FAILED tests/test_mf_ablation.py::test_a_non_finite_result_aborts_the_shape_row
+FAILED tests/test_mf_ablation.py::test_an_aborted_model_is_recorded_and_the_others_still_run
+FAILED tests/test_mf_ablation.py::test_an_error_that_is_not_a_guard_still_stops_the_run
+FAILED tests/test_mf_ablation.py::test_tanh_and_tanh_bell_are_one_model_on_the_committed_survey
+FAILED tests/test_mf_ablation.py::test_rank_in_density_matrix_mode_reports_the_margin_over_the_probe
+FAILED tests/test_mf_ablation.py::test_identical_models_are_one_candidate - T...
+FAILED tests/test_mf_ablation.py::test_the_target_is_feature_target_fn_in_microseconds_at_the_median_sx_length
+FAILED tests/test_mf_ablation.py::test_the_code_state_is_dirty_only_for_tracked_changes
+FAILED tests/test_mf_ablation.py::test_the_survey_is_recorded_by_posix_path_and_hash
+FAILED tests/test_mf_ablation.py::test_the_thread_setting_is_recorded - Attri...
+13 failed, 25 passed in 27.73s
+exit=1

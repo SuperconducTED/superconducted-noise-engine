@@ -1,0 +1,33 @@
+# Gates (2026-12-11), at 08822651 (code d2319e5c), laptop, pinned environment
+$ ruff check .
+All checks passed!
+exit=0
+$ ruff format --check .
+152 files already formatted
+exit=0
+$ mypy --strict
+Success: no issues found in 52 source files
+exit=0
+$ python scripts/check_ids.py
+No duplicate or colliding ADR / NC identifiers.
+exit=0
+$ pytest tests/test_mf_ablation.py -q
+38 passed in 30.16s
+exit=0
+$ git diff --name-only 0936ff21 -- src
+$ git ls-files | grep -c '^.decision2-'
+0
+$ pytest tests -q   (alone on the laptop, nothing beside it)
+1477 passed in 282.44s (0:04:42)
+exit=0
+
+# Two full runs at 08822651, OMP_NUM_THREADS=1, archive b6c5cc031889fe859cc08e78c37c06cb9786ff89,
+# snapshot snapshots/2026-09/ibm_fez/20260902T045624000000Z.json, output outside the clone
+run c exit=0 106 s; run d exit=0 75 s
+results.tsv  sha256 99202ba366ed48a0... in both, and in both runs at 0936ff21
+floors.tsv   sha256 9a61f5a6643c52b2... in both, and in both runs at 0936ff21
+probe.tsv    sha256 8595ddea88549650... in both, and in both runs at 0936ff21
+manifest: code_dirty false; survey docs/evidence/feature-distribution/2026-09-08-3d1569d.tsv, sha256 efe9a8df13362420e4fff7e732bca49147da6c30ea7139a6868f8c0c2c56a65c;
+  omp_num_threads "1"; identical_models [[TanhMF, TanhBellMF]]; aborted_shapes {}
+ranking: winner GaussianMF; candidates GaussianMF, TriangularMF, TrapezoidalMF, IntervalGaussianMF, TanhMF = TanhBellMF, TanhSigmoidMF;
+  margin 1.0126784974198114e-06; margin_over_probe 0.0002911841545471348
