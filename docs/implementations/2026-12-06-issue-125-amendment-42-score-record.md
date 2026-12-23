@@ -266,7 +266,7 @@ it would be recorded. **For the merge:** the suite grows by 9 more items at this
 
 @BurakOztekin's review of `d2197cad` (2026-12-15): recording `control_file: null` does not say whether that day counts in
 the comparison, what the denominator is, or what is reported with no comparable day. He asked for the rule in the
-pre-registration and for the behaviour to be checked, before the freeze. Amendment 43 (PR #165, `mert/issue-125-amendment-43`,
+pre-registration and for the behaviour to be checked, before the freeze. Amendment 43 (PR #165, commit `4f833233`,
 the lead's decision of 2026-12-23) states it. Its part 1 is a rule for the count script owed before day 15. Its part 2 is
 code in this PR's file: A1 and A2 are each decided only on at least 10 days on which both of that condition's
 predictors have a usable row.
@@ -328,9 +328,9 @@ days (0.045 to 0.081, N2 at `1a220220`); the reasons are in amendment 43.
 | 3 | **Holds.** The control a usage error (pytest exit 4); F01 to F06 killed; F07 survived as an equivalent mutant; 0 against the prediction. |
 | 4 | **Holds.** `check_old_mutants.py`: 42, 16, 33 and 8 texts, each once; `mutate_a42.py`'s 13 and `mutate_cost.py`'s 6, each once. |
 | 5 | **Holds.** Only `scripts/hardware_submit.py` and `tests/test_hardware_submit.py`. |
-| 6 | **Not run, as planned.** |
+| 6 | **Not run, as planned.** `check_rehearsal.py` reads the A1 and A2 blocks' `passes` and pins none of their keys, so the new `days` key does not break it (read, not run). |
 | 7 | Holds at this commit. |
 
-**Still open.** Burak's re-review and his desktop reproduction at the new head. Part 1 of amendment 43 is not code here: it
+**Still open.** Bengisu's review of amendment 43's part 2, which changes the decision rule. Burak's re-review and his desktop reproduction at the new head. Part 1 of amendment 43 is not code here: it
 belongs to the count script owed before day 15's report. **For the merge:** the suite grows by 8 more items (NC-021,
 Rule 6).
