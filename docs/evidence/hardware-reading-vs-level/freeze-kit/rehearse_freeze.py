@@ -1,8 +1,9 @@
-"""Rehearse the freeze and the preflight on a throwaway merge. Never push what this makes.
+"""Rehearse the freeze and the cloud check on a throwaway merge. Never push what this makes.
 
     python <this file> --work <empty folder>
 
-Run from the root of a throwaway worktree whose HEAD merges #165, #169, #173 and this kit onto
+Run from the root of a throwaway worktree whose HEAD merges #165, #169, #173, the cloud branch and
+this kit onto
 ``main``, with ``PYTHONPATH=".;src"``. ``freeze.py`` must have run there and its result must be
 committed. IBM is a fake service built from an archived file; every case names what it expects.
 """
@@ -11,31 +12,19 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import importlib.util
 import io
 import json
-import shutil
 import subprocess
-import sys
 from collections.abc import Callable
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 from typing import Any
 
+from scripts import hardware_cloud_check as check
 from scripts import hardware_submit as hs
 
-KIT = Path(__file__).resolve().parent
 PREREG = Path("docs/roadmap/2026-10-24-issue-125-preregistration.md")
 TOKEN = "not-a-real-token-0123456789"
-
-
-def load(name: str) -> ModuleType:
-    spec = importlib.util.spec_from_file_location(name, KIT / f"{name}.py")
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def git(*args: str, cwd: Path | None = None) -> str:
@@ -52,7 +41,7 @@ def git(*args: str, cwd: Path | None = None) -> str:
 
 
 class Service:
-    """What the preflight may call. Anything else, a submit above all, raises AttributeError."""
+    """What the check may call. Anything else, a submit above all, raises AttributeError."""
 
     def __init__(
         self, document: dict[str, Any], *, remaining: int = 600, past: bool = True
@@ -86,7 +75,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, required=True)
     work: Path = parser.parse_args().work
-    preflight = load("preflight")
     hs.serialize_configuration = lambda configuration: {}  # the fake has no full one
     head = git("rev-parse", "HEAD")
     controls = next(
@@ -95,41 +83,27 @@ def main() -> int:
     frozen = json.loads(controls.read_text(encoding="utf-8"))
     digest = hs.load_controls(controls, backend="ibm_fez")[1]
     text = PREREG.read_text(encoding="utf-8")
-    first = str(preflight.header_values(text))
+    first = str(check.declared_first_day(text))
     newest = git("ls-tree", "-r", "--name-only", frozen["ref_sha"], "snapshots").splitlines()
     path = max(p for p in newest if "/ibm_fez/" in p)
     document = json.loads(git("show", f"{frozen['ref_sha']}:{path}"))
 
-    bare, jobs = work / "data.git", work / "jobs"
-    git("init", "-q", "--bare", str(bare))
-    git("init", "-q", "-b", "data/hardware-125", str(jobs))
-    for key, value in (("user.name", "mock"), ("user.email", "mock@localhost")):
-        git("config", key, value, cwd=jobs)
-    git("commit", "-q", "--allow-empty", "-m", "empty", cwd=jobs)
-    git("remote", "add", "origin", bare.as_uri(), cwd=jobs)
-    git("push", "-q", "-u", "origin", "data/hardware-125", cwd=jobs)
     env_file = work / "env"
     env_file.write_text(f"IBM_QUANTUM_TOKEN={TOKEN}\n", encoding="utf-8")
-    shim = work / "t1.cmd"
-    shim.write_text("@echo 0.14.2\n", encoding="utf-8")
-
     base = {
         "--first-day": first,
-        "--jobs-dir": str(jobs),
         "--controls": controls.as_posix(),
         "--frozen-at": head,
         "--prereg": PREREG.as_posix(),
-        "--t1-python": str(shim),
-        "--sealed-dir": str(work / "sealed"),
         "--env-file": str(env_file),
     }
 
     def run(factory: Callable[..., Any], **changed: str) -> tuple[int, str]:
         values = {**base, **{f"--{k.replace('_', '-')}": v for k, v in changed.items()}}
-        argv = [x for pair in values.items() for x in pair] + ["--commit-data", "--push-data"]
+        argv = [x for pair in values.items() for x in pair]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = preflight.main(argv, factory=factory)
+            code = check.main(argv, factory=factory)
         return code, out.getvalue()
 
     results: list[tuple[str, bool]] = []
@@ -151,7 +125,7 @@ def main() -> int:
 
     expect("an account that refuses fails, token hidden", 1, run(refused), "[token]")
     low = Service(document, remaining=300)
-    expect("too little QPU time fails", 1, run(lambda **_: low), "300 s of QPU time left")
+    expect("too little QPU time fails", 1, run(lambda **_: low), "300 s left")
     silent = Service(document, past=False)
     expect("no past-time read fails", 1, run(lambda **_: silent), "returned nothing")
     both = run(lambda **_: Service(document, remaining=300, past=False))
@@ -159,16 +133,13 @@ def main() -> int:
     results.append(("and both are reported", "FAIL  QPU time" in both[1] and "2 failed" in both[1]))
     ok = lambda **_: Service(document)  # noqa: E731
     expect("a short commit fails", 1, run(ok, frozen_at=head[:8]), "40-character")
-    expect("another first day fails", 1, run(ok, first_day="2027-02-01"), "the pre-registration")
+    expect("another first day fails", 1, run(ok, first_day="2027-02-01"), "declared")
     dry = "docs/evidence/hardware-reading-vs-level/dry-run-2026-11-05/controls.json"
     expect("other controls fail", 1, run(ok, controls=dry), "is not the frozen")
     stray = Path("stray.txt")
     stray.write_text("x", encoding="utf-8")
     expect("an untracked file fails", 1, run(ok), "not clean")
     stray.unlink()
-    (jobs / "left.txt").write_text("x", encoding="utf-8")
-    expect("a jobs folder in use fails", 1, run(ok), "is not clean")
-    (jobs / "left.txt").unlink()
 
     # The hash beside a header that still says DRAFT: the code's guard accepts it, the header check
     # does not. The unfrozen draft has no hash, and the guard refuses it.
@@ -192,13 +163,12 @@ def main() -> int:
         verdict = "accepts" if guard_accepts else "refuses"
         results.append((f"{name}: check_frozen {verdict}", accepted is guard_accepts))
         try:
-            preflight.header_values(body)
+            check.declared_first_day(body)
             header_ok = True
-        except preflight.CheckError:
+        except check.CheckError:
             header_ok = False
         results.append((f"{name}: the header check refuses", not header_ok))
 
-    shutil.rmtree(work / "sealed", ignore_errors=True)
     for name, good in results:
         print(f"{'held  ' if good else 'BROKEN'} {name}")
     broken = sum(not good for _, good in results)

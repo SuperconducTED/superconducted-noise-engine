@@ -1,9 +1,9 @@
 """Turn the draft pre-registration of #125 into the frozen text. Commits nothing.
 
     python <this file> --first-day 2026-12-29 --merge-165 <sha> --merge-169 <sha> --merge-173 <sha> \\
-        --machine "<which machine>" --machine-agreed <date> --fallback-account "<whose>" --decided <date>
+        --merge-cloud <sha> --fallback-account "<whose>" --decided <date>
 
-Run from the clone's root with ``PYTHONPATH=".;src"``, on a branch from ``main`` that holds the three
+Run from the clone's root with ``PYTHONPATH=".;src"``, on a branch from ``main`` that holds the four
 merges, on a clean tree, after ``git fetch origin``.
 
 The freezing instant is a rule and not a choice: 09:00 UTC on the day before the first day. The
@@ -17,6 +17,7 @@ the two, delete the ``freeze-<date>`` folder it made and run it again: the rule 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -29,6 +30,7 @@ from scripts.hardware_submit import N_JOBS
 PREREG = Path("docs/roadmap/2026-10-24-issue-125-preregistration.md")
 EVIDENCE = Path("docs/evidence/hardware-reading-vs-level")
 ARCHIVE = "refs/remotes/origin/calibration-data"
+LOCKS = Path("scripts/hardware_cloud_lock")
 PR_142_MERGE = "413786ef"
 DRAFT_STATUS = """**Status**: **DRAFT, not frozen. Nothing
 here is in force.** The commit that freezes it changes this line to "Frozen at `<commit>`" and is
@@ -89,10 +91,19 @@ def frozen_text(text: str, values: dict[str, str]) -> str:
 
 Appended by the freezing commit, before any QPU job. No decision rule, threshold or null value changes.
 
-44. **The machine.** The 14 mornings run on {machine}, natively on Windows (the lead's decision, {decided};
-    agreed by its owner on {agreed}). Where amendment 18 says "the laptop", it now means this machine, under the same
-    conditions: on mains, logged in, awake every night. Heavy applications are closed the evening before, and nothing
-    else runs on it from 06:30 until the morning's routine has ended. A morning it loses is a missed or failed day under amendment 18.
+44. **The machine and the sealed folder** (the lead's decision, {decided}). Every morning runs on a new GitHub-hosted
+    Linux runner, where amendment 18 says "the laptop". What builds, submits, scores and reports is this commit's code,
+    with the package versions this commit lists. The workflow and the wrapper that start it come from `main` on that day;
+    they decide nothing fixed here, and any change to them during the run is recorded with its date and reason. A
+    Cloudflare Worker asks for the run, and a person may ask as well. The first run to push the day's claim to
+    `data/hardware-125` does the morning and any other run stops, so the routine's submission step runs at most once a
+    day. A morning that fails after its claim is a failed day in amendment 18's sense and is not run again. Day 15, which
+    submits nothing, may be repeated.
+
+    Besides what amendment 27 names, the data branch receives, each morning, the sealed folder in encrypted form. The
+    key is a secret of the repository, and before day 15 only the morning's own run uses it. Anyone who can change the
+    repository's workflows could read it, so until day 15 the seal rests on the team's agreement as well as on the
+    encryption.
 45. **Rows of section 2 still marked open.** "Bootstrap unit" (amendment 8, "proposed, not frozen"): the decision rule
     uses amendment 25's batch means, and blocks of 3 days stay as the sensitivity it names. "Band in Arm B" (amendment
     4) and "Decision rule", both "under Bengisu's review": @bengisucvd approved sections 3.11 and 3.12 as they stood at
@@ -108,8 +119,9 @@ Appended by the freezing commit, before any QPU job. No decision rule, threshold
 | Submission, daily routine, schedule | PR #169's merge, `{pr169}` |
 | The operator's look-up (amendment 41) | PR #173's merge, `{pr173}` |
 | `rep_delay`, `init_qubits`, options (amendments 7, 16, 17) | 500 µs, on; dynamical decoupling and twirling off; classified measurement |
-| `T1` check environment (amendment 7) | the pinned requirements plus `qiskit-experiments==0.14.2`, `asteval==1.0.10`, `lmfit==1.3.4`, `pandas==3.1.1`, `uncertainties==3.2.3` |
-| Submitting account | the lead's |
+| Workflow, wrapper and clock, as first used | the cloud PR's merge, `{prcloud}` |
+| Package versions, main and `T1` check | `{lock_main}`, SHA-256 `{lock_main_sha}`; `{lock_t1}`, SHA-256 `{lock_t1_sha}` |
+| Submitting account | the lead's, held as the repository's secret |
 | Fallback account, before job 2 | {fallback}; only if the lead's cannot submit, under its own key, the first day of use written in the log |
 
 """
@@ -120,10 +132,10 @@ Appended; the tables above are not edited.
 | Item | State |
 | --- | --- |
 | Pre-registration, day floor and look-up (PRs #165, #169, #173) | merged: `{pr165}`, `{pr169}`, `{pr173}` |
-| The machine; the fallback account | named in section 3.19, decided by the lead on {decided} |
+| The machine; the fallback account | named in section 3.19 |
 | The controls at the freezing ref (proposal D, amendment 37's test) | run by this commit |
 | Amendment 40's count after day 15 | not needed for the freeze; due before day 15's report |
-| The token, the data branch, the scheduled task | set up on the machine after this commit, then checked by `freeze-kit/preflight.py` |
+| The key, the data branch, the account's QPU time | checked on the runner after this commit, by the workflow's `check` mode |
 
 """
     text = replace_once(text, DRAFT_STATUS, status)
@@ -141,8 +153,7 @@ def main(argv: Sequence[str] | None = None, *, now: datetime | None = None) -> i
     parser.add_argument("--first-day", type=date.fromisoformat, required=True)
     for number in (165, 169, 173):
         parser.add_argument(f"--merge-{number}", required=True)
-    parser.add_argument("--machine", required=True)
-    parser.add_argument("--machine-agreed", type=date.fromisoformat, required=True)
+    parser.add_argument("--merge-cloud", required=True)
     parser.add_argument("--fallback-account", required=True)
     parser.add_argument("--decided", type=date.fromisoformat, required=True)
     args = parser.parse_args(argv)
@@ -150,8 +161,8 @@ def main(argv: Sequence[str] | None = None, *, now: datetime | None = None) -> i
     at = datetime.combine(args.first_day - timedelta(days=1), time(9), tzinfo=UTC)
     out = EVIDENCE / f"freeze-{at:%Y-%m-%d}"
     try:
-        if not args.machine.strip() or not args.fallback_account.strip():
-            raise NotReadyError("the machine and the fallback account must be named")
+        if not args.fallback_account.strip():
+            raise NotReadyError("the fallback account must be named")
         if now < at:
             raise NotReadyError(f"the freezing instant is {at.isoformat()}, and it is {now}")
         if now >= at + timedelta(hours=18, minutes=45):
@@ -167,8 +178,15 @@ def main(argv: Sequence[str] | None = None, *, now: datetime | None = None) -> i
             "PR #165": args.merge_165,
             "PR #169": args.merge_169,
             "PR #173": args.merge_173,
+            "the cloud PR": args.merge_cloud,
         }
         full = check_code(merges)
+        locks = {}
+        for name, file in (("lock_main", "venv.txt"), ("lock_t1", "venv-t1.txt")):
+            if not (LOCKS / file).is_file():
+                raise NotReadyError(f"{LOCKS / file} is missing")
+            locks[name] = (LOCKS / file).as_posix()
+            locks[f"{name}_sha"] = hashlib.sha256((LOCKS / file).read_bytes()).hexdigest()
         ref = git("rev-list", "-1", "--first-parent", f"--before={at.isoformat()}", ARCHIVE)
         text = PREREG.read_text(encoding="utf-8")
         for taken in ("### 3.19 ", "\n44. ", "\n45. ", "### 6.9 "):
@@ -177,7 +195,15 @@ def main(argv: Sequence[str] | None = None, *, now: datetime | None = None) -> i
         for needed in (DRAFT_STATUS, HEADER_END):
             replace_once(text, needed, needed)
         command = ["--mode", "controls", "--ref", ref, "--at", at.isoformat(), "--out", str(out)]
-        if predictors.main(command) != 0:
+        try:
+            code = predictors.main(command)
+        except subprocess.CalledProcessError as exc:
+            said = exc.stderr or b""
+            said = said if isinstance(said, str) else said.decode("utf-8", "replace")
+            raise NotReadyError(
+                f"the controls run died in {exc.cmd}, exit {exc.returncode}: {said.strip()}"
+            ) from exc
+        if code != 0:
             raise NotReadyError("the controls run failed")
         path = out / "controls.json"
         controls, digest = predictors.load_controls(path, backend="ibm_fez")
@@ -191,8 +217,6 @@ def main(argv: Sequence[str] | None = None, *, now: datetime | None = None) -> i
                 "today": f"{now:%Y-%m-%d}",
                 "controls_sha": digest,
                 "controls_path": path.as_posix(),
-                "machine": args.machine,
-                "agreed": f"{args.machine_agreed}",
                 "decided": f"{args.decided}",
                 "fallback": args.fallback_account,
                 "at": at.isoformat(),
@@ -204,6 +228,8 @@ def main(argv: Sequence[str] | None = None, *, now: datetime | None = None) -> i
                 "pr165": full["PR #165"],
                 "pr169": full["PR #169"],
                 "pr173": full["PR #173"],
+                "prcloud": full["the cloud PR"],
+                **locks,
             },
         )
         PREREG.write_text(frozen, encoding="utf-8", newline="\n")
