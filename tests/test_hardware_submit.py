@@ -1431,6 +1431,27 @@ def test_the_score_records_the_archive_commit_and_the_control_file_it_read(
     }
 
 
+def test_a_day_scored_without_a_control_file_counts_for_a1_and_not_for_a2(
+    tmp_path: Path,
+    controls_file: Path,
+    live_doc: dict[str, Any],
+    archive_docs: list[tuple[str, dict[str, Any]]],
+    props: dict[str, Any],
+) -> None:
+    """Amendment 43 end to end: a null control file, scored, then read by the report."""
+    device = ScriptedDevice(live_doc)
+    job_dir = _build(tmp_path, controls_file, device, archive_docs)
+    only_after = [("snapshots/after.json", _state_at(props, 43, T_EXECUTE + timedelta(minutes=5)))]
+    assert _score(job_dir, device, only_after) == 0
+    day = date.fromisoformat(job_dir.name)
+    out = hs.run_report(job_dir.parent, first_day=day, today=day)["arm_a"]
+    assert out["completed_days"] == 1
+    assert out["A2_level_beats_reading_at_execution"]["rows"] == 0
+    assert out["A1_level_beats_reading"]["rows"] > 0
+    assert out["A1_level_beats_reading"]["days"] == 1
+    assert out["A2_level_beats_reading_at_execution"]["days"] == 0
+
+
 def test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null(
     tmp_path: Path,
     controls_file: Path,
@@ -2298,6 +2319,68 @@ def test_s1_needs_ten_completed_days(tmp_path: Path, days: int, decides: bool) -
     out = _report(tmp_path, 14)
     assert out["arm_a"]["completed_days"] == days
     assert (out["s1"]["row"] != "too few completed days") is decides
+
+
+# Amendment 43: A1 and A2 are each decided on at least 10 days that hold their own comparison.
+
+
+@pytest.mark.parametrize(
+    ("missing", "days", "decides"), [(4, 10, True), (5, 9, False), (11, 3, False)]
+)
+@pytest.mark.parametrize(
+    ("column", "short", "other"),
+    [
+        (
+            "abs_err_reading_at_execution",
+            "A2_level_beats_reading_at_execution",
+            "A1_level_beats_reading",
+        ),
+        ("abs_err_reading", "A1_level_beats_reading", "A2_level_beats_reading_at_execution"),
+    ],
+)
+def test_a_condition_needs_ten_days_of_its_own_comparison(
+    tmp_path: Path,
+    column: str,
+    short: str,
+    other: str,
+    missing: int,
+    days: int,
+    decides: bool,
+) -> None:
+    """The day keeps its other rows, so it stays completed and the other condition still decides."""
+    gone = {0, 1, 2, 3, 4} if missing == 5 else {0, 1, 2, 3}
+    if missing == 11:  # one day left in each of three batches, so the batch rule alone decides
+        gone = set(range(14)) - {3, 7, 10}
+    for i in range(14):
+        day = _strong_day(i, 0.01 * (i % 3))
+        if i in gone:
+            for row in day:
+                row[column] = math.nan
+        _scored_day(tmp_path, _day(i), day)
+    out = _report(tmp_path, 14)
+    condition = out["arm_a"][short]
+    assert condition["batch_means"]["inconclusive"] is False
+    assert condition["inconclusive"] is not decides
+    if not decides:
+        assert condition["passes"] is False
+    assert (out["s1"]["row"] != "too few completed days") is decides
+    assert out["arm_a"][other]["passes"] is True
+    assert out["arm_a"]["completed_days"] == 14
+    assert condition["days"] == days
+    assert out["arm_a"][other]["days"] == 14
+
+
+def test_one_usable_row_keeps_a_day_in_its_condition(tmp_path: Path) -> None:
+    """A control missing for some qubits costs their rows, not the day."""
+    for i in range(14):
+        day = _strong_day(i, 0.01 * (i % 3))
+        for row in day[1:8]:
+            row["abs_err_reading_at_execution"] = math.nan
+        _scored_day(tmp_path, _day(i), day)
+    a2 = _report(tmp_path, 14)["arm_a"]["A2_level_beats_reading_at_execution"]
+    assert a2["inconclusive"] is False
+    assert a2["rows"] == 14
+    assert a2["days"] == 14
 
 
 def test_the_report_flips_d_so_negative_favours_level(tmp_path: Path) -> None:

@@ -1,0 +1,367 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.7.0
+rootdir: C:\Users\senso\Desktop\SuperconducTED\SuperconducTED-noise-engine
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, cov-7.1.0
+collected 10 items
+
+tests\test_hardware_submit.py FFFFFFFF..                                 [100%]
+
+================================== FAILURES ===================================
+_ test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading_at_execution-A2_level_beats_reading_at_execution-A1_level_beats_reading-4-10-True] _
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_condition_needs_ten_day0')
+column = 'abs_err_reading_at_execution'
+short = 'A2_level_beats_reading_at_execution', other = 'A1_level_beats_reading'
+missing = 4, days = 10, decides = True
+
+    @pytest.mark.parametrize(
+        ("missing", "days", "decides"), [(4, 10, True), (5, 9, False), (11, 3, False)]
+    )
+    @pytest.mark.parametrize(
+        ("column", "short", "other"),
+        [
+            (
+                "abs_err_reading_at_execution",
+                "A2_level_beats_reading_at_execution",
+                "A1_level_beats_reading",
+            ),
+            ("abs_err_reading", "A1_level_beats_reading", "A2_level_beats_reading_at_execution"),
+        ],
+    )
+    def test_a_condition_needs_ten_days_of_its_own_comparison(
+        tmp_path: Path,
+        column: str,
+        short: str,
+        other: str,
+        missing: int,
+        days: int,
+        decides: bool,
+    ) -> None:
+        """The day keeps its other rows, so it stays completed and the other condition still decides."""
+        gone = {0, 1, 2, 3, 4} if missing == 5 else {0, 1, 2, 3}
+        if missing == 11:  # one day left in each of three batches, so the batch rule alone decides
+            gone = set(range(14)) - {3, 7, 10}
+        for i in range(14):
+            day = _strong_day(i, 0.01 * (i % 3))
+            if i in gone:
+                for row in day:
+                    row[column] = math.nan
+            _scored_day(tmp_path, _day(i), day)
+        out = _report(tmp_path, 14)
+        condition = out["arm_a"][short]
+        assert condition["batch_means"]["inconclusive"] is False
+        assert condition["inconclusive"] is not decides
+        if not decides:
+            assert condition["passes"] is False
+        assert (out["s1"]["row"] != "too few completed days") is decides
+        assert out["arm_a"][other]["passes"] is True
+        assert out["arm_a"]["completed_days"] == 14
+>       assert condition["days"] == days
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: 'days'
+
+tests\test_hardware_submit.py:2369: KeyError
+_ test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading_at_execution-A2_level_beats_reading_at_execution-A1_level_beats_reading-5-9-False] _
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_condition_needs_ten_day1')
+column = 'abs_err_reading_at_execution'
+short = 'A2_level_beats_reading_at_execution', other = 'A1_level_beats_reading'
+missing = 5, days = 9, decides = False
+
+    @pytest.mark.parametrize(
+        ("missing", "days", "decides"), [(4, 10, True), (5, 9, False), (11, 3, False)]
+    )
+    @pytest.mark.parametrize(
+        ("column", "short", "other"),
+        [
+            (
+                "abs_err_reading_at_execution",
+                "A2_level_beats_reading_at_execution",
+                "A1_level_beats_reading",
+            ),
+            ("abs_err_reading", "A1_level_beats_reading", "A2_level_beats_reading_at_execution"),
+        ],
+    )
+    def test_a_condition_needs_ten_days_of_its_own_comparison(
+        tmp_path: Path,
+        column: str,
+        short: str,
+        other: str,
+        missing: int,
+        days: int,
+        decides: bool,
+    ) -> None:
+        """The day keeps its other rows, so it stays completed and the other condition still decides."""
+        gone = {0, 1, 2, 3, 4} if missing == 5 else {0, 1, 2, 3}
+        if missing == 11:  # one day left in each of three batches, so the batch rule alone decides
+            gone = set(range(14)) - {3, 7, 10}
+        for i in range(14):
+            day = _strong_day(i, 0.01 * (i % 3))
+            if i in gone:
+                for row in day:
+                    row[column] = math.nan
+            _scored_day(tmp_path, _day(i), day)
+        out = _report(tmp_path, 14)
+        condition = out["arm_a"][short]
+        assert condition["batch_means"]["inconclusive"] is False
+>       assert condition["inconclusive"] is not decides
+E       assert False is not False
+
+tests\test_hardware_submit.py:2363: AssertionError
+_ test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading_at_execution-A2_level_beats_reading_at_execution-A1_level_beats_reading-11-3-False] _
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_condition_needs_ten_day2')
+column = 'abs_err_reading_at_execution'
+short = 'A2_level_beats_reading_at_execution', other = 'A1_level_beats_reading'
+missing = 11, days = 3, decides = False
+
+    @pytest.mark.parametrize(
+        ("missing", "days", "decides"), [(4, 10, True), (5, 9, False), (11, 3, False)]
+    )
+    @pytest.mark.parametrize(
+        ("column", "short", "other"),
+        [
+            (
+                "abs_err_reading_at_execution",
+                "A2_level_beats_reading_at_execution",
+                "A1_level_beats_reading",
+            ),
+            ("abs_err_reading", "A1_level_beats_reading", "A2_level_beats_reading_at_execution"),
+        ],
+    )
+    def test_a_condition_needs_ten_days_of_its_own_comparison(
+        tmp_path: Path,
+        column: str,
+        short: str,
+        other: str,
+        missing: int,
+        days: int,
+        decides: bool,
+    ) -> None:
+        """The day keeps its other rows, so it stays completed and the other condition still decides."""
+        gone = {0, 1, 2, 3, 4} if missing == 5 else {0, 1, 2, 3}
+        if missing == 11:  # one day left in each of three batches, so the batch rule alone decides
+            gone = set(range(14)) - {3, 7, 10}
+        for i in range(14):
+            day = _strong_day(i, 0.01 * (i % 3))
+            if i in gone:
+                for row in day:
+                    row[column] = math.nan
+            _scored_day(tmp_path, _day(i), day)
+        out = _report(tmp_path, 14)
+        condition = out["arm_a"][short]
+        assert condition["batch_means"]["inconclusive"] is False
+>       assert condition["inconclusive"] is not decides
+E       assert False is not False
+
+tests\test_hardware_submit.py:2363: AssertionError
+_ test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading-A1_level_beats_reading-A2_level_beats_reading_at_execution-4-10-True] _
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_condition_needs_ten_day3')
+column = 'abs_err_reading', short = 'A1_level_beats_reading'
+other = 'A2_level_beats_reading_at_execution', missing = 4, days = 10
+decides = True
+
+    @pytest.mark.parametrize(
+        ("missing", "days", "decides"), [(4, 10, True), (5, 9, False), (11, 3, False)]
+    )
+    @pytest.mark.parametrize(
+        ("column", "short", "other"),
+        [
+            (
+                "abs_err_reading_at_execution",
+                "A2_level_beats_reading_at_execution",
+                "A1_level_beats_reading",
+            ),
+            ("abs_err_reading", "A1_level_beats_reading", "A2_level_beats_reading_at_execution"),
+        ],
+    )
+    def test_a_condition_needs_ten_days_of_its_own_comparison(
+        tmp_path: Path,
+        column: str,
+        short: str,
+        other: str,
+        missing: int,
+        days: int,
+        decides: bool,
+    ) -> None:
+        """The day keeps its other rows, so it stays completed and the other condition still decides."""
+        gone = {0, 1, 2, 3, 4} if missing == 5 else {0, 1, 2, 3}
+        if missing == 11:  # one day left in each of three batches, so the batch rule alone decides
+            gone = set(range(14)) - {3, 7, 10}
+        for i in range(14):
+            day = _strong_day(i, 0.01 * (i % 3))
+            if i in gone:
+                for row in day:
+                    row[column] = math.nan
+            _scored_day(tmp_path, _day(i), day)
+        out = _report(tmp_path, 14)
+        condition = out["arm_a"][short]
+        assert condition["batch_means"]["inconclusive"] is False
+        assert condition["inconclusive"] is not decides
+        if not decides:
+            assert condition["passes"] is False
+        assert (out["s1"]["row"] != "too few completed days") is decides
+        assert out["arm_a"][other]["passes"] is True
+        assert out["arm_a"]["completed_days"] == 14
+>       assert condition["days"] == days
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: 'days'
+
+tests\test_hardware_submit.py:2369: KeyError
+_ test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading-A1_level_beats_reading-A2_level_beats_reading_at_execution-5-9-False] _
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_condition_needs_ten_day4')
+column = 'abs_err_reading', short = 'A1_level_beats_reading'
+other = 'A2_level_beats_reading_at_execution', missing = 5, days = 9
+decides = False
+
+    @pytest.mark.parametrize(
+        ("missing", "days", "decides"), [(4, 10, True), (5, 9, False), (11, 3, False)]
+    )
+    @pytest.mark.parametrize(
+        ("column", "short", "other"),
+        [
+            (
+                "abs_err_reading_at_execution",
+                "A2_level_beats_reading_at_execution",
+                "A1_level_beats_reading",
+            ),
+            ("abs_err_reading", "A1_level_beats_reading", "A2_level_beats_reading_at_execution"),
+        ],
+    )
+    def test_a_condition_needs_ten_days_of_its_own_comparison(
+        tmp_path: Path,
+        column: str,
+        short: str,
+        other: str,
+        missing: int,
+        days: int,
+        decides: bool,
+    ) -> None:
+        """The day keeps its other rows, so it stays completed and the other condition still decides."""
+        gone = {0, 1, 2, 3, 4} if missing == 5 else {0, 1, 2, 3}
+        if missing == 11:  # one day left in each of three batches, so the batch rule alone decides
+            gone = set(range(14)) - {3, 7, 10}
+        for i in range(14):
+            day = _strong_day(i, 0.01 * (i % 3))
+            if i in gone:
+                for row in day:
+                    row[column] = math.nan
+            _scored_day(tmp_path, _day(i), day)
+        out = _report(tmp_path, 14)
+        condition = out["arm_a"][short]
+        assert condition["batch_means"]["inconclusive"] is False
+>       assert condition["inconclusive"] is not decides
+E       assert False is not False
+
+tests\test_hardware_submit.py:2363: AssertionError
+_ test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading-A1_level_beats_reading-A2_level_beats_reading_at_execution-11-3-False] _
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_condition_needs_ten_day5')
+column = 'abs_err_reading', short = 'A1_level_beats_reading'
+other = 'A2_level_beats_reading_at_execution', missing = 11, days = 3
+decides = False
+
+    @pytest.mark.parametrize(
+        ("missing", "days", "decides"), [(4, 10, True), (5, 9, False), (11, 3, False)]
+    )
+    @pytest.mark.parametrize(
+        ("column", "short", "other"),
+        [
+            (
+                "abs_err_reading_at_execution",
+                "A2_level_beats_reading_at_execution",
+                "A1_level_beats_reading",
+            ),
+            ("abs_err_reading", "A1_level_beats_reading", "A2_level_beats_reading_at_execution"),
+        ],
+    )
+    def test_a_condition_needs_ten_days_of_its_own_comparison(
+        tmp_path: Path,
+        column: str,
+        short: str,
+        other: str,
+        missing: int,
+        days: int,
+        decides: bool,
+    ) -> None:
+        """The day keeps its other rows, so it stays completed and the other condition still decides."""
+        gone = {0, 1, 2, 3, 4} if missing == 5 else {0, 1, 2, 3}
+        if missing == 11:  # one day left in each of three batches, so the batch rule alone decides
+            gone = set(range(14)) - {3, 7, 10}
+        for i in range(14):
+            day = _strong_day(i, 0.01 * (i % 3))
+            if i in gone:
+                for row in day:
+                    row[column] = math.nan
+            _scored_day(tmp_path, _day(i), day)
+        out = _report(tmp_path, 14)
+        condition = out["arm_a"][short]
+        assert condition["batch_means"]["inconclusive"] is False
+>       assert condition["inconclusive"] is not decides
+E       assert False is not False
+
+tests\test_hardware_submit.py:2363: AssertionError
+______________ test_one_usable_row_keeps_a_day_in_its_condition _______________
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_one_usable_row_keeps_a_da0')
+
+    def test_one_usable_row_keeps_a_day_in_its_condition(tmp_path: Path) -> None:
+        """A control missing for some qubits costs their rows, not the day."""
+        for i in range(14):
+            day = _strong_day(i, 0.01 * (i % 3))
+            for row in day[1:8]:
+                row["abs_err_reading_at_execution"] = math.nan
+            _scored_day(tmp_path, _day(i), day)
+        a2 = _report(tmp_path, 14)["arm_a"]["A2_level_beats_reading_at_execution"]
+        assert a2["inconclusive"] is False
+        assert a2["rows"] == 14
+>       assert a2["days"] == 14
+               ^^^^^^^^^^
+E       KeyError: 'days'
+
+tests\test_hardware_submit.py:2383: KeyError
+____ test_a_day_scored_without_a_control_file_counts_for_a1_and_not_for_a2 ____
+
+tmp_path = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_day_scored_without_a_co0')
+controls_file = WindowsPath('C:/Users/senso/AppData/Local/Temp/pytest-of-senso/pytest-847/test_a_day_scored_without_a_co0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_a_day_scored_without_a_control_file_counts_for_a1_and_not_for_a2(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        """Amendment 43 end to end: a null control file, scored, then read by the report."""
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        only_after = [("snapshots/after.json", _state_at(props, 43, T_EXECUTE + timedelta(minutes=5)))]
+        assert _score(job_dir, device, only_after) == 0
+        day = date.fromisoformat(job_dir.name)
+        out = hs.run_report(job_dir.parent, first_day=day, today=day)["arm_a"]
+        assert out["completed_days"] == 1
+        assert out["A2_level_beats_reading_at_execution"]["rows"] == 0
+        assert out["A1_level_beats_reading"]["rows"] > 0
+>       assert out["A1_level_beats_reading"]["days"] == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'days'
+
+tests\test_hardware_submit.py:1451: KeyError
+---------------------------- Captured stdout call -----------------------------
+{"status": "scored", "job_id": "scripted-job", "job_number": 2, "t_s": "2026-10-23T03:50:00+00:00", "t_execute": "2026-10-23T05:50:00+00:00", "queue_seconds": 7200.0, "quantum_seconds": 12.5, "rows": {"arm_a": 84, "arm_b_layouts": 6}, "archive_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "control_file": null}
+=========================== short test summary info ===========================
+FAILED tests/test_hardware_submit.py::test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading_at_execution-A2_level_beats_reading_at_execution-A1_level_beats_reading-4-10-True]
+FAILED tests/test_hardware_submit.py::test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading_at_execution-A2_level_beats_reading_at_execution-A1_level_beats_reading-5-9-False]
+FAILED tests/test_hardware_submit.py::test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading_at_execution-A2_level_beats_reading_at_execution-A1_level_beats_reading-11-3-False]
+FAILED tests/test_hardware_submit.py::test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading-A1_level_beats_reading-A2_level_beats_reading_at_execution-4-10-True]
+FAILED tests/test_hardware_submit.py::test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading-A1_level_beats_reading-A2_level_beats_reading_at_execution-5-9-False]
+FAILED tests/test_hardware_submit.py::test_a_condition_needs_ten_days_of_its_own_comparison[abs_err_reading-A1_level_beats_reading-A2_level_beats_reading_at_execution-11-3-False]
+FAILED tests/test_hardware_submit.py::test_one_usable_row_keeps_a_day_in_its_condition
+FAILED tests/test_hardware_submit.py::test_a_day_scored_without_a_control_file_counts_for_a1_and_not_for_a2
+======================== 8 failed, 2 passed in 33.87s =========================
