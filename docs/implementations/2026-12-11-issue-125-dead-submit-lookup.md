@@ -23,7 +23,9 @@ have duplicates** (section "No duplicates" below).
 
 ## Plan
 
-Branch `mert/issue-125-dead-submit-lookup` from `origin/main` at `413786ef`. **New files only.**
+Branch `mert/issue-125-dead-submit-lookup` from `origin/main` at `413786ef`. **New code files only** (*corrected
+2026-12-23:* this said "new files only"; `docs/team.md` now gains the script's row, and the table's first row names the
+rule for several jobs).
 `scripts/hardware_submit.py`, which PR #169 also edits and whose text the old mutants match, is not touched.
 
 | File | What it will do |
@@ -84,6 +86,8 @@ Command, from the run clone's root, as the other `hardware_*` scripts are run:
 
 ### No duplicates
 
+*Corrected 2026-12-23, after Burak's review 6362331229: more than one job is no longer left uncancelled.*
+
 The lead's instruction covers two things, and both are planned for:
 
 - **No second job for one day.** The prevention already in the code stays where it is. `run_build` refuses a second
@@ -142,6 +146,8 @@ lead's answers to questions 1 to 4" below.
    decision of 2026-12-11, built in PR #169).
 
 ## Acceptance criteria
+
+*Corrected 2026-12-23, after Burak's review 6362331229: criterion 1 names the case of several jobs, criterion 4 the ownership row.*
 
 1. **Tests before code.** Every behaviour above has a test, the one for several jobs included (each one waiting is
    cancelled, the rest left, exit 5). The tests are committed before the script and fail
