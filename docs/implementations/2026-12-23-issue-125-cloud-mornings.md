@@ -62,3 +62,21 @@ ids and that operational summary" does not mention.
    file on the branch but the encrypted one carries a score.
 3. A rehearsal of days 1, 3 and 15 through the wrapper on this laptop passes the committed checker's rules on sealing.
 4. In the cloud: the same rehearsal passes, and a morning's build ends within 20 minutes of its start.
+
+## Changed after a review of the plan, before any test or code
+
+- **The timers are tested first.** Nothing has measured whether they release on time. A small workflow on `rehearse-125/timer-test` uses three test environments: 20 minutes, 3 hours, and until
+  02:45 UTC. If they release late, the design changes. The timer belongs to the environment, so 15 mornings need 15 environments, each set just before its run is queued.
+- **No concurrency group.** By default a newer pending run cancels an older one in the same group, so the queued mornings could cancel each other. The claim's push is the lock.
+- **The claim** carries the run's id and stands outside the day folders. After a push that failed or timed out, the branch is fetched: ours, go on; another's, stop; none, try again. It is taken last, after the
+  installs, the guard and a read of the account.
+- **Day 15 has no claim that stops a second run.** The routine is built to repeat that day, and a crash must not leave the run unclosed.
+- **The wrapper owns every git step** and runs the routine without `--commit-data`. It pushes when `submission.json` appears, which the operator's look-up needs, pushes the whole day folder when `job_id.txt` appears, which
+  the next runner needs to score, and always pushes at the end.
+- **A failed restore of the sealed folder does not stop a submission**, because `build` does not read it. Point 4's last sentence is withdrawn. One bundle is written per morning and never overwritten, with authenticated encryption;
+  a bundle that cannot be read turns the run red.
+- **Dates and limits.** A run that starts at 23:45 UTC is for the next day; the wrapper does the long wait, because the routine waits at most 15 minutes. A job lasts six hours, so backups start no earlier than 23:45 UTC. A run that
+  starts late with no claim still runs the routine, which records the missed day and scores the earlier ones.
+- **The wrapper runs from `main`**, beside the frozen checkout, so it can be repaired without a new freeze. It decides nothing that the pre-registration fixes.
+- The rehearsal job is given no secret, and the key's file is written outside both checkouts.
+- More tests: a push that landed but timed out; a runner that dies after `submission.json` and one that dies after `job_id.txt`, each followed by a new runner the next day; day 15 twice; a start before midnight UTC; an unreadable bundle.
