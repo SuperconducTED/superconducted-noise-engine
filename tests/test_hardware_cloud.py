@@ -195,6 +195,12 @@ def test_a_second_run_of_the_day_does_nothing_and_ends_green(bench: Bench) -> No
     assert len(bench.submissions()) == 1
 
 
+def test_an_ordinary_day_is_never_claimed_again(bench: Bench) -> None:
+    late = datetime(2026, 12, 29, 23, 0, tzinfo=UTC)
+    assert [bench.morning(1), bench.go(bench.runner(1, at=late))] == [0, 0]
+    assert len(bench.submissions()) == 1
+
+
 def test_a_run_that_loses_the_race_does_nothing(bench: Bench) -> None:
     """Both cloned before either claimed: only the push decides."""
     slow, fast = bench.runner(1), bench.runner(1)
