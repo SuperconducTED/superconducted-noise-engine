@@ -80,3 +80,29 @@ ids and that operational summary" does not mention.
 - **The wrapper runs from `main`**, beside the frozen checkout, so it can be repaired without a new freeze. It decides nothing that the pre-registration fixes.
 - The rehearsal job is given no secret, and the key's file is written outside both checkouts.
 - More tests: a push that landed but timed out; a runner that dies after `submission.json` and one that dies after `job_id.txt`, each followed by a new runner the next day; day 15 twice; a start before midnight UTC; an unreadable bundle.
+
+## Changed again: Cloudflare instead of GitHub's timers (the lead, 2026-12-23), before any test or code
+
+The lead does not want the mornings to depend on GitHub's scheduler and names Cloudflare. **The wait-timer design is withdrawn.** Its test was never pushed and no environment was created. What was found:
+
+- The skipping is in GitHub's scheduler. Of the 1,787 scheduled poll runs that did start, 1,786 succeeded. All 28 runs in this repository that were started by a request (`workflow_dispatch`) began: median 4 s after the request,
+  longest 204 s (`dispatched-start-delay.tsv`). None of the 28 is evidence about 03:45 UTC in particular.
+- GitHub's documentation says scheduled runs can be delayed or dropped under load; its `workflow_dispatch` section says nothing of the kind.
+- Cloudflare's own scheduler: a cron trigger runs on UTC, and a Durable Object's alarm has "guaranteed at-least-once execution" (https://developers.cloudflare.com/durable-objects/api/alarms/). Neither page promises punctuality.
+
+| | A. Cloudflare is the clock, GitHub's machine does the work | B. Cloudflare does everything, in a container |
+| --- | --- | --- |
+| Skipped schedules | gone: the run is requested, and requested again if the morning is not claimed | gone |
+| IBM key | stays in the repository's secrets | typed again into Cloudflare; GitHub does not show a stored value |
+| Other key | a GitHub token that can start workflows, held by Cloudflare | a GitHub token that can write to the repository, held by Cloudflare |
+| Cost | free plan | 5 USD a month, plus about 1 to 2 USD of use for 15 mornings of 20 minutes on 4 vCPU and 12 GiB (estimate) |
+| To build | a small Worker, the workflow, the wrapper | a Worker, a container image, the wrapper; no Docker on the lead's laptop |
+| Stops in the middle | not seen in 1,787 short runs | "does not guarantee that any container instance will run for a set period" (Cloudflare's containers FAQ) |
+
+**Recommended: A.** It removes the fault that was measured, with the least that is new. B is the fallback, or the lead's choice. `scripts/hardware_cloud.py` (the claim, the encrypted sealed folder, the early pushes, day 15
+repeatable) is the same for both, because it is an ordinary Linux process.
+
+Under A, Cloudflare asks for the run at 03:15 UTC and looks again at 03:30, 03:46, 04:00 and 04:15: if the day has no claim on `data/hardware-125`, it asks again. The wrapper waits for 03:45. A second run finds the claim and does nothing. The
+schedule in GitHub is not used, and a person can still press the button.
+
+Not yet verified: the permission name a fine-grained GitHub token needs for the request, and the run on Cloudflare itself, which needs the lead's account.
