@@ -132,3 +132,8 @@ All four predictions held, on a throwaway merge of #165, #169, #173, `mert/issue
 After the mock freeze one sentence of amendment 44 was corrected: the workflow's `check` mode uses the seal key too. The laptop slept for 79 minutes during that run, which it survived; on Monday it must be kept awake, because the freeze has to be pushed the same day.
 
 **Not checked:** the freeze with the real merges, and the check against IBM. The third mock freeze's failure is still unexplained; if it returns, git's message will now be shown.
+
+## The lead's decision, 2026-12-23
+
+@mertefesensoy accepts the rules this kit writes: the freezing instant (09:00 UTC on the day before job 1, the last archive commit made by then), and amendment 44 (a new GitHub-hosted runner each morning, one claim a day with day 15 repeatable, the sealed folder
+encrypted on the public branch). They are in force only with the freezing commit. `--decided 2026-12-23`.
