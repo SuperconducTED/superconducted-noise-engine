@@ -2,7 +2,8 @@
 
 ## Problem / Motivation
 
-ADR-019's winner changes with the snapshot, and Dr. Akba approved moving item 2 to many snapshots. The rule has to be
+ADR-019's winner changes with the snapshot, and moving item 2 to many snapshots is approved (the lead,
+under Dr. Akba's delegation). The rule has to be
 fixed before more snapshots are run, or it would be fitted to them.
 
 ## What Changed

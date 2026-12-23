@@ -1,7 +1,8 @@
 # Ranking the membership functions over many days (ADR-019 item 2, #62): draft
 
-**Status: draft, not adopted. No further snapshot may be run on it.** Dr. Akba approved moving ADR-019's item 2 from one
-snapshot to many (register entry of 2026-12-23). He has not seen this rule, and @bengisucvd has not reviewed it. On
+**Status: draft, not adopted. No further snapshot may be run on it.** Moving ADR-019's item 2 from one snapshot to
+many is approved by the lead's signature under Dr. Akba's delegation (register entry of 2026-12-23). That approval does
+not cover this rule, and @bengisucvd has not reviewed it. On
 adoption it is frozen in a dated note, and only then does anyone write or run the scoring script.
 
 ## 1. What is already known
