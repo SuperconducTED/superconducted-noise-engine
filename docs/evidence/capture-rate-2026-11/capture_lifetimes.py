@@ -123,6 +123,8 @@ def main() -> int:
     when = {stem: stamp(stem) for stem in by_stem}
     order = sorted(by_stem, key=lambda stem: when[stem])
 
+    if not recorded:
+        raise SystemExit("capture record contains no days")
     first_day, last_day = min(recorded), max(recorded)
     missing = [d for d in days_between(first_day, last_day) if d not in recorded]
     print("\nrecord")
@@ -169,6 +171,9 @@ def main() -> int:
             f"excluded days (amendment 2, the D+1 sweep skipped): "
             f"{', '.join(map(str, excluded))}; recorded days left: {kept}"
         )
+
+    if not chosen:
+        raise SystemExit(f"no documents selected for {lo} to {hi} after exclusions")
 
     weeks: dict[tuple[int, int], list[int]] = defaultdict(lambda: [0, 0])
     week_days: dict[tuple[int, int], set[date]] = defaultdict(set)

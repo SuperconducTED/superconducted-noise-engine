@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs" / "evidence" / "capture-rate-2026-11"
 HEADER = "run_id\trun_started_at\tupdated_at\twindow_start\twindow_end\tstep_hours"
@@ -44,6 +46,29 @@ def test_a_log_without_the_sweep_line_is_not_a_sweep() -> None:
     parse = _sweep_runs().sweep_line
     assert parse("poll\tRun poller\t2026-11-16T13:22:01Z Current snapshot only\n") is None
     assert parse("") is None
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_unreadable_log_leaves_output_untouched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, existing: bool
+) -> None:
+    module = _sweep_runs()
+    out = tmp_path / "runs.tsv"
+    if existing:
+        out.write_bytes(b"previous evidence")
+    day = "2026-11-16"
+    monkeypatch.setattr(
+        sys, "argv", ["sweep_runs.py", "--from", day, "--to", day, "--out", str(out)]
+    )
+    runs = [[key, day, day, "success"] for key in ("1", "2")]
+    logs = {"1": "Backfill sweep: start .. end every 0.5h", "2": None}
+    monkeypatch.setattr(module, "scheduled_runs", lambda *_: runs)
+    monkeypatch.setattr(module, "run_log", lambda repo, key: logs[key])
+    assert module.main() == 1
+    if existing:
+        assert out.read_bytes() == b"previous evidence"
+    else:
+        assert not out.exists()
 
 
 def _runs_file(tmp_path: Path) -> Path:

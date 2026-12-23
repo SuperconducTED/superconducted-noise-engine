@@ -13,7 +13,7 @@ whose 48 h window held one document files one ledger row, like an hourly poll (B
 Writes one row per such run that concluded ``success``: the run id, its start and end, and the
 logged window and step. A sweep run with another conclusion is printed and not written, so a
 failed sweep does not count as one that ran. A run whose log cannot be read is printed, and the
-script exits 1, so a gap in the list is never silent. GitHub keeps logs for 90 days; the file is the
+script exits 1 without writing the output file. GitHub keeps logs for 90 days; the file is the
 durable copy, and ``sweep_days.py`` and ``capture_lifetimes.py --sweep-runs`` read it.
 """
 
@@ -86,6 +86,10 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=6) as pool:
         logs = list(pool.map(lambda run: run_log(args.repo, run[0]), runs))
     unread = [run[0] for run, log in zip(runs, logs, strict=True) if log is None]
+    if unread:
+        print(f"runs whose log could not be read: {', '.join(unread)}")
+        print(f"output left untouched: {args.out}")
+        return 1
     rows: list[tuple[str, ...]] = []
     not_success: list[str] = []
     for (run_id, started, updated, conclusion), log in zip(runs, logs, strict=True):
@@ -101,8 +105,8 @@ def main() -> int:
     print(f"scheduled runs created {args.first} to {args.last}: {len(runs)}")
     print(f"sweep runs that concluded success, written: {len(rows)}")
     print(f"sweep runs with another conclusion, not written: {', '.join(not_success) or 'none'}")
-    print(f"runs whose log could not be read: {', '.join(unread) or 'none'}")
-    return 1 if unread else 0
+    print("runs whose log could not be read: none")
+    return 0
 
 
 if __name__ == "__main__":

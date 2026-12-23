@@ -63,6 +63,20 @@ def test_without_the_flag_the_skipped_day_stays_and_fails_p1(record: Path) -> No
     assert "excluded days" not in done.stdout
 
 
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--from", "2026-11-25", "--to", "2026-11-26"),
+        ("--from", str(SKIPPED), "--to", str(SKIPPED), "--exclude-day", str(SKIPPED)),
+    ],
+)
+def test_empty_selection_reports_no_documents(record: Path, args: tuple[str, ...]) -> None:
+    done = _run(record, *args)
+    assert done.returncode == 1
+    assert "no documents selected" in done.stderr
+    assert "Traceback" not in done.stderr
+
+
 def test_an_excluded_day_leaves_the_selection_and_the_week(record: Path) -> None:
     done = _run(record, "--exclude-day", str(SKIPPED))
     assert done.returncode == 0, done.stderr
