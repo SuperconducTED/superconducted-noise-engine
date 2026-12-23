@@ -310,3 +310,27 @@ days (0.045 to 0.081, N2 at `1a220220`); the reasons are in amendment 43.
 6. **Rehearsal** not re-run here: two scored days are inconclusive under both rules. Burak's desktop run (criterion 8)
    moves to the new head.
 7. Nothing is pushed until the lead says so.
+
+### Results, 2026-12-23 (laptop, provisional)
+
+| Commit | What it holds |
+| --- | --- |
+| `7d55d6b0` | This section's plan and criteria. |
+| `325fd4cf` | The tests, before the code, with their failing run (`day-floor-2026-12-23/tests-before-code.txt`). |
+| `64e13aca` | The floor in `run_report`. |
+| `e6d3664d` | `mutate_floor.py` with its predictions, before its run. |
+| the next commit | Mutation run 1 and the gates; then this section. |
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** 8 failed, 2 passed (the existing `test_s1_needs_ten_completed_days`). The four below-floor cases fail on `inconclusive`; the two 10-day cases, the partly missing control and the end-to-end day fail on the missing `days` key. |
+| 2 | **Holds.** Full suite alone at `e6d3664d`: 1,844 passed, 2 skipped (the `T1` environment's tests), exit 0, 424 s; 8 more than at `d2197cad`, with no existing test changed. `ruff check .`, `ruff format --check .` (181 files), `mypy --strict` (55 source files) and `check_ids.py` clean. |
+| 3 | **Holds.** The control a usage error (pytest exit 4); F01 to F06 killed; F07 survived as an equivalent mutant; 0 against the prediction. |
+| 4 | **Holds.** `check_old_mutants.py`: 42, 16, 33 and 8 texts, each once; `mutate_a42.py`'s 13 and `mutate_cost.py`'s 6, each once. |
+| 5 | **Holds.** Only `scripts/hardware_submit.py` and `tests/test_hardware_submit.py`. |
+| 6 | **Not run, as planned.** |
+| 7 | Holds at this commit. |
+
+**Still open.** Burak's re-review and his desktop reproduction at the new head. Part 1 of amendment 43 is not code here: it
+belongs to the count script owed before day 15's report. **For the merge:** the suite grows by 8 more items (NC-021,
+Rule 6).
