@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -18,6 +17,7 @@ from pathlib import Path
 import pytest
 from cryptography.fernet import Fernet
 from scripts import hardware_cloud as hc
+from scripts import hardware_daily as daily
 
 FIRST = date(2026, 12, 29)
 KEY = Fernet.generate_key()
@@ -294,6 +294,18 @@ def test_another_key_reads_nothing(bench: Bench) -> None:
     assert hc.restore(cloud.jobs_dir, cloud.sealed_dir, Fernet.generate_key()) == ["2026-12-29.bin"]
 
 
+def test_a_days_second_bundle_is_read_after_its_first(tmp_path: Path) -> None:
+    jobs, sealed = tmp_path / "jobs", tmp_path / "sealed"
+    (jobs / "sealed-bundles").mkdir(parents=True)
+    sealed.mkdir()
+    for name in ("2027-01-11.bin", "2027-01-12.bin", "2027-01-12.2.bin"):
+        (sealed / "report.json").write_text(name)
+        (jobs / "sealed-bundles" / name).write_bytes(hc.seal(sealed, KEY))
+    back = tmp_path / "back"
+    assert hc.restore(jobs, back, KEY) == []
+    assert (back / "report.json").read_text() == "2027-01-12.2.bin"
+
+
 def test_the_unsealed_folder_is_never_committed_before_day_15(bench: Bench) -> None:
     bench.mode("leak")
     assert bench.morning(1) == 1
@@ -324,16 +336,6 @@ def test_check_only_tries_everything_and_claims_nothing(bench: Bench) -> None:
     assert hc.check_only(bench.runner(2), lambda: False) == 1
     assert git(bench.remote, "rev-parse", hc.DATA_BRANCH) == before
     assert len(bench.submissions()) == 1
-
-
-def test_the_check_reads_the_first_day_the_freeze_declares() -> None:
-    """The text is code for another process: it must at least compile, escapes included."""
-    compile(hc.CHECK, "check", "exec")
-    header = "**First day**: `2026-12-29` · **Job 14**: `2027-01-11`"
-    pattern = next(line for line in hc.CHECK.splitlines() if "findall" in line)
-    scope = {"re": re, "text": header}
-    exec(pattern, scope)
-    assert scope["declared"] == ["2026-12-29"]
 
 
 # --- the command line ----------------------------------------------------------------------------
@@ -380,3 +382,54 @@ def test_the_ibm_key_file_is_outside_the_checkouts_and_removed(
         hc.main(arguments(tmp_path, "--frozen-at", "a" * 40, "--prereg", "p.md"))
     assert seen == ["IBM_QUANTUM_TOKEN=tok\n"]
     assert list((tmp_path / "work").iterdir()) == []
+
+
+def test_the_routine_accepts_the_words_a_real_morning_gives_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``run_morning`` is replaced on purpose: with it, this would submit inside the window."""
+    given: list[list[str]] = []
+    mornings: list[daily.Morning] = []
+
+    def keep(cloud: hc.Cloud, **_: object) -> int:
+        given.append(list(cloud.routine))
+        return 0
+
+    def stop(morning: daily.Morning, **_: object) -> int:
+        mornings.append(morning)
+        return 0
+
+    monkeypatch.setattr(hc, "run_cloud_morning", keep)
+    monkeypatch.setattr(daily, "run_morning", stop)
+    monkeypatch.setenv("IBM_QUANTUM_TOKEN", "tok")
+    monkeypatch.setenv("H125_SEAL_KEY", KEY.decode())
+    assert hc.main(arguments(tmp_path, "--frozen-at", "a" * 40, "--prereg", "p.md")) == 0
+    assert given[0][1] == "scripts/hardware_daily.py"
+    assert daily.main(given[0][2:]) == 0
+    morning = mornings[0]
+    assert (morning.frozen_at, morning.prereg) == ("a" * 40, Path("p.md"))
+    assert morning.first_day == FIRST and morning.rehearsal is None
+    assert not morning.commit_data and not morning.push_data
+    assert morning.env_file == tmp_path / "work" / "ibm.env"
+
+
+@pytest.mark.parametrize("extra", [[], ["--frozen-at", "a" * 40, "--prereg", "p.md"]])
+def test_what_the_check_is_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+) -> None:
+    asked: list[list[str]] = []
+
+    def fake(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        asked.append(command)
+        env = kwargs["env"]
+        assert isinstance(env, dict) and not set(SECRETS) & set(env)
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setenv("IBM_QUANTUM_TOKEN", "tok")
+    monkeypatch.setenv("H125_SEAL_KEY", KEY.decode())
+    monkeypatch.setattr(hc, "check_only", lambda cloud, check: 0 if check() else 1)
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert hc.main(arguments(tmp_path, "--check-only", *extra)) == 0
+    assert "--needed" not in asked[0]
+    parser_given = [w for w in asked[0] if w.startswith("--")]
+    assert ("--first-day" in parser_given) == bool(extra)

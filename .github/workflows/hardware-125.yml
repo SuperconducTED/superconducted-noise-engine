@@ -30,7 +30,8 @@ env:
 
 jobs:
   morning:
-    if: github.event_name == 'workflow_dispatch' && vars.H125_FREEZE != '' && vars.H125_FIRST_DAY != ''
+    # A check may run before the freeze, against main. A morning may not.
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'check' || (vars.H125_FREEZE != '' && vars.H125_FIRST_DAY != ''))
     runs-on: ubuntu-24.04
     # The wrapper lets a second run claim day 15 only after the same two hours.
     timeout-minutes: 120
@@ -46,7 +47,7 @@ jobs:
       # needed: the routine reads the calibration-data branch.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ vars.H125_FREEZE }}
+          ref: ${{ vars.H125_FREEZE || 'main' }}
           fetch-depth: 0
           path: frozen
           persist-credentials: false
@@ -71,15 +72,23 @@ jobs:
           FIRST_DAY: ${{ vars.H125_FIRST_DAY }}
           MODE: ${{ inputs.mode }}
         run: |
-          cd ../frozen
-          CONTROLS=$(ls -d docs/evidence/hardware-reading-vs-level/freeze-20*/controls.json)
-          cd ../tool
-          EXTRA=(); [ "$MODE" = morning ] || EXTRA=(--check-only)
+          HARDWARE=docs/evidence/hardware-reading-vs-level
+          FREEZE_ARGS=()
+          CONTROLS=$HARDWARE/dry-run-2026-11-05/controls.json
+          if [ -n "$FREEZE" ]; then
+            FOUND=(../frozen/$HARDWARE/freeze-20*/controls.json)
+            if [ "${#FOUND[@]}" != 1 ] || [ ! -f "${FOUND[0]}" ]; then
+              echo "::error::the frozen commit must hold exactly one freeze folder: ${FOUND[*]}"
+              exit 1
+            fi
+            CONTROLS=${FOUND[0]#../frozen/}
+            FREEZE_ARGS=(--frozen-at "$FREEZE" --prereg docs/roadmap/2026-10-24-issue-125-preregistration.md)
+          fi
+          [ "$MODE" = morning ] || FREEZE_ARGS+=(--check-only)
           "$RUNNER_TEMP/venv/bin/python" scripts/hardware_cloud.py \
-            --first-day "$FIRST_DAY" --frozen-repo ../frozen --frozen-at "$FREEZE" \
-            --prereg docs/roadmap/2026-10-24-issue-125-preregistration.md --controls "$CONTROLS" \
+            --first-day "${FIRST_DAY:-2026-12-29}" --frozen-repo ../frozen --controls "$CONTROLS" \
             --t1-python "$RUNNER_TEMP/venv-t1/bin/python" --jobs-dir ../jobs --work "$RUNNER_TEMP/h125" \
-            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${EXTRA[@]}"
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${FREEZE_ARGS[@]}"
 
   # Archived mornings on a simulator. No secret, no device, and its data branch is a folder on the
   # runner: nothing is written to this repository.
@@ -114,3 +123,9 @@ jobs:
           bash tool/docs/evidence/hardware-reading-vs-level/cloud-mornings-2026-12-23/rehearse_cloud.sh \
             "$PWD/tool" "$PWD/frozen" "$RUNNER_TEMP/out" \
             "$RUNNER_TEMP/venv/bin/python" "$RUNNER_TEMP/venv-t1/bin/python"
+      # Simulated scores: nothing here is sealed, and without the logs a red run says nothing.
+      - name: Logs of a rehearsal that failed
+        if: failure()
+        run: |
+          tail -n 40 "$RUNNER_TEMP"/out/run-*.log || true
+          tail -n 60 "$RUNNER_TEMP"/out/runner-*/jobs/routine-*.log || true

@@ -21,3 +21,8 @@ install venv-t1 $T1_PACKAGES
 wait "$MAIN"
 "$WHERE/venv/bin/python" -c "import cryptography, qiskit_aer, qiskit_ibm_runtime"
 "$WHERE/venv-t1/bin/python" -c "import qiskit_experiments"
+# Printed so that a rehearsal's exact set can be committed and every morning installed from it.
+for env in venv venv-t1; do
+    echo "== $env"
+    "$WHERE/$env/bin/python" -m pip freeze --disable-pip-version-check
+done

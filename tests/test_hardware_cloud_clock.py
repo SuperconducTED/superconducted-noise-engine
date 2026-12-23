@@ -59,6 +59,7 @@ def test_the_workflow_has_no_schedule_and_cancels_nothing() -> None:
 
 def test_only_a_requested_morning_sees_a_secret_or_can_write() -> None:
     assert "github.event_name == 'workflow_dispatch'" in _job("morning")
+    assert "inputs.mode == 'check' || (vars.H125_FREEZE != ''" in _job("morning")
     assert "contents: write" in _job("morning")
     rehearsal = _job("rehearsal")
     assert "secrets." not in rehearsal and "write" not in rehearsal

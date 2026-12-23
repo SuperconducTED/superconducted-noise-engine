@@ -61,22 +61,7 @@ AUTHOR = (
     "user.email=41898282+github-actions[bot]@users.noreply.github.com",
 )
 
-# Runs inside the frozen checkout, with its code: the freeze guard, then a read of the device.
-CHECK = """
-import re, sys
-from pathlib import Path
-from scripts.hardware_submit import BACKEND, check_frozen, ibm_device
-from scripts.hardware_test_predictors import load_controls
-sha, prereg, controls, env_file, first_day = sys.argv[1:]
-_, digest = load_controls(Path(controls), backend=BACKEND)
-check_frozen(Path("."), sha, Path(prereg), digest)
-text = Path(prereg).read_text(encoding="utf-8")
-declared = re.findall(r"\\*\\*First day\\*\\*: `(\\d{4}-\\d{2}-\\d{2})`", text)
-if declared != [first_day]:
-    sys.exit(f"the pre-registration's first day is {declared}, this run's is {first_day}")
-status = ibm_device(Path(env_file)).backend.status()
-print(f"check: frozen at {sha[:8]}; operational={status.operational}, jobs={status.pending_jobs}")
-"""
+CHECK = Path(__file__).resolve().parent / "hardware_cloud_check.py"
 
 
 @dataclass(frozen=True)
@@ -179,11 +164,17 @@ def seal(sealed_dir: Path, key: bytes) -> bytes:
     return Fernet(key).encrypt(buffer.getvalue())
 
 
+def bundle_order(path: Path) -> tuple[str, int]:
+    """By day, then by number: as names, a day's second bundle sorts before its first."""
+    day, _, number = path.name.removesuffix(".bin").partition(".")
+    return day, int(number or 1)
+
+
 def restore(jobs: Path, sealed_dir: Path, key: bytes) -> list[str]:
     """Unpack every bundle, oldest first. Returns the names of those that cannot be read."""
     sealed_dir.mkdir(parents=True, exist_ok=True)
     unreadable = []
-    for path in sorted((jobs / BUNDLES).glob("*.bin")):
+    for path in sorted((jobs / BUNDLES).glob("*.bin"), key=bundle_order):
         try:
             packed = Fernet(key).decrypt(path.read_bytes())
             with tarfile.open(fileobj=io.BytesIO(packed), mode="r:gz") as tar:
@@ -323,7 +314,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     rehearsal = [word for name, value in flags.items() if value for word in (name, value)]
     if rehearsal and None in flags.values():
         parser.error("a rehearsal needs --at, --local-live, --local-execute-at and --ref together")
-    if not rehearsal and not (args.frozen_at and args.prereg):
+    if bool(args.frozen_at) != bool(args.prereg):
+        parser.error("--frozen-at and --prereg go together")
+    if not rehearsal and not args.check_only and not args.frozen_at:
         parser.error("a real morning needs --frozen-at and --prereg")
     key = os.environ.get("H125_SEAL_KEY", "").strip().encode()
     try:
@@ -342,7 +335,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     routine += ["--jobs-dir", str(args.jobs_dir.resolve()), "--sealed-dir", str(work / "sealed")]
     routine += ["--controls", args.controls, "--t1-python", args.t1_python]
     routine += ["--env-file", str(env_file)]
-    routine += rehearsal or ["--frozen-at", args.frozen_at, "--prereg", args.prereg]
+    routine += rehearsal
+    if args.frozen_at:
+        routine += ["--frozen-at", args.frozen_at, "--prereg", args.prereg]
     cloud = Cloud(
         first_day=args.first_day,
         jobs_dir=args.jobs_dir.resolve(),
@@ -356,8 +351,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     def check() -> bool:
         if rehearsal:
             return True
-        command = [sys.executable, "-c", CHECK, args.frozen_at, args.prereg, args.controls]
-        command += [str(env_file), args.first_day.isoformat()]
+        command = [sys.executable, str(CHECK), "--controls", args.controls]
+        command += ["--env-file", str(env_file)]
+        if args.frozen_at:
+            command += ["--first-day", args.first_day.isoformat()]
+            command += ["--frozen-at", args.frozen_at, "--prereg", args.prereg]
+        if not args.check_only:
+            command += ["--needed"]
         env: dict[str, Any] = {k: v for k, v in os.environ.items() if k not in SECRETS}
         env["PYTHONPATH"] = os.pathsep.join((".", "src"))
         try:
