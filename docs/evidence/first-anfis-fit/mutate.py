@@ -4,7 +4,8 @@
         --work <empty folder> --out <file>
 
 Every mutant replaces one piece of text, which must occur exactly once, in its own
-``git archive`` copy of HEAD, so the checkout is never edited. Three copies run at a time. ``killed`` is pytest exit 1,
+``git archive`` copy of HEAD, so the checkout is never edited. Three copies run at a time.
+``killed`` is pytest exit 1,
 ``survived`` is exit 0, and anything else is a harness error. Exits 1 on a harness error or on an
 outcome that differs from its prediction.
 """
