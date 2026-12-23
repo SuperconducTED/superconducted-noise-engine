@@ -36,6 +36,7 @@ collaborator — see "Reviews from outside GitHub" below.
 | `scripts/type_reduction_discrepancy.py` | Bengisu | Burak Öztekin |
 | `training/` (`__init__.py`, `parameters.py`, `targets.py`) | Mert Efe Şensoy | Burak Öztekin |
 | `training/anfis.py` | Burak Öztekin | Bengisu |
+| `scripts/check_stale_claims.py` | Mert Efe Şensoy | Bengisu |
 | `fuzzy/membership.py` | Bengisu | Burak Öztekin |
 | `fuzzy/parameterization.py` | Baha Jarad | Burak Öztekin |
 | `fuzzy/tsk.py` (LOCKED) | Burak Öztekin | Mert Efe Şensoy + Bengisu |
