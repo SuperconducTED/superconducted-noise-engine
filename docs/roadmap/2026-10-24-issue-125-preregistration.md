@@ -64,6 +64,7 @@ draft stays unfrozen until the rest of section 6 is done.
 | A submit that dies before its job id is written | a day with `submission.json` and no `job_id.txt`, or a `T1` check with `t1-sealed.json` and no `t1-job_id.txt`, is a failed day, never scored; the morning is not run again; the operator looks the job up by its tag (`issue-125-job-NN`, or `issue-125-t1-NN` for a check) and cancels it if still queued | section 3.15 | **amendment 41, 2026-12-01** (the lead's decision of 2026-12-01) |
 | What a score records; IBM's read compared | `operations.json` gets the `calibration-data` commit the score read and the control file's path and time; `properties-at-execution.json` always written (the read, the error, or nothing returned); amendment 40's description counts whole days holding all five quantities for every qubit with Arm A rows, out of those days, the rest listed by reason | section 3.16 | **amendment 42, 2026-12-05** (the lead's decision of 2026-12-05, after Burak's review of `e475394e`) |
 | A day without the execution-time reading | amendment 40's description compares a day only when IBM's read and the control both hold all five quantities for every qubit with Arm A rows; every other scored day listed with its reasons; no comparable day gives no figure. **A1 and A2 are each inconclusive below 10 days on which `level` and that condition's other predictor both have a usable row** | section 3.17 | **amendment 43, 2026-12-23** (the lead's decision); part 2 changes the decision rule, beside amendments 28 and 36; under Bengisu's review of PR #165 |
+| Bengisu's items on amendments 39 and 43 | amendment 39 stands as written (option A); amendment 43's part 2 stands as written | section 3.18 | lead, 2026-12-23, in Bengisu's place; an objection before the freezing commit goes through an amendment |
 
 ## 3. The four proposals
 
@@ -916,6 +917,23 @@ qubits, which A3 uses.
     **Where it is built.** Part 2 in `run_report` on PR #169, before the freezing commit. Part 1 with amendment 40's
     count script, still owed before day 15's report (section 6.5).
 
+### 3.18 The lead's decisions of 2026-12-23 in Bengisu's place
+
+Appended 2026-12-23, before the freezing commit and before any QPU job. No text above changes, and neither does any rule.
+
+Two items were left to @bengisucvd: her objection on power to amendment 39, open until the freezing commit, and her review
+of amendment 43's part 2, which changes the decision rule. She has raised no objection to either on PR #165 or on #125. The
+lead decides both in her place, so that the freezing commit does not wait on her review:
+
+- **Amendment 39 stands as written**: option A, day 15 is final. Option B is not taken.
+- **Amendment 43's part 2 stands as written**: A1 and A2 are each inconclusive below 10 days that hold their own
+  comparison.
+
+**What this does not settle.** How much power S1 loses when its last batch empties is still not measured (section 3.15). It
+is accepted as a known cost and not as a measured one. This is the lead's decision and not a statistics review by
+@bengisucvd. If she objects before the freezing commit, the change comes as a further amendment; after it, the rules are
+frozen. Amendments 40 to 42 and amendment 43's part 1 are not covered here: they change no threshold and no decision rule.
+
 ## 4. The budget
 
 The lead stated on 2026-10-24 that the QPU budget is covered. The design's usage-page check of
@@ -1049,6 +1067,15 @@ Appended; the tables above are not edited. The items not named here stand as in 
 | Amendment 40's count after day 15, by amendment 43's part 1 | Mert | no code yet; owed before day 15's report, not before the freezing commit |
 | The operator's step for a submit that dies (amendment 41) | Mert; Burak reviews | PR #173, open: `scripts/hardware_lookup.py` and the operator's instructions |
 | The IBM token in the run's clone, the data branch `data/hardware-125`, the scheduled task | Mert | none of the three is set up, checked on 2026-12-23 |
+
+### 6.8 As of 2026-12-23, after the lead's decisions
+
+Appended; the tables above are not edited. The items not named here stand as in section 6.7.
+
+| Item | Owner | State on 2026-12-23 |
+| --- | --- | --- |
+| Amendment 39's objection on power; amendment 43's part 2 | Mert, in Bengisu's place | **decided**: both stand as written (section 3.18) |
+| Reviews of PR #165 | Burak; Bengisu | Burak's re-review owed, asked for by 2026-12-26 on #125. Bengisu's review stays requested, and the freezing commit no longer waits on it |
 
 ## 7. Related
 

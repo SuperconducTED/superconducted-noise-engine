@@ -404,6 +404,23 @@ information passes 0.045 to 0.081 (N2 at `1a220220`). For A2, a day with no usab
 **Still open.** Bengisu's review, now with part 2 in it; Burak's re-review; part 2's code on PR #169; part 1's count
 script before day 15's report.
 
+## 2026-12-23: the lead decides amendments 39 and 43 part 2 in Bengisu's place
+
+**Why.** The first job is aimed at 2026-12-29, and both items waited on a review that has not come. The form is the one
+PR #168 used on 2026-12-11.
+
+**What changed.** `docs/roadmap/2026-10-24-issue-125-preregistration.md`: section 3.18, a row at section 2's foot, and
+section 6.8. No other line changes, and no rule changes, so PR #169's code is not affected.
+
+**Decision.** The lead's, in session ("I'll decide: accept"). Not chosen: waiting for her review, with the freeze moving
+by as many days.
+
+**Checked.** No review or comment by @bengisucvd on PR #165, and none on #125 since 2026-11-30, raises an objection. The
+diff against `4735f922` removes no line. `check_ids.py`, `ruff check .` and `ruff format --check .` are clean. Not pushed
+until the lead says so.
+
+**Still open.** Burak's re-review and his desktop run; the power S1 loses when its last batch empties, unmeasured.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590
