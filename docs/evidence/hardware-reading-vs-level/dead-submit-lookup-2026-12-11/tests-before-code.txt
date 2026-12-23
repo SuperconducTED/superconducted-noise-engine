@@ -1,0 +1,22 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.7.0
+rootdir: <branch root>
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, cov-7.1.0
+collected 0 items / 1 error
+
+=================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_hardware_lookup.py ________________
+ImportError while importing test module '<branch root>\tests\test_hardware_lookup.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\..\..\..\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_hardware_lookup.py:16: in <module>
+    import scripts.hardware_lookup as hl
+E   ModuleNotFoundError: No module named 'scripts.hardware_lookup'
+=========================== short test summary info ===========================
+ERROR tests/test_hardware_lookup.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+============================== 1 error in 0.61s ===============================
