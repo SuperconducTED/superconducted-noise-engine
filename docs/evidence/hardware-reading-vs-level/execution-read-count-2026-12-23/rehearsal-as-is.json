@@ -1,0 +1,70 @@
+{
+  "statement": "no comparable day; 2 scored",
+  "scored_days": 2,
+  "compared_days": 0,
+  "days_that_differ": null,
+  "days": [
+    {
+      "date": "2026-11-02",
+      "compared": false,
+      "reasons": [
+        {
+          "read": "IBM's read",
+          "reason": "nothing returned",
+          "detail": ""
+        }
+      ],
+      "differences": [],
+      "arm_a_qubits": [
+        21,
+        23,
+        30,
+        48,
+        51,
+        54,
+        69,
+        103,
+        105,
+        112,
+        120,
+        148
+      ],
+      "archive_sha": "b9279b994395ad2370ead4a269a037f3e4163266",
+      "control_file": {
+        "path": "snapshots/2026-11/ibm_fez/20261102T053749000000Z.json",
+        "time": "2026-11-02T05:37:49+00:00"
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "compared": false,
+      "reasons": [
+        {
+          "read": "IBM's read",
+          "reason": "nothing returned",
+          "detail": ""
+        }
+      ],
+      "differences": [],
+      "arm_a_qubits": [
+        21,
+        48,
+        50,
+        54,
+        65,
+        105,
+        112,
+        116,
+        117,
+        134,
+        141,
+        148
+      ],
+      "archive_sha": "b9279b994395ad2370ead4a269a037f3e4163266",
+      "control_file": {
+        "path": "snapshots/2026-11/ibm_fez/20261104T051239000000Z.json",
+        "time": "2026-11-04T05:12:39+00:00"
+      }
+    }
+  ]
+}

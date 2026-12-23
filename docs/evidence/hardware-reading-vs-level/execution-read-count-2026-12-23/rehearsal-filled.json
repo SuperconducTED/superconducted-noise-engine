@@ -1,0 +1,191 @@
+{
+  "statement": "IBM's read differs from the control on 1 of 2 compared days; 2 scored",
+  "scored_days": 2,
+  "compared_days": 2,
+  "days_that_differ": 1,
+  "days": [
+    {
+      "date": "2026-11-02",
+      "compared": true,
+      "reasons": [],
+      "differences": [],
+      "arm_a_qubits": [
+        21,
+        23,
+        30,
+        48,
+        51,
+        54,
+        69,
+        103,
+        105,
+        112,
+        120,
+        148
+      ],
+      "archive_sha": "b9279b994395ad2370ead4a269a037f3e4163266",
+      "control_file": {
+        "path": "snapshots/2026-11/ibm_fez/20261102T053749000000Z.json",
+        "time": "2026-11-02T05:37:49+00:00"
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "compared": true,
+      "reasons": [],
+      "differences": [
+        {
+          "qubit": 21,
+          "quantity": "T1",
+          "control": 0.00015859813311295043,
+          "ibm_read": 2.5404029213934914e-05
+        },
+        {
+          "qubit": 21,
+          "quantity": "T2",
+          "control": 0.0001452507098380687,
+          "ibm_read": 3.792062263423862e-05
+        },
+        {
+          "qubit": 48,
+          "quantity": "T1",
+          "control": 0.00016954662319521385,
+          "ibm_read": 0.0001761453894452266
+        },
+        {
+          "qubit": 48,
+          "quantity": "T2",
+          "control": 5.505847094242523e-05,
+          "ibm_read": 6.10445988767757e-05
+        },
+        {
+          "qubit": 50,
+          "quantity": "T1",
+          "control": 0.00011583458257385349,
+          "ibm_read": 5.182660552044211e-05
+        },
+        {
+          "qubit": 50,
+          "quantity": "T2",
+          "control": 9.513475702159355e-05,
+          "ibm_read": 6.408593320294467e-05
+        },
+        {
+          "qubit": 54,
+          "quantity": "T1",
+          "control": 0.00016284970671966652,
+          "ibm_read": 0.00019150480347590552
+        },
+        {
+          "qubit": 54,
+          "quantity": "T2",
+          "control": 0.00020172713024922846,
+          "ibm_read": 0.00020133622934162844
+        },
+        {
+          "qubit": 65,
+          "quantity": "T1",
+          "control": 0.00021899968002334183,
+          "ibm_read": 0.00025720001334956133
+        },
+        {
+          "qubit": 65,
+          "quantity": "T2",
+          "control": 9.803482388823227e-05,
+          "ibm_read": 0.00013652940114841218
+        },
+        {
+          "qubit": 105,
+          "quantity": "T1",
+          "control": 8.094907891125447e-05,
+          "ibm_read": 0.00022670016427387202
+        },
+        {
+          "qubit": 105,
+          "quantity": "T2",
+          "control": 6.709753417845592e-05,
+          "ibm_read": 0.00016983438774949695
+        },
+        {
+          "qubit": 112,
+          "quantity": "T1",
+          "control": 0.0001780629378827472,
+          "ibm_read": 0.00014830280873604518
+        },
+        {
+          "qubit": 112,
+          "quantity": "T2",
+          "control": 0.00015879353133770228,
+          "ibm_read": 0.00014705531811778574
+        },
+        {
+          "qubit": 116,
+          "quantity": "T1",
+          "control": 0.00011066232187337244,
+          "ibm_read": 0.00020891204938506134
+        },
+        {
+          "qubit": 116,
+          "quantity": "T2",
+          "control": 0.0001247149967349969,
+          "ibm_read": 0.00021581340959178025
+        },
+        {
+          "qubit": 117,
+          "quantity": "T1",
+          "control": 0.0001571012357334417,
+          "ibm_read": 7.3535105409937e-05
+        },
+        {
+          "qubit": 117,
+          "quantity": "T2",
+          "control": 0.00013957770242261947,
+          "ibm_read": 0.00014486678526066452
+        },
+        {
+          "qubit": 134,
+          "quantity": "T1",
+          "control": 0.00019018956871107203,
+          "ibm_read": 0.00021265136385171165
+        },
+        {
+          "qubit": 134,
+          "quantity": "T2",
+          "control": 4.8753392486637394e-05,
+          "ibm_read": 4.882363413376466e-05
+        },
+        {
+          "qubit": 141,
+          "quantity": "T1",
+          "control": 0.00015299756189927804,
+          "ibm_read": 0.00021039582606407678
+        },
+        {
+          "qubit": 141,
+          "quantity": "T2",
+          "control": 0.00011666925923492976,
+          "ibm_read": 0.00012953535516822964
+        }
+      ],
+      "arm_a_qubits": [
+        21,
+        48,
+        50,
+        54,
+        65,
+        105,
+        112,
+        116,
+        117,
+        134,
+        141,
+        148
+      ],
+      "archive_sha": "b9279b994395ad2370ead4a269a037f3e4163266",
+      "control_file": {
+        "path": "snapshots/2026-11/ibm_fez/20261104T051239000000Z.json",
+        "time": "2026-11-04T05:12:39+00:00"
+      }
+    }
+  ]
+}
