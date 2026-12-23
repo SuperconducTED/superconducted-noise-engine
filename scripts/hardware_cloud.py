@@ -54,6 +54,8 @@ BACKOFF_S = 2.0
 MARKERS = ("submission.json", "job_id.txt")
 SECRETS = ("IBM_QUANTUM_TOKEN", "H125_SEAL_KEY")
 BUNDLES = "sealed-bundles"
+# The routine checks the hashes of what it wrote on an earlier day, so git must not touch line ends.
+ATTRIBUTES = "* -text\n"
 AUTHOR = (
     "-c",
     "user.name=github-actions[bot]",
@@ -85,7 +87,7 @@ def git(jobs: Path, *args: str) -> subprocess.CompletedProcess[str]:
         done = subprocess.run(command, capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired:
         done = subprocess.CompletedProcess(command, 124, "", "timed out")
-    if done.returncode != 0:
+    if done.returncode != 0 and done.stderr.strip():
         print(f"git {args[0]}: exit {done.returncode}: {done.stderr.strip()[-300:]}")
     return done
 
@@ -146,7 +148,8 @@ def take_claim(cloud: Cloud, day: date, now: Callable[[], datetime]) -> bool | N
         claims.append({"run": cloud.run_id, "at": now().isoformat()})
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(claims, indent=2) + "\n", encoding="utf-8", newline="\n")
-        git(jobs, "add", "--", "claims")
+        (jobs / ".gitattributes").write_text(ATTRIBUTES, encoding="utf-8", newline="\n")
+        git(jobs, "add", "--", ".gitattributes", "claims")
         git(jobs, "commit", "-q", "-m", f"claim(issue-125): {day.isoformat()}")
         if push(jobs):
             return True

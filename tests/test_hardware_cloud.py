@@ -34,7 +34,7 @@ assert not seen, seen
 last = a["--number"] == "15"
 if not last:
     (jobs / today).mkdir(parents=True)
-    (jobs / today / "submission.json").write_text("{}")
+    (jobs / today / "submission.json").write_bytes(b"{\\n}\\n")
     with open("submissions.txt", "a") as f:
         f.write(today + "\\n")
     if mode == "submission":
@@ -83,7 +83,18 @@ class Bench:
         self.count += 1
         work = self.root / f"runner-{self.count}"
         work.mkdir()
-        clone = ("git", "clone", "-q", "-b", hc.DATA_BRANCH, str(self.remote), str(work / "jobs"))
+        # The setting of Git for Windows, on every platform: it rewrites text files on checkout.
+        clone = (
+            "git",
+            "clone",
+            "-q",
+            "-c",
+            "core.autocrlf=true",
+            "-b",
+            hc.DATA_BRANCH,
+            str(self.remote),
+            str(work / "jobs"),
+        )
         subprocess.run(clone, check=True)
         today = FIRST + timedelta(days=day - 1)
         self.at = at or datetime(today.year, today.month, today.day, 3, 20, tzinfo=UTC)
@@ -146,7 +157,12 @@ def test_a_morning_waits_for_the_window_claims_submits_and_publishes(bench: Benc
     assert bench.slept[0] == 25 * 60
     day = FIRST.isoformat()
     assert bench.submissions() == [day]
-    expected = {f"claims/{day}.json", f"{day}/submission.json", f"{day}/job_id.txt"}
+    expected = {
+        ".gitattributes",
+        f"claims/{day}.json",
+        f"{day}/submission.json",
+        f"{day}/job_id.txt",
+    }
     assert expected | {f"sealed-bundles/{day}.bin"} == bench.names()
 
 
@@ -247,6 +263,13 @@ def test_scores_come_back_the_next_morning_and_stay_sealed(bench: Bench) -> None
     assert {p.name for p in sealed.iterdir()} == {"2026-12-29", "2026-12-30", "report.json"}
     assert (sealed / "2026-12-29" / "results.json").read_text() == "SCORE-2026-12-29"
     assert "SCORE" not in bench.everything()
+
+
+def test_the_next_machine_reads_the_bytes_that_were_written(bench: Bench) -> None:
+    """The routine hashes what it sealed. A rehearsal's day 3 refused day 1's job over this."""
+    bench.morning(1)
+    path = bench.runner(2).jobs_dir / FIRST.isoformat() / "submission.json"
+    assert path.read_bytes() == b"{\n}\n"
 
 
 @pytest.mark.parametrize("scored_with", ["operations.json"])

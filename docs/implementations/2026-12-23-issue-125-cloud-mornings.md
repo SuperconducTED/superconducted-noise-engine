@@ -161,3 +161,9 @@ The key file for IBM is written outside every checkout and removed at the end; t
 >
 > **The sealed folder.** Besides what amendment 27 names, the data branch receives, each morning, the sealed folder in encrypted form. The key is a secret of the repository. It is not printed or used before day 15 except by the morning's own run. Anyone who can change
 > the repository's workflows could read it, so until day 15 the seal rests on the team's agreement as well as on the encryption.
+
+## Rehearsal 1 failed, and why (laptop, at `397c104a`)
+
+Days 1 and "1 again" were good. Day 3 submitted its job and then refused to score day 1's: `sealed.json no longer matches the hash written at submission`. The file day 1 wrote and the file in git are the same (`8c32fa78...`); the clone of day 3 had 6,400
+carriage returns added, by the `core.autocrlf=true` of Git for Windows. GitHub's Linux machines do not set it, so this would probably not have happened there. It must not depend on that: the first claim now commits a `.gitattributes` with
+`* -text`, and the tests clone with the Windows setting on every platform. Prediction 3 did not hold on the first run; rehearsal 2 repeats it.
