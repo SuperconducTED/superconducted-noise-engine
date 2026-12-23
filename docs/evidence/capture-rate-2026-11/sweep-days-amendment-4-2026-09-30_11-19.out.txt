@@ -1,0 +1,107 @@
+sweep-runs-2026-09-30_11-19.tsv: 51 sweep runs listed
+2026-09-30  scheduled sweep: 10:42:19 (1 h) window 2026-09-28T10:42:44Z .. 2026-09-30T10:42:44Z
+2026-10-01  scheduled sweep: 11:09:17 (1 h) window 2026-09-29T11:09:54Z .. 2026-10-01T11:09:54Z
+2026-10-02  scheduled sweep: 10:42:44 (1 h) window 2026-09-30T10:43:07Z .. 2026-10-02T10:43:07Z
+2026-10-03  scheduled sweep: 10:01:48 (1 h) window 2026-10-01T10:02:12Z .. 2026-10-03T10:02:12Z
+2026-10-04  scheduled sweep: 10:44:06 (1 h) window 2026-10-02T10:44:26Z .. 2026-10-04T10:44:26Z
+2026-10-05  scheduled sweep: 11:48:41 (1 h) window 2026-10-03T11:49:06Z .. 2026-10-05T11:49:06Z
+2026-10-06  scheduled sweep: 11:28:58 (1 h) window 2026-10-04T11:29:26Z .. 2026-10-06T11:29:26Z
+2026-10-07  scheduled sweep: 11:18:39 (1 h) window 2026-10-05T11:18:57Z .. 2026-10-07T11:18:57Z
+2026-10-08  scheduled sweep: 11:35:05 (1 h) window 2026-10-06T11:35:33Z .. 2026-10-08T11:35:33Z
+2026-10-09  scheduled sweep: 11:29:27 (1 h) window 2026-10-07T11:29:50Z .. 2026-10-09T11:29:50Z
+2026-10-10  scheduled sweep: 10:46:57 (1 h) window 2026-10-08T10:47:23Z .. 2026-10-10T10:47:23Z
+2026-10-11  scheduled sweep: 10:59:34 (1 h) window 2026-10-09T10:59:53Z .. 2026-10-11T10:59:53Z
+2026-10-12  scheduled sweep: 12:25:04 (1 h) window 2026-10-10T12:25:27Z .. 2026-10-12T12:25:27Z
+2026-10-13  scheduled sweep: 12:07:57 (1 h) window 2026-10-11T12:08:34Z .. 2026-10-13T12:08:34Z
+2026-10-14  scheduled sweep: 09:41:49 (1 h) window 2026-10-12T09:42:06Z .. 2026-10-14T09:42:06Z
+2026-10-15  scheduled sweep: 09:23:04 (1 h) window 2026-10-13T09:23:24Z .. 2026-10-15T09:23:24Z
+2026-10-16  scheduled sweep: 09:15:37 (1 h) window 2026-10-14T09:16:04Z .. 2026-10-16T09:16:04Z
+2026-10-17  scheduled sweep: 08:46:34 (1 h) window 2026-10-15T08:46:53Z .. 2026-10-17T08:46:53Z
+2026-10-18  scheduled sweep: 09:02:33 (1 h) window 2026-10-16T09:02:58Z .. 2026-10-18T09:02:58Z
+2026-10-19  scheduled sweep: 10:14:43 (1 h) window 2026-10-17T10:15:06Z .. 2026-10-19T10:15:06Z
+2026-10-20  scheduled sweep: 09:36:14 (1 h) window 2026-10-18T09:36:37Z .. 2026-10-20T09:36:37Z
+2026-10-21  scheduled sweep: 09:35:30 (1 h) window 2026-10-19T09:35:51Z .. 2026-10-21T09:35:51Z
+2026-10-22  scheduled sweep: 09:35:56 (1 h) window 2026-10-20T09:36:24Z .. 2026-10-22T09:36:24Z
+2026-10-23  scheduled sweep: 09:31:57 (1 h) window 2026-10-21T09:32:29Z .. 2026-10-23T09:32:29Z
+2026-10-24  scheduled sweep: 09:05:05 (1 h) window 2026-10-22T09:05:35Z .. 2026-10-24T09:05:35Z
+2026-10-25  scheduled sweep: 09:22:11 (1 h) window 2026-10-23T09:22:37Z .. 2026-10-25T09:22:37Z
+2026-10-26  scheduled sweep: 10:28:30 (1 h) window 2026-10-24T10:28:56Z .. 2026-10-26T10:28:56Z
+2026-10-27  scheduled sweep: 10:01:05 (1 h) window 2026-10-25T10:01:35Z .. 2026-10-27T10:01:35Z
+2026-10-28  scheduled sweep: 10:47:10 (1 h) window 2026-10-26T10:47:33Z .. 2026-10-28T10:47:33Z
+2026-10-29  scheduled sweep: 11:04:02 (1 h) window 2026-10-27T11:04:29Z .. 2026-10-29T11:04:29Z
+2026-10-30  scheduled sweep: 10:59:45 (1 h) window 2026-10-28T11:00:11Z .. 2026-10-30T11:00:11Z
+2026-10-31  scheduled sweep: 10:34:15 (1 h) window 2026-10-29T10:34:38Z .. 2026-10-31T10:34:38Z
+2026-11-01  scheduled sweep: 11:27:56 (1 h) window 2026-10-30T11:28:19Z .. 2026-11-01T11:28:19Z
+2026-11-02  scheduled sweep: 12:49:55 (1 h) window 2026-10-31T12:50:25Z .. 2026-11-02T12:50:25Z
+2026-11-03  scheduled sweep: 12:18:31 (1 h) window 2026-11-01T12:18:56Z .. 2026-11-03T12:18:56Z
+2026-11-04  scheduled sweep: 12:28:48 (1 h) window 2026-11-02T12:29:10Z .. 2026-11-04T12:29:10Z
+2026-11-05  scheduled sweep: 12:42:26 (1 h) window 2026-11-03T12:42:53Z .. 2026-11-05T12:42:53Z
+2026-11-06  scheduled sweep: 12:25:26 (1 h) window 2026-11-04T12:25:51Z .. 2026-11-06T12:25:51Z
+2026-11-07  scheduled sweep: 11:17:35 (1 h) window 2026-11-05T11:18:01Z .. 2026-11-07T11:18:01Z
+2026-11-08  scheduled sweep: 11:29:20 (1 h) window 2026-11-06T11:29:45Z .. 2026-11-08T11:29:45Z
+2026-11-09  scheduled sweep: 13:18:50 (1 h) window 2026-11-07T13:19:10Z .. 2026-11-09T13:19:10Z
+2026-11-10  scheduled sweep: 12:56:31 (1 h) window 2026-11-08T12:56:54Z .. 2026-11-10T12:56:54Z
+2026-11-11  scheduled sweep: 12:06:42 (1 h) window 2026-11-09T12:07:08Z .. 2026-11-11T12:07:08Z
+2026-11-12  scheduled sweep: 13:12:12 (1 h) window 2026-11-10T13:12:45Z .. 2026-11-12T13:12:45Z
+2026-11-13  scheduled sweep: 12:34:27 (1 h) window 2026-11-11T12:34:54Z .. 2026-11-13T12:34:54Z
+2026-11-14  scheduled sweep: 11:43:23 (1 h) window 2026-11-12T11:43:43Z .. 2026-11-14T11:43:43Z
+2026-11-15  scheduled sweep: 12:13:36 (1 h) window 2026-11-13T12:13:55Z .. 2026-11-15T12:13:55Z
+2026-11-16  scheduled sweep: 13:06:06 (1 h) window 2026-11-14T13:06:30Z .. 2026-11-16T13:06:30Z
+2026-11-17  scheduled sweep: 13:48:04 (1 h) window 2026-11-15T13:48:30Z .. 2026-11-17T13:48:30Z
+2026-11-18  scheduled sweep: 13:23:29 (1 h) window 2026-11-16T13:23:55Z .. 2026-11-18T13:23:55Z
+2026-11-19  scheduled sweep: 13:50:37 (1 h) window 2026-11-17T13:51:01Z .. 2026-11-19T13:51:01Z
+days with a scheduled sweep: 51 of 51
+days without one: none
+2026-09-30  covered entirely by: run started 2026-10-01T11:09:17Z (1 h), window 2026-09-29T11:09:54Z .. 2026-10-01T11:09:54Z
+2026-10-01  covered entirely by: run started 2026-10-02T10:42:44Z (1 h), window 2026-09-30T10:43:07Z .. 2026-10-02T10:43:07Z
+2026-10-02  covered entirely by: run started 2026-10-03T10:01:48Z (1 h), window 2026-10-01T10:02:12Z .. 2026-10-03T10:02:12Z
+2026-10-03  covered entirely by: run started 2026-10-04T10:44:06Z (1 h), window 2026-10-02T10:44:26Z .. 2026-10-04T10:44:26Z
+2026-10-04  covered entirely by: run started 2026-10-05T11:48:41Z (1 h), window 2026-10-03T11:49:06Z .. 2026-10-05T11:49:06Z
+2026-10-05  covered entirely by: run started 2026-10-06T11:28:58Z (1 h), window 2026-10-04T11:29:26Z .. 2026-10-06T11:29:26Z
+2026-10-06  covered entirely by: run started 2026-10-07T11:18:39Z (1 h), window 2026-10-05T11:18:57Z .. 2026-10-07T11:18:57Z
+2026-10-07  covered entirely by: run started 2026-10-08T11:35:05Z (1 h), window 2026-10-06T11:35:33Z .. 2026-10-08T11:35:33Z
+2026-10-08  covered entirely by: run started 2026-10-09T11:29:27Z (1 h), window 2026-10-07T11:29:50Z .. 2026-10-09T11:29:50Z
+2026-10-09  covered entirely by: run started 2026-10-10T10:46:57Z (1 h), window 2026-10-08T10:47:23Z .. 2026-10-10T10:47:23Z
+2026-10-10  covered entirely by: run started 2026-10-11T10:59:34Z (1 h), window 2026-10-09T10:59:53Z .. 2026-10-11T10:59:53Z
+2026-10-11  covered entirely by: run started 2026-10-12T12:25:04Z (1 h), window 2026-10-10T12:25:27Z .. 2026-10-12T12:25:27Z
+2026-10-12  covered entirely by: run started 2026-10-13T12:07:57Z (1 h), window 2026-10-11T12:08:34Z .. 2026-10-13T12:08:34Z
+2026-10-13  covered entirely by: run started 2026-10-14T09:41:49Z (1 h), window 2026-10-12T09:42:06Z .. 2026-10-14T09:42:06Z
+2026-10-14  covered entirely by: run started 2026-10-15T09:23:04Z (1 h), window 2026-10-13T09:23:24Z .. 2026-10-15T09:23:24Z
+2026-10-15  covered entirely by: run started 2026-10-16T09:15:37Z (1 h), window 2026-10-14T09:16:04Z .. 2026-10-16T09:16:04Z
+2026-10-16  covered entirely by: run started 2026-10-17T08:46:34Z (1 h), window 2026-10-15T08:46:53Z .. 2026-10-17T08:46:53Z
+2026-10-17  covered entirely by: run started 2026-10-18T09:02:33Z (1 h), window 2026-10-16T09:02:58Z .. 2026-10-18T09:02:58Z
+2026-10-18  covered entirely by: run started 2026-10-19T10:14:43Z (1 h), window 2026-10-17T10:15:06Z .. 2026-10-19T10:15:06Z
+2026-10-19  covered entirely by: run started 2026-10-20T09:36:14Z (1 h), window 2026-10-18T09:36:37Z .. 2026-10-20T09:36:37Z
+2026-10-20  covered entirely by: run started 2026-10-21T09:35:30Z (1 h), window 2026-10-19T09:35:51Z .. 2026-10-21T09:35:51Z
+2026-10-21  covered entirely by: run started 2026-10-22T09:35:56Z (1 h), window 2026-10-20T09:36:24Z .. 2026-10-22T09:36:24Z
+2026-10-22  covered entirely by: run started 2026-10-23T09:31:57Z (1 h), window 2026-10-21T09:32:29Z .. 2026-10-23T09:32:29Z
+2026-10-23  covered entirely by: run started 2026-10-24T09:05:05Z (1 h), window 2026-10-22T09:05:35Z .. 2026-10-24T09:05:35Z
+2026-10-24  covered entirely by: run started 2026-10-25T09:22:11Z (1 h), window 2026-10-23T09:22:37Z .. 2026-10-25T09:22:37Z
+2026-10-25  covered entirely by: run started 2026-10-26T10:28:30Z (1 h), window 2026-10-24T10:28:56Z .. 2026-10-26T10:28:56Z
+2026-10-26  covered entirely by: run started 2026-10-27T10:01:05Z (1 h), window 2026-10-25T10:01:35Z .. 2026-10-27T10:01:35Z
+2026-10-27  covered entirely by: run started 2026-10-28T10:47:10Z (1 h), window 2026-10-26T10:47:33Z .. 2026-10-28T10:47:33Z
+2026-10-28  covered entirely by: run started 2026-10-29T11:04:02Z (1 h), window 2026-10-27T11:04:29Z .. 2026-10-29T11:04:29Z
+2026-10-29  covered entirely by: run started 2026-10-30T10:59:45Z (1 h), window 2026-10-28T11:00:11Z .. 2026-10-30T11:00:11Z
+2026-10-30  covered entirely by: run started 2026-10-31T10:34:15Z (1 h), window 2026-10-29T10:34:38Z .. 2026-10-31T10:34:38Z
+2026-10-31  covered entirely by: run started 2026-11-01T11:27:56Z (1 h), window 2026-10-30T11:28:19Z .. 2026-11-01T11:28:19Z
+2026-11-01  covered entirely by: run started 2026-11-02T12:49:55Z (1 h), window 2026-10-31T12:50:25Z .. 2026-11-02T12:50:25Z
+2026-11-02  covered entirely by: run started 2026-11-03T12:18:31Z (1 h), window 2026-11-01T12:18:56Z .. 2026-11-03T12:18:56Z
+2026-11-03  covered entirely by: run started 2026-11-04T12:28:48Z (1 h), window 2026-11-02T12:29:10Z .. 2026-11-04T12:29:10Z
+2026-11-04  covered entirely by: run started 2026-11-05T12:42:26Z (1 h), window 2026-11-03T12:42:53Z .. 2026-11-05T12:42:53Z
+2026-11-05  covered entirely by: run started 2026-11-06T12:25:26Z (1 h), window 2026-11-04T12:25:51Z .. 2026-11-06T12:25:51Z
+2026-11-06  covered entirely by: run started 2026-11-07T11:17:35Z (1 h), window 2026-11-05T11:18:01Z .. 2026-11-07T11:18:01Z
+2026-11-07  covered entirely by: run started 2026-11-08T11:29:20Z (1 h), window 2026-11-06T11:29:45Z .. 2026-11-08T11:29:45Z
+2026-11-08  covered entirely by: run started 2026-11-09T13:18:50Z (1 h), window 2026-11-07T13:19:10Z .. 2026-11-09T13:19:10Z
+2026-11-09  covered entirely by: run started 2026-11-10T12:56:31Z (1 h), window 2026-11-08T12:56:54Z .. 2026-11-10T12:56:54Z
+2026-11-10  covered entirely by: run started 2026-11-11T12:06:42Z (1 h), window 2026-11-09T12:07:08Z .. 2026-11-11T12:07:08Z
+2026-11-11  covered entirely by: run started 2026-11-12T13:12:12Z (1 h), window 2026-11-10T13:12:45Z .. 2026-11-12T13:12:45Z
+2026-11-12  covered entirely by: run started 2026-11-13T12:34:27Z (1 h), window 2026-11-11T12:34:54Z .. 2026-11-13T12:34:54Z
+2026-11-13  covered entirely by: run started 2026-11-14T11:43:23Z (1 h), window 2026-11-12T11:43:43Z .. 2026-11-14T11:43:43Z
+2026-11-14  covered entirely by: run started 2026-11-15T12:13:36Z (1 h), window 2026-11-13T12:13:55Z .. 2026-11-15T12:13:55Z
+2026-11-15  covered entirely by: run started 2026-11-16T13:06:06Z (1 h), window 2026-11-14T13:06:30Z .. 2026-11-16T13:06:30Z
+2026-11-16  covered entirely by: run started 2026-11-17T13:48:04Z (1 h), window 2026-11-15T13:48:30Z .. 2026-11-17T13:48:30Z
+2026-11-17  covered entirely by: run started 2026-11-18T13:23:29Z (1 h), window 2026-11-16T13:23:55Z .. 2026-11-18T13:23:55Z
+2026-11-18  covered entirely by: run started 2026-11-19T13:50:37Z (1 h), window 2026-11-17T13:51:01Z .. 2026-11-19T13:51:01Z
+2026-11-19  covered entirely by: none
+days covered entirely by a listed sweep's window: 50 of 51
+days not covered entirely: 2026-11-19

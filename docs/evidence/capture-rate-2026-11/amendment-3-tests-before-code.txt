@@ -1,0 +1,21 @@
+tests of amendment 3 at 2d9ad315 (code of 184fa221), before the code; laptop, exact pins
+E   FileNotFoundError: [Errno 2] No such file or directory: '<clone>\\docs\\evidence\\capture-rate-2026-11\\sweep_runs.py'
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError: [Errno 2] No such file or directory: '<clone>\\docs\\evidence\\capture-rate-2026-11\\sweep_runs.py'
+E   FileNotFoundError: [Errno 2] No such file or directory: '<clone>\\docs\\evidence\\capture-rate-2026-11\\sweep_runs.py'
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError: [Errno 2] No such file or directory: '<clone>\\docs\\evidence\\capture-rate-2026-11\\sweep_runs.py'
+      capture_lifetimes.py: error: unrecognized arguments: --sweep-runs <pytest tmp>\runs0\sweep-runs.tsv
+      capture_lifetimes.py: error: unrecognized arguments: --sweep-runs <pytest tmp>\runs0\sweep-runs.tsv
+PASSED tests/test_capture_lifetimes.py::test_without_the_flag_the_skipped_day_stays_and_fails_p1
+PASSED tests/test_capture_lifetimes.py::test_an_excluded_day_leaves_the_selection_and_the_week
+PASSED tests/test_capture_lifetimes.py::test_both_ends_can_be_excluded_and_are_listed_in_date_order
+PASSED tests/test_capture_lifetimes.py::test_an_exclusion_outside_the_selection_or_given_twice_is_refused[extra0---exclude-day outside 2026-11-16 to 2026-11-24: 2026-11-25]
+PASSED tests/test_capture_lifetimes.py::test_an_exclusion_outside_the_selection_or_given_twice_is_refused[extra1---exclude-day outside 2026-11-16 to 2026-11-24: 2026-11-15]
+PASSED tests/test_capture_lifetimes.py::test_an_exclusion_outside_the_selection_or_given_twice_is_refused[extra2-given twice]
+PASSED tests/test_capture_lifetimes.py::test_without_sweep_runs_there_is_no_sweep_level_line
+FAILED tests/test_sweep_days.py::test_the_sweep_line_is_read_with_its_window_and_step
+FAILED tests/test_sweep_days.py::test_a_log_without_the_sweep_line_is_not_a_sweep
+FAILED tests/test_sweep_days.py::test_a_listed_sweep_counts_whatever_it_filed
+FAILED tests/test_sweep_days.py::test_with_a_step_only_sweeps_at_that_step_count
+FAILED tests/test_capture_lifetimes.py::test_the_sweep_level_line_counts_what_only_a_poll_held
+FAILED tests/test_capture_lifetimes.py::test_a_one_row_sweep_still_counts_as_the_sweep
+6 failed, 7 passed in 3.95s

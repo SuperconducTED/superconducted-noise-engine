@@ -1,0 +1,128 @@
+amendment 4's tests on the code of 0c2645c0 (tests added, code unchanged), 2026-12-07T07:11:15Z
+PYTHONPATH=src python -m pytest tests/test_capture_lifetimes.py tests/test_sweep_days.py -q -o addopts= -p no:cacheprovider -rfE
+.........FFF....F.F                                                                                                                                                                              [100%]
+============================================================================================== FAILURES ===============================================================================================
+________________________________________________________________________ test_a_list_with_two_steps_is_refused_without_a_step _________________________________________________________________________
+
+swept = (WindowsPath('<pytest tmp>/swept0'), WindowsPath('<pytest tmp>/runs0/sweep-runs.tsv'))
+tmp_path = WindowsPath('<pytest tmp>/test_a_list_with_two_steps_is_0')
+
+    def test_a_list_with_two_steps_is_refused_without_a_step(
+        swept: tuple[Path, Path], tmp_path: Path
+    ) -> None:
+        """C3. On the code before amendment 4 this exits 0 and reads 0 of 5: the 1 h run hides the miss (C1)."""
+        repo, _ = swept
+        done = _run_swept(repo, "--sweep-runs", str(_mixed_runs(tmp_path)))
+>       assert done.returncode != 0, done.stdout
+E       AssertionError: calibration-data 1bedd1bf0753980564eca2d0e99c8889f7445b6c  health/capture.tsv
+E           blob 6804d4f31c6eb21414b18648cbe84a7a36e24782; sha256 a032be84397a09929faf7c7a7a85ffd79bccd64e6de41b0b6aa75a874d5f8aef; 440 bytes
+E         
+E         record
+E           rows 6; document rows 6; documents 6
+E           documents listed on more than one row: 0
+E           no_documents rows: 0
+E           status: {'captured': 6}
+E           step_hours: {'0.25': 6}
+E           capture runs (distinct run_id): 1
+E           recorded days 3, 2026-11-16 to 2026-11-18; missing: none
+E           document rows whose stamp date differs from their day: 0
+E         
+E         selected documents stamped 2026-11-16 to 2026-11-18: 6
+E         
+E         week       recorded days   held / exist   capture
+E         2026-W47   3 (2026-11-16..2026-11-18)      6 /    6   100.0%
+E         total      6 / 6   capture 100.0%; missed 0
+E         
+E         lifetimes known for 5 of 6 documents (1 unknown: successor on a missing day, or none)
+E         lifetime          held   missed
+E         under 0.25 h         0        0
+E         0.25 to 0.5 h        0        0
+E         0.5 to 1 h           0        0
+E         1 to 2 h             0        0
+E         2 to 6 h             0        0
+E         6 h or more          5        0
+E         lived 1.0 h or more: 5 documents, 0 missed
+E         lived 0.5 h or more: 5 documents, 0 missed
+E         lived 0.25 h or more: 5 documents, 0 missed
+E         P1: missed among documents with a known lifetime of 0.5 h or more: 0 of 5
+E         
+E         listed sweep runs: 3 (0.5 h: 2, 1 h: 1); ledger rows inside them: 5
+E         P1, sweep-level (amendment 3): in no listed sweep's ledger rows, among documents with a known lifetime of 0.5 h or more: 0 of 5
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['C:\\t1d-env\\venv\\Scripts\\python.exe', 'C:\\Users\\senso\\AppData\\Local\\Temp\\claude\\s\\2...ent 3): in no listed sweep's ledger rows, among documents with a known lifetime of 0.5 h or more: 0 of 5\n", stderr='').returncode
+
+tests\test_capture_lifetimes.py:233: AssertionError
+____________________________________________________________________________ test_with_a_step_only_runs_at_that_step_count ____________________________________________________________________________
+
+swept = (WindowsPath('<pytest tmp>/swept0'), WindowsPath('<pytest tmp>/runs0/sweep-runs.tsv'))
+tmp_path = WindowsPath('<pytest tmp>/test_with_a_step_only_runs_at_0')
+
+    def test_with_a_step_only_runs_at_that_step_count(swept: tuple[Path, Path], tmp_path: Path) -> None:
+        """C3: with ``--sweep-step 0.5`` the 1 h run is dropped and the miss is counted."""
+        repo, _ = swept
+        done = _run_swept(repo, "--sweep-runs", str(_mixed_runs(tmp_path)), "--sweep-step", "0.5")
+>       assert done.returncode == 0, done.stderr
+E       AssertionError: usage: capture_lifetimes.py [-h] --ref REF [--from FIRST] [--to LAST] [--exclude-day EXCLUDE] [--sweep-runs SWEEP_RUNS]
+E         capture_lifetimes.py: error: unrecognized arguments: --sweep-step 0.5
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\t1d-env\\venv\\Scripts\\python.exe', 'C:\\Users\\senso\\AppData\\Local\\Temp\\claude\\s\\2...clude-day EXCLUDE] [--sweep-runs SWEEP_RUNS]\ncapture_lifetimes.py: error: unrecognized arguments: --sweep-step 0.5\n').returncode
+
+tests\test_capture_lifetimes.py:243: AssertionError
+________________________________________________________________________________ test_a_step_without_a_list_is_refused ________________________________________________________________________________
+
+swept = (WindowsPath('<pytest tmp>/swept0'), WindowsPath('<pytest tmp>/runs0/sweep-runs.tsv'))
+
+    def test_a_step_without_a_list_is_refused(swept: tuple[Path, Path]) -> None:
+        """C3: ``--sweep-step`` alone would filter nothing, so it is refused."""
+        repo, _ = swept
+        done = _run_swept(repo, "--sweep-step", "0.5")
+        assert done.returncode != 0
+>       assert "--sweep-step needs --sweep-runs" in done.stderr
+E       AssertionError: assert '--sweep-step needs --sweep-runs' in 'usage: capture_lifetimes.py [-h] --ref REF [--from FIRST] [--to LAST] [--exclude-day EXCLUDE] [--sweep-runs SWEEP_RUNS]\ncapture_lifetimes.py: error: unrecognized arguments: --sweep-step 0.5\n'
+E        +  where 'usage: capture_lifetimes.py [-h] --ref REF [--from FIRST] [--to LAST] [--exclude-day EXCLUDE] [--sweep-runs SWEEP_RUNS]\ncapture_lifetimes.py: error: unrecognized arguments: --sweep-step 0.5\n' = CompletedProcess(args=['C:\\t1d-env\\venv\\Scripts\\python.exe', 'C:\\Users\\senso\\AppData\\Local\\Temp\\claude\\s\\2...clude-day EXCLUDE] [--sweep-runs SWEEP_RUNS]\ncapture_lifetimes.py: error: unrecognized arguments: --sweep-step 0.5\n').stderr
+
+tests\test_capture_lifetimes.py:260: AssertionError
+_____________________________________________________________________ test_a_day_is_covered_only_by_a_window_that_holds_all_of_it _____________________________________________________________________
+
+tmp_path = WindowsPath('<pytest tmp>/test_a_day_is_covered_only_by_0')
+
+    def test_a_day_is_covered_only_by_a_window_that_holds_all_of_it(tmp_path: Path) -> None:
+        """C4. Amendment 3 dated these runs 2026-11-17 and 2026-11-19, so it read 2026-11-18 as covered
+        and 2026-11-17 as not (C2)."""
+        done = _sweep_days(_midnight_runs(tmp_path), "--step", "0.5")
+        assert done.returncode == 0, done.stderr
+        lines = done.stdout.splitlines()
+        by_first = (
+            "covered entirely by: run started 2026-11-17T23:59:30Z (0.5 h), window "
+            "2026-11-16T00:00:00Z .. 2026-11-18T00:00:00Z"
+        )
+        by_second = (
+            "covered entirely by: run started 2026-11-19T23:59:50Z (0.5 h), window "
+            "2026-11-18T00:00:20Z .. 2026-11-20T00:00:20Z"
+        )
+>       assert f"2026-11-16  {by_first}" in lines
+E       AssertionError: assert '2026-11-16  covered entirely by: run started 2026-11-17T23:59:30Z (0.5 h), window 2026-11-16T00:00:00Z .. 2026-11-18T00:00:00Z' in ['sweep-runs-midnight.tsv: 2 sweep runs listed; step 0.5 h only', '2026-11-16  scheduled sweep: none', '2026-11-17  sc...eep: 23:59:50 (0.5 h) window 2026-11-18T00:00:20Z .. 2026-11-20T00:00:20Z', 'days with a scheduled sweep: 2 of 4', ...]
+
+tests\test_sweep_days.py:128: AssertionError
+_____________________________________________________________________________ test_a_step_filter_applies_to_coverage_too ______________________________________________________________________________
+
+tmp_path = WindowsPath('<pytest tmp>/test_a_step_filter_applies_to_0')
+
+    def test_a_step_filter_applies_to_coverage_too(tmp_path: Path) -> None:
+        """C4: a 1 h window is not a 0.5 h sweep's window."""
+        done = _sweep_days(_runs_file(tmp_path), "--step", "0.5")
+        assert done.returncode == 0, done.stderr
+        lines = done.stdout.splitlines()
+>       assert "2026-11-16  covered entirely by: none" in lines
+E       AssertionError: assert '2026-11-16  covered entirely by: none' in ['sweep-runs.tsv: 3 sweep runs listed; step 0.5 h only', '2026-11-16  scheduled sweep: none', '2026-11-17  scheduled s...eep: 12:00:00 (0.5 h) window 2026-11-17T12:00:30Z .. 2026-11-19T12:00:30Z', 'days with a scheduled sweep: 1 of 4', ...]
+
+tests\test_sweep_days.py:151: AssertionError
+======================================================================================= short test summary info =======================================================================================
+FAILED tests/test_capture_lifetimes.py::test_a_list_with_two_steps_is_refused_without_a_step - AssertionError: calibration-data 1bedd1bf0753980564eca2d0e99c8889f7445b6c  health/capture.tsv
+FAILED tests/test_capture_lifetimes.py::test_with_a_step_only_runs_at_that_step_count - AssertionError: usage: capture_lifetimes.py [-h] --ref REF [--from FIRST] [--to LAST] [--exclude-day EXCLUDE]...
+FAILED tests/test_capture_lifetimes.py::test_a_step_without_a_list_is_refused - AssertionError: assert '--sweep-step needs --sweep-runs' in 'usage: capture_lifetimes.py [-h] --ref REF [--from FIRST...
+FAILED tests/test_sweep_days.py::test_a_day_is_covered_only_by_a_window_that_holds_all_of_it - AssertionError: assert '2026-11-16  covered entirely by: run started 2026-11-17T23:59:30Z (0.5 h), win...
+FAILED tests/test_sweep_days.py::test_a_step_filter_applies_to_coverage_too - AssertionError: assert '2026-11-16  covered entirely by: none' in ['sweep-runs.tsv: 3 sweep runs listed; step 0.5 h onl...
+5 failed, 14 passed in 5.23s

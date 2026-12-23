@@ -1,0 +1,9 @@
+baseline: 11 passed in 5.31s
+mutant	file	prediction	outcome	ERROR lines	failing tests	matches
+C00 control: a node id that does not exist	-	harness error (pytest exit 4)	harness error (pytest exit 4)	1	-	True
+V01 an empty selection is not stopped	capture_lifetimes.py	killed	killed	0	test_empty_selection_reports_no_documents[args0], test_empty_selection_reports_no_documents[args1]	True
+V02 an empty record is not stopped	capture_lifetimes.py	survived	survived	0	-	True
+V03 an unread log does not stop the write	sweep_runs.py	killed	killed	0	test_unreadable_log_leaves_output_untouched[True], test_unreadable_log_leaves_output_untouched[False]	True
+V04 an unread log exits 0 (R07's place)	sweep_runs.py	killed	killed	0	test_unreadable_log_leaves_output_untouched[True], test_unreadable_log_leaves_output_untouched[False]	True
+V05 the unreachable guard is dropped	sweep_runs.py	survived	survived	0	-	True
+5 mutants and 1 control: 3 killed, 2 survived, 0 harness errors among the mutants; 0 against the prediction

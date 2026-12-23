@@ -1,0 +1,4 @@
+scheduled runs created 2026-09-30 to 2026-11-19: 949
+sweep runs that concluded success, written: 51
+sweep runs with another conclusion, not written: none
+runs whose log could not be read: none
