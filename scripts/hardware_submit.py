@@ -1319,6 +1319,9 @@ def run_report(
     or extend the run. Scores are read from ``scores_dir`` (the sealed folder of amendment 27,
     the jobs folder when not given), and each day's forecasts from ``sealed.json`` in the jobs
     folder. Only days with an ``operations.json`` completion marker contribute scores.
+
+    Amendment 43: A1 and A2 are each inconclusive below ``MIN_ARM_A_DAYS`` days holding a row that
+    both of that condition's predictors predicted (``days``); ``batch_means`` is the raw test.
     """
     if not jobs_dir.is_dir():
         raise RefusedError(f"{jobs_dir} is not a folder")
@@ -1365,12 +1368,17 @@ def run_report(
         pairs = level_minus_other(discriminating, other)
         values = [(d, (when - first_day).days) for d, when in pairs]
         test = batch_means_test(values, ARM_A_BATCHES, side=-1)
+        # Amendment 43: a day counts for this condition when it holds a row both predicted. A day
+        # without the control stays completed (amendment 36) but gives A2 nothing.
+        condition_days = len({when for _, when in pairs})
+        too_few = condition_days < MIN_ARM_A_DAYS
         return {
             "rows": len(pairs),
+            "days": condition_days,
             "mean_d": float(np.mean([d for d, _ in pairs])) if pairs else None,
             "batch_means": test,
-            "passes": test["passes"],
-            "inconclusive": test["inconclusive"],
+            "passes": test["passes"] and not too_few,
+            "inconclusive": test["inconclusive"] or too_few,
             "block3_sensitivity": _block3_sensitivity(pairs, span=span, seed=seed),
         }
 
