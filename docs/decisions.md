@@ -807,6 +807,20 @@ scope), Dr. Akba's recommendation recorded in Issue #2 body.
 > review. Changing item 2 changes this ADR's protocol, so it also needs
 > Dr. Akba's sign-off, recorded as `docs/team.md` describes.
 
+> Approvals · as-of 2026-12-23, later the same day · issue #62. Appended;
+> the note above stays as written.
+>
+> - **Bengisu agrees with decisions 1 and 2**, relayed by
+>   @mertefesensoy. The request the note above records as open is
+>   answered.
+> - **Dr. Akba approves changing item 2** from one snapshot to many,
+>   recorded in `docs/advisor/2026-09-03-decisions-from-akba.md`, entry
+>   of 2026-12-23.
+> - **Still open**: the ranking rule itself. It is not written, so
+>   neither approval covers it, and Bengisu reviews it before any
+>   further snapshot is run. Until it is adopted, item 2 stands as
+>   written and names no winner. The status stays **Open**.
+
 ---
 
 ## ADR-020 — Calibration snapshot schema and storage

@@ -545,3 +545,19 @@ File 06's figures were laptop measurements, provisional and not registered, as i
 | **Date given** | 2026-11-15, the lead's signature under the delegation above. |
 | **Medium** | Written: @mertefesensoy's decision of 2026-11-15, recorded here by him. |
 | **Unblocks** | The sign-off question the 2026-09-29 amendment records in ADR-025. |
+
+## Decision, 2026-12-23: ADR-019's ablation may be ranked over many snapshots, not one
+
+| | |
+| --- | --- |
+| **Question** | ADR-019's item 2 fixes "a single representative snapshot". The winner changes with the snapshot (`docs/evidence/mf-ablation/snapshot-dependence-2026-12-23/`). May item 2 become a set of snapshots? |
+| **Answer** | Yes. |
+| **Approver** | Dr. Fırat Akba, as reported by @mertefesensoy, who holds his sign-off. ADR-019 compares the membership functions of the Type-1 and Interval Type-2 engines, so it is also a fuzzy-engine item under the delegation of the 2026-10-21 entry. |
+| **Date given** | Not stated when this was recorded. Reported by @mertefesensoy on 2026-12-23. |
+| **Medium** | Not stated when this was recorded: a sign-off held by @mertefesensoy, outside this repository. |
+| **Unblocks** | Writing the many-snapshot ranking rule for Issue #62. |
+
+**The scope, stated exactly.**
+
+- It approves the change from one snapshot to many. It approves no particular rule: which days, which statistic and what margin are not written yet.
+- It does not answer register item 8, ADR-019's closure. That still waits for a ranking, and ADR-019's `**Status**` line stays Open.

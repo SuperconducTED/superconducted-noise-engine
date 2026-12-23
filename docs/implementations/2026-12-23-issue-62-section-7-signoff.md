@@ -79,6 +79,17 @@ Criteria and predictions, fixed before the run of record:
 sign-off on that change of protocol; Burak's desktop run. Why the winner moves was not isolated: the mean features, the
 clamp and the used qubits' own `T1` and `T2` all change with the snapshot.
 
+### Update, 2026-12-23: two of the open points are answered
+
+The paragraph above stays as written. The lead reports two answers, both given outside GitHub:
+
+- **@bengisucvd agrees with decisions 1 and 2.** Relayed by the lead; her own review on PR #174 is still requested.
+- **Dr. Akba approves moving item 2 from one snapshot to many.** Recorded in the decisions register, with its date and
+  medium marked as not stated.
+
+One file is added to the table above: `docs/advisor/2026-09-03-decisions-from-akba.md`, one appended entry. Still open: the
+ranking rule and its review, and Burak's desktop run.
+
 ## Related Docs
 
 - Issue #62 section 7; PR #171 and `docs/implementations/2026-12-07-issue-62-mf-ablation.md`
