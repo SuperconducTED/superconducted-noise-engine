@@ -1,9 +1,10 @@
 """Mutation check of ``scripts/train_anfis.py`` (Issue #60, FR-15 and FR-16).
 
-    python docs/evidence/first-anfis-fit/mutate.py --python <interpreter> --work <empty folder> --out <file>
+    python docs/evidence/first-anfis-fit/mutate.py --python <interpreter>
+        --work <empty folder> --out <file>
 
-Every mutant replaces one piece of text, which must occur exactly once, in its own ``git archive`` copy
-of HEAD, so the checkout is never edited. Three copies run at a time. ``killed`` is pytest exit 1,
+Every mutant replaces one piece of text, which must occur exactly once, in its own
+``git archive`` copy of HEAD, so the checkout is never edited. Three copies run at a time. ``killed`` is pytest exit 1,
 ``survived`` is exit 0, and anything else is a harness error. Exits 1 on a harness error or on an
 outcome that differs from its prediction.
 """
@@ -32,7 +33,8 @@ MUTANTS: tuple[tuple[str, str, str, str], ...] = (
     ),
     (
         "M02 the spread is read from every row",
-        'if row["qubit_digest"] in wanted\n        ]\n    if len(spreads) != len(gradient.provenance)',
+        'if row["qubit_digest"] in wanted\n        ]\n'
+        "    if len(spreads) != len(gradient.provenance)",
         "]\n    if not wanted",
         "killed",
     ),
@@ -62,7 +64,7 @@ MUTANTS: tuple[tuple[str, str, str, str], ...] = (
         "M10 the fitted figure is the warm start's",
         "evaluate_rmse(fitted, rows)",
         "evaluate_rmse(anchored, rows)",
-        "survived",
+        "killed",
     ),
     (
         "M11 the seed walk takes the first draw",
@@ -74,7 +76,7 @@ MUTANTS: tuple[tuple[str, str, str, str], ...] = (
         "M12 any identity row rejects a draw",
         "return all(is_identity",
         "return any(is_identity",
-        "survived",
+        "killed",
     ),
     ("M13 an existing file is overwritten", "if path.exists():", "if False:", "killed"),
     ("M14 split may equal until", "if split >= until:", "if split > until:", "killed"),

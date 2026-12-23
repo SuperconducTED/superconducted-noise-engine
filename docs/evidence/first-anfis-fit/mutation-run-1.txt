@@ -1,0 +1,18 @@
+HEAD d8c455f954c8d7a083d74a91a62010e96e765465
+C00 control: no change: survived (predicted survived)
+M01 later rows are not dropped: killed (predicted killed)
+M02 the spread is read from every row: killed (predicted killed)
+M03 the grid is built from half the gradient rows: killed (predicted killed)
+M04 coherence is read as seconds: killed (predicted killed)
+M05 no early stopping: killed (predicted killed)
+M06 stops on the gradient rows: killed (predicted killed)
+M07 the ridge is not passed on: killed (predicted killed)
+M08 the constant is the scored rows' own mean: killed (predicted killed)
+M09 the line has no bias: killed (predicted killed)
+M10 the fitted figure is the warm start's: survived (predicted survived)
+M11 the seed walk takes the first draw: killed (predicted killed)
+M12 any identity row rejects a draw: survived (predicted survived)
+M13 an existing file is overwritten: killed (predicted killed)
+M14 split may equal until: killed (predicted killed)
+M15 the clamp box is the full range: killed (predicted killed)
+15 mutants and a control; 0 against the prediction

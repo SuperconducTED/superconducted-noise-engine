@@ -303,6 +303,35 @@ def test_identity_means_no_damping_on_every_row(tmp_path: Path) -> None:
     assert train_anfis._is_identity(base, survey.samples)
 
 
+def test_the_fitted_and_anchored_figures_are_their_own_models(tmp_path: Path) -> None:
+    rows = _rows()
+    _, metrics = _run(tmp_path / "a", rows)
+    path = tmp_path / "a" / "rows.tsv"
+    cut = train_anfis.cut_rows(load_training_tsv(path, archive_ref=REF), split=SPLIT, until=UNTIL)
+    survey = train_anfis.gradient_survey(path, cut.gradient)
+    anchored, _ = train_anfis.warm_start("GaussianMF", survey, SECONDS, init="anchored")
+    fitted = ablation.load_rule_base(tmp_path / "a" / "fit.model.json")
+    for name, base in (("trained", fitted), ("anchored", anchored)):
+        for label, part in (("gradient", cut.gradient), ("early", cut.early)):
+            error = _predict(base, part.features) - part.targets
+            expected = np.sqrt(np.mean(error**2, axis=0)).tolist()
+            assert metrics["rmse"][name][label] == pytest.approx(expected, rel=1e-9)
+    assert metrics["rmse"]["trained"] != metrics["rmse"]["anchored"]
+
+
+def test_a_draw_that_is_identity_on_some_rows_only_is_viable(tmp_path: Path) -> None:
+    path = _write(tmp_path / "rows.tsv", _rows())
+    cut = train_anfis.cut_rows(load_training_tsv(path, archive_ref=REF), split=SPLIT, until=UNTIL)
+    survey = train_anfis.gradient_survey(path, cut.gradient)
+    base, _ = train_anfis.warm_start("GaussianMF", survey, SECONDS, init="anchored")
+    middle = float(np.median(survey.samples[:, 0]))
+    for rule in base.rules:
+        # Both outputs are T1 minus its median: negative, so identity, on half of the rows.
+        rule.consequent_params[:] = [[1.0, 0.0, 0.0, -middle]] * 2
+    assert not train_anfis._is_identity(base, survey.samples)
+    assert train_anfis._is_identity(base, survey.samples[survey.samples[:, 0] < middle])
+
+
 @pytest.mark.parametrize(
     ("extra", "message"),
     [
