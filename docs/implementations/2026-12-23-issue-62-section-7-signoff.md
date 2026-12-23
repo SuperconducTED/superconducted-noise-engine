@@ -64,6 +64,21 @@ Criteria and predictions, fixed before the run of record:
     $env:PYTHONPATH = "src;."; $env:OMP_NUM_THREADS = "1"
     python docs/evidence/mf-ablation/snapshot-dependence-2026-12-23/sweep.py --ref b6c5cc031889fe859cc08e78c37c06cb9786ff89 --out sweep.tsv
 
+### Results, 2026-12-23 (laptop, provisional)
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** `GaussianMF` over `TriangularMF`, margin 1.013e-6. |
+| 2 | **Holds**, all nine size and seed cases. |
+| 3 | **Holds.** 3, 3, 1, 1 and 1. With the recorded snapshot, ten days: `TrapezoidalMF` 3, `IntervalGaussianMF` 3, `GaussianMF` 2, `TriangularMF` 1, `TanhMF` 1. Margins from 8.9e-7 to 7.5e-5. |
+| 4 | **Holds.** The run of record and its repeat are byte-identical. After them ruff changed only the script's import block (one blank line). |
+| 5 | **Holds.** `docs/decisions.md` gains lines only, inside ADR-019; the gates are clean. |
+| 6 | Holds at this commit. |
+
+**Still open.** @bengisucvd's agreement on decisions 1 and 2, and her review of a ranking over many snapshots; Dr. Akba's
+sign-off on that change of protocol; Burak's desktop run. Why the winner moves was not isolated: the mean features, the
+clamp and the used qubits' own `T1` and `T2` all change with the snapshot.
+
 ## Related Docs
 
 - Issue #62 section 7; PR #171 and `docs/implementations/2026-12-07-issue-62-mf-ablation.md`

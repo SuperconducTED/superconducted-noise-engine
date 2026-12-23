@@ -774,6 +774,39 @@ scope), Dr. Akba's recommendation recorded in Issue #2 body.
 > `docs/decisions/drafts/ADR-019-mf-ablation-methodology.md` is retained as the
 > authoring record; this ledger entry is canonical.
 
+> Protocol decisions · as-of 2026-12-23 · issue #62 section 7, the
+> lead's decision. The items above are not edited; the status stays
+> **Open**.
+>
+> 1. **Primary mode**: density matrix, by fidelity and diagonal
+>    Hellinger. Counts mode is reported beside its measured floors and
+>    does not rank. Item 4 asks for fidelity, which counts cannot give.
+> 2. **Reference for the ranking**: `single_qubit_relaxation`, the
+>    engine's own scope. `full_device` rows are published as the gap.
+> 3. **Circuit sizes**, which item 1 leaves open: 4 qubits, Clifford
+>    depth 3, ansatz reps 2.
+> 4. **Random-consequent fallback**: not needed, since
+>    `feature_target_fn` is on `main`.
+>
+> Issue #62 asks for Bengisu's agreement on 1 and 2; it is requested
+> and not yet given.
+>
+> **No winner is named from a single snapshot.** Under item 2 as
+> written the winner changes with the day: over ten `ibm_fez` snapshots
+> from May to December 2026, `TrapezoidalMF` leads on 3,
+> `IntervalGaussianMF` on 3, `GaussianMF` on 2, `TriangularMF` on 1 and
+> `TanhMF` on 1, by margins of 9e-7 to 8e-5 in mean Hellinger
+> (`docs/evidence/mf-ablation/snapshot-dependence-2026-12-23/`; laptop,
+> provisional, no register row). These counts do not rank the shapes.
+> ADR-009 should not take its type-1 against type-2 rows from one
+> snapshot either.
+>
+> **Proposed, not decided**: item 2 becomes a set of snapshots, with
+> the selection rule, the statistic across days and the margin fixed
+> before any further snapshot is run. The statistic is Bengisu's to
+> review. Changing item 2 changes this ADR's protocol, so it also needs
+> Dr. Akba's sign-off, recorded as `docs/team.md` describes.
+
 ---
 
 ## ADR-020 — Calibration snapshot schema and storage
