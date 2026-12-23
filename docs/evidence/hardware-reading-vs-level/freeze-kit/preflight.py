@@ -2,9 +2,9 @@
 
     python <this file> <every argument the scheduled task passes to hardware_daily.py>
 
-Run from the clone's root with ``PYTHONPATH=".;src"``. It never calls ``build``, which submits inside
-the window and writes ``missed.json`` for the day after it. ``--no-account`` skips the checks that
-need the key. Prints one line per check; exits 1 if any fails. The token is removed from every
+Run from the clone's root with ``PYTHONPATH=".;src"``. It never calls ``build``, which submits
+inside the window and writes ``missed.json`` for the day after it. ``--no-account`` skips the checks
+that need the key. Prints one line per check; exits 1 if any fails. The token is removed from every
 message.
 """
 

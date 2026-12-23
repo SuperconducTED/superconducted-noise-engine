@@ -42,3 +42,56 @@ submit inside the window. The token never reaches its output.
 3. The header check refuses a text that has the hash but still says DRAFT, which `check_frozen` accepts.
 4. With a fake service built from an archived file, the preflight passes, calls neither `submit` nor `run`, and prints no token. With the service failing, it exits 1.
 5. A run of `freeze.py` before its instant is refused.
+
+---
+
+# Results, 2026-12-23 (laptop, provisional)
+
+| # | Prediction | Outcome |
+| --- | --- | --- |
+| 1 | the hardware tests pass on a merge of the three PRs onto `main` | held: 591 passed, 2 skipped. This run was started before the plan above was committed |
+| 2 | a mock freeze passes the guard; a short SHA, an untracked file, other controls and the draft are refused | held |
+| 3 | the header check refuses a DRAFT header that carries the hash; `check_frozen` accepts it | held, both halves |
+| 4 | the preflight passes on a fake service with reads only, prints no token, and exits 1 when the service fails | held |
+| 5 | `freeze.py` before its instant is refused | held |
+
+`rehearsal-output.txt` lists the 14 cases. The mock freezes were made in a throwaway worktree and are not pushed.
+
+## Found on the way
+
+- **The controls run takes about five minutes** on this laptop (309 s for the whole of `freeze.py`). Monday's times allow for it.
+- **The past-time read's format needs no key to settle.** The daily archive sweep makes the same call, `backend.properties(datetime=...)`, and stores the same `to_dict()` body, which this repository's parser
+  reads. What is open is only whether the submitting account is served it; the preflight asks.
+- **A task registered before day 1 is harmless:** the routine prints "nothing to do" outside the run's 15 days.
+- Creating the empty `data/hardware-125` branch, adding it as a worktree and a dry push were tried on a throwaway remote. No workflow runs on a push to it.
+- Monday's PowerShell block was printed with its real arguments and not registered.
+
+## What Changed
+
+| File | Change |
+| --- | --- |
+| `docs/evidence/hardware-reading-vs-level/freeze-kit/` | the two scripts, their rehearsal and its output, and Monday's runbook (`README.md`) |
+| this file | plan and results |
+
+## Mathematical / Statistical Details
+
+None changes. The freezing instant is a rule fixed before any controls are drawn, so the choice of the archive commit cannot depend on what the controls are.
+
+## Design Decisions
+
+- **09:00 UTC on the day before the first day** leaves the afternoon for the desktop and is late enough for the morning's merges. It is proposed here and stands once the lead agrees.
+- **Amendment 45 closes three rows by quoting what already decided them.** It decides nothing itself.
+- **No code of the run changes**, so Burak's review targets stay as they are.
+
+## Verification
+
+`rehearse_freeze.py`'s docstring gives the setup. `ruff check .`, `ruff format --check .` and `scripts/check_ids.py` are clean; `mypy --strict` was clean on the two scripts.
+
+## Not checked
+
+- Anything on the desktop, and anything against IBM's service: the account's checks have only met a fake one.
+- Whether IBM's usage answer has the field `usage_remaining_seconds`. If not, the preflight prints the answer to be read by eye.
+
+## Related Docs
+
+Pre-registration section 6; PR #177 (the desktop runbook); PRs #165, #169, #173; Issue #125.

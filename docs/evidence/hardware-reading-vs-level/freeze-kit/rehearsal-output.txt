@@ -1,0 +1,26 @@
+ok    guard: HEAD is the frozen commit, clean, controls ab63b1f5cd3e
+ok    first day: 2026-12-24, as declared
+ok    folders: empty, on data/hardware-125, a dry push needs no password
+ok    T1 environment: 0.14.2
+ok    archive: newest commit 0.4 h old
+ok    account: ibm_fez active, 3 jobs waiting
+ok    account: live capture parses, complete for the controls
+ok    account: past-time read parses: 2026-12-23T07:17:35+00:00
+ok    account: 600 s of QPU time left, 366 needed
+0 failed
+
+held   a frozen commit and a working account pass
+held   only reads were made
+held   an account that refuses fails, token hidden
+held   too little QPU time fails
+held   no past-time read fails
+held   a short commit fails
+held   another first day fails
+held   other controls fail
+held   an untracked file fails
+held   a jobs folder in use fails
+held   DRAFT header with the hash: check_frozen accepts
+held   DRAFT header with the hash: the header check refuses
+held   the unfrozen draft: check_frozen refuses
+held   the unfrozen draft: the header check refuses
+14 cases, 0 broken
