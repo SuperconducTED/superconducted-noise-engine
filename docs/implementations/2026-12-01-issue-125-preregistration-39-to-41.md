@@ -397,7 +397,7 @@ information passes 0.045 to 0.081 (N2 at `1a220220`). For A2, a day with no usab
 | 1 | **Holds.** `git diff --numstat da4bbdc7` on the pre-registration shows 0 removed lines. |
 | 2 | **Holds.** Inclusion, reasons, denominator and "no comparable day" are in part 1. |
 | 3 | **Holds.** Section 3.17's first paragraph separates the two uses of "control". |
-| 4 | **Holds.** The run gives the predicted figures. The open question is answered: every file with a missing value marks qubit 72 not operational, so no missing value falls on an operational qubit (`missing_values.out.txt`). After the run the script's imports were re-sorted by ruff; nothing else in it changed. |
+| 4 | **Holds.** The run gives the predicted figures. The open question is answered: every file with a missing value marks qubit 72 not operational, so no missing value falls on an operational qubit (`missing_values.out.txt`). After the run ruff removed one blank line from the script; nothing else in it changed. |
 | 5 | **Holds.** `check_ids.py`, `ruff check .` and `ruff format --check .` clean. Only `docs/` changes. |
 | 6 | Holds at this commit. |
 
