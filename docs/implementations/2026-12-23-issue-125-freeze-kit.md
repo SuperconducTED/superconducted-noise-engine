@@ -102,3 +102,18 @@ None changes. The freezing instant is a rule fixed before any controls are drawn
 ## Related Docs
 
 Pre-registration section 6; PR #177 (the desktop runbook); PRs #165, #169, #173; Issue #125.
+
+---
+
+# Second plan, 2026-12-23 evening: the mornings run in the cloud
+
+No team machine can host the run, and the lead chose GitHub's runners with Cloudflare as the clock (`2026-12-23-issue-125-cloud-mornings.md`, on `mert/issue-125-cloud-mornings`). Written before the change below.
+
+- `freeze.py`: amendment 44 becomes the cloud text proposed there. `--machine` and `--machine-agreed` go; `--merge-cloud` comes, and that merge must be in HEAD with its lists of locked packages, whose hashes enter the value table.
+- **Git's own message is printed when the controls run dies on a git error.** The third mock freeze ended with exit status 128 on one archive file and no reason shown. The file was readable minutes later; low memory on the laptop is likely and not proven.
+- `preflight.py` goes. `scripts/hardware_cloud_check.py` checks the same freeze and account, from the machine that will run.
+- `rehearse_freeze.py` runs that check against a mock freeze and a fake service.
+- The runbook is rewritten: no desktop.
+
+**Predictions.** (1) A mock freeze on a throwaway merge of the four branches ends in 0 and gives a header that `hardware_cloud_check.py` accepts. (2) With another first day, a short commit, an untracked file or the unfrozen draft the check fails. (3) A merge that is
+not in HEAD, and a taken amendment number, are refused before any controls are drawn. (4) A git failure inside the controls run is reported with git's message and leaves the pre-registration untouched.
