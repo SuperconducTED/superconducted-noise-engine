@@ -2,9 +2,8 @@
 
     python mutate.py <throwaway checkout> <first> <last>
 
-Each fault has the one or two tests that should notice it, so a run is short. Before each fault
-those tests run unchanged and must pass. Written before its first run; the prediction is that every fault
-is killed.
+Before each fault, the tests that should notice it run unchanged and must pass. Written before its
+first run; the prediction is that every fault is killed.
 """
 
 from __future__ import annotations

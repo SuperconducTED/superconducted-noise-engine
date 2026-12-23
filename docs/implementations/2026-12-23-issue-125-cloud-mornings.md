@@ -143,3 +143,21 @@ The key file for IBM is written outside every checkout and removed at the end; t
    `job_id.txt` is followed by a clean next morning; no file on the branch before day 15 carries a planted score in the clear.
 3. The real routine of `fc31b7c0`, on Aer, for days 1, 3 and 15, each morning on a **new** set of folders with only the branch carried over, gives the same scores and report as the committed rehearsal on one machine.
 4. On GitHub's machine the same rehearsal passes and day 1's build ends within 20 minutes.
+
+## Changed after a review of the code (`397c104a`)
+
+- **The check before the claim had never run.** It was a string started in another process and rehearsals skip it. It is now `scripts/hardware_cloud_check.py`, tested against a real git freeze and a fake IBM service, and it reads the first day
+  from the document's header only.
+- **The account can be checked before the freeze.** Mode `check` runs without `H125_FREEZE` and reports the device, a live capture, a past-time read and the QPU time left (366 s needed), the seal key and a dry push.
+- A day's second bundle was read before its first, because of how the names sort. They are read by day and number.
+- The workflow refuses a frozen commit that does not hold exactly one freeze folder.
+- **Open:** each morning installs its packages anew and `requirements.txt` pins the direct ones only. The rehearsal on GitHub prints both environments in full; those lists are to be committed and every morning installed from them.
+
+## Proposed amendment for the freeze, to replace the desktop text (the lead decides; not in force)
+
+> **The machine.** Every morning runs on a new GitHub-hosted Linux runner, with the frozen commit's code and the package versions listed in the freezing commit. A Cloudflare Worker asks for the run; a person may ask as well. The first
+> run to push the day's claim to `data/hardware-125` does the morning and any other run stops, so at most one job is submitted a day. A morning that fails after its claim is a failed day in amendment 18's sense and is not run again. Day 15,
+> which submits nothing, may be repeated.
+>
+> **The sealed folder.** Besides what amendment 27 names, the data branch receives, each morning, the sealed folder in encrypted form. The key is a secret of the repository. It is not printed or used before day 15 except by the morning's own run. Anyone who can change
+> the repository's workflows could read it, so until day 15 the seal rests on the team's agreement as well as on the encryption.
