@@ -7,8 +7,9 @@ Run from the clone's root with ``PYTHONPATH=".;src"``, on a branch from ``main``
 merges, on a clean tree, after ``git fetch origin``.
 
 The freezing instant is a rule and not a choice: 09:00 UTC on the day before the first day. The
-archive commit is the last first-parent ``calibration-data`` commit made at or before it. Exits 2 and
-writes nothing when a condition fails.
+archive commit is the last first-parent ``calibration-data`` commit made at or before it. Exits 2 when
+a condition fails. The pre-registration is written last, after the controls; if the script dies between
+the two, delete the ``freeze-<date>`` folder it made and run it again: the rule gives the same controls.
 """
 
 # ruff: noqa: E501  (the templates below are Markdown table rows, which cannot be wrapped)
@@ -94,8 +95,9 @@ Appended by the freezing commit, before any QPU job. No decision rule, threshold
     else runs on it from 06:30 until the morning's routine has ended. A morning it loses is a missed or failed day under amendment 18.
 45. **Rows of section 2 still marked open.** "Bootstrap unit" (amendment 8, "proposed, not frozen"): the decision rule
     uses amendment 25's batch means, and blocks of 3 days stay as the sensitivity it names. "Band in Arm B" (amendment
-    4) and "Decision rule", both "under Bengisu's review": reviewed and approved at `ae2f4884` on 2026-11-08, with the
-    rule as amendments 24 to 26, 28, 37 and 43 leave it.
+    4) and "Decision rule", both "under Bengisu's review": @bengisucvd approved sections 3.11 and 3.12 as they stood at
+    `ae2f4884` on 2026-11-08. What came after is the lead's decision and not her review: amendment 37, on her
+    re-review, and amendment 43's part 2, taken in her place (section 3.18).
 
 | Value | Frozen as |
 | --- | --- |
@@ -169,6 +171,9 @@ def main(argv: Sequence[str] | None = None, *, now: datetime | None = None) -> i
         full = check_code(merges)
         ref = git("rev-list", "-1", "--first-parent", f"--before={at.isoformat()}", ARCHIVE)
         text = PREREG.read_text(encoding="utf-8")
+        for taken in ("### 3.19 ", "\n44. ", "\n45. ", "### 6.9 "):
+            if taken in text:
+                raise NotReadyError(f"{taken.strip()!r} is taken: renumber this script's text")
         for needed in (DRAFT_STATUS, HEADER_END):
             replace_once(text, needed, needed)
         command = ["--mode", "controls", "--ref", ref, "--at", at.isoformat(), "--out", str(out)]

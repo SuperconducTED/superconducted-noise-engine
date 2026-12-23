@@ -6,7 +6,7 @@ For a first job on **Tuesday 29 December, 06:45 Istanbul (03:45 UTC)**. Times be
 | --- | --- |
 | `freeze.py` | writes the frozen pre-registration and the controls; commits nothing |
 | `preflight.py` | checks the machine, the freeze and the account; submits nothing |
-| `rehearse_freeze.py`, `rehearsal-output.txt` | 14 cases on a throwaway merge, with a fake IBM service |
+| `rehearse_freeze.py`, `rehearsal-output.txt` | 16 cases on a throwaway merge, with a fake IBM service |
 
 ## Before Monday
 
@@ -28,22 +28,26 @@ For a first job on **Tuesday 29 December, 06:45 Istanbul (03:45 UTC)**. Times be
     PYTHONPATH=src C:/h125/venv-t1/Scripts/python.exe -m pytest tests/test_hardware_t1_check.py -q -p no:cacheprovider
     D=docs/evidence/hardware-reading-vs-level/rehearsal-2026-11-08
     bash $D/rehearse_1d.sh <MAIN> C:/h125/out/rehearsal-main C:/h125/repo C:/h125/venv/Scripts/python.exe C:/h125/venv-t1/Scripts/python.exe
-    PYTHONIOENCODING=utf-8 C:/h125/venv/Scripts/python.exe $D/check_rehearsal.py C:/h125/out/rehearsal-main C:/h125/repo | tail -1
+    PYTHONIOENCODING=utf-8 C:/h125/venv/Scripts/python.exe $D/check_rehearsal.py C:/h125/out/rehearsal-main C:/h125/repo > C:/h125/out/check-main.txt; echo "checker exit $?"; tail -1 C:/h125/out/check-main.txt
 
-Expected: `git status` prints nothing, no test fails, and the checker's last line reports no failure. On the laptop the first test command gave 591 passed and 2 skipped on
+Expected: `git status` prints nothing, no test fails, and `checker exit 0`. On the laptop the first test command gave 591 passed and 2 skipped on
 a throwaway merge.
 
 ## 3. The freezing commit (Mert's laptop, 12:00)
 
-Not before 12:00: the archive commit is the last one made by 09:00 UTC, whatever the controls turn out to be. In Git Bash, about ten minutes:
+Not before 12:00: the archive commit is the last one made by 09:00 UTC, whatever the controls turn out to be. In Git Bash, about ten minutes, **in a new worktree**: the main checkout holds untracked files, and the script refuses a tree that is not clean.
+The laptop must not sleep meanwhile.
 
-    git fetch origin && git switch -c mert/issue-125-freeze origin/main && git merge --no-ff origin/mert/issue-125-freeze-kit
+    cd C:/Users/senso/Desktop/SuperconducTED/SuperconducTED-noise-engine && git fetch origin
+    git worktree add -b mert/issue-125-freeze C:/t1d-wt/freeze origin/main && cd C:/t1d-wt/freeze
+    git merge --no-ff --no-edit origin/mert/issue-125-freeze-kit
     export PYTHONPATH=".;src"
     C:/t1d-env/venv/Scripts/python.exe docs/evidence/hardware-reading-vs-level/freeze-kit/freeze.py --first-day 2026-12-29 \
         --merge-165 <sha> --merge-169 <sha> --merge-173 <sha> \
         --machine "Burak's desktop" --machine-agreed <date> --fallback-account "Dr. Fırat Akba's" --decided 2026-12-23
-    git diff
+    git status --short && git diff
 
+If the script dies after the controls have started, delete the `docs/evidence/hardware-reading-vs-level/freeze-2026-12-28` folder it made and run it again: the rule gives the same controls.
 Read the whole diff. Then commit, push, open the PR and note the full 40-character commit as `<FREEZE>`. **After this no rule changes.** The desktop checks out the pushed commit
 itself, so job 1 does not wait for the PR to merge.
 
@@ -70,7 +74,7 @@ In PowerShell, in one window, because the preflight and the task share `$a`:
     $env:PYTHONPATH = '.;src'
     C:\h125\venv\Scripts\python.exe docs\evidence\hardware-reading-vs-level\freeze-kit\preflight.py @a
 
-**Go on only at `0 failed`.** If only "past-time read" fails, the run can start: that read is a description (amendment 40), and a day without it is listed as such. If IBM answers
+**Go on only at `0 failed`.** If "past-time read" is the only line that says FAIL, the run can start: that read is a description (amendment 40), and a day without it is listed as such. If IBM answers
 nothing for the past, try `IBM_QUANTUM_INSTANCE` in `.env`. Any other failure is settled first.
 
     .\scripts\hardware_schedule.ps1 -Clone C:\h125\repo -Python C:\h125\venv\Scripts\python.exe -TaskLog C:\h125\task.log -Daily -RoutineArgs $a

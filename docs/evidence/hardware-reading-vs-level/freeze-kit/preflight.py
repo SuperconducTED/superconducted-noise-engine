@@ -119,51 +119,71 @@ def check_archive(args: argparse.Namespace) -> str:
     return f"newest commit {age.total_seconds() / 3600:.1f} h old"
 
 
-def _complete(document: dict[str, Any], qubits: Sequence[int]) -> None:
-    values = _live_record(document, datetime.now(UTC), BACKEND).values
-    missing = [q for q in qubits if q >= len(values) or not np.isfinite(values[q]).all()]
-    if missing:
-        raise CheckError(f"no complete values for control qubits {missing}")
+class Account:
+    """The morning's own connection, made once and shared. Nothing here creates a job."""
 
+    def __init__(self, args: argparse.Namespace, factory: Callable[..., Any] | None) -> None:
+        self._args, self._factory = args, factory
+        self._service: Any = None
+        self._device: Any = None
+        self._failure: Exception | None = None
 
-def check_account(args: argparse.Namespace, factory: Callable[..., Any] | None) -> list[str]:
-    """Connect as the morning does, and read; nothing here creates a job."""
-    made: list[Any] = []
-
-    def recording(**kwargs: Any) -> Any:
-        if factory is None:
+    def _connect(self, **kwargs: Any) -> Any:
+        if self._factory is None:
             from qiskit_ibm_runtime import QiskitRuntimeService
 
-            made.append(QiskitRuntimeService(**kwargs))
+            self._service = QiskitRuntimeService(**kwargs)
         else:
-            made.append(factory(**kwargs))
-        return made[-1]
+            self._service = self._factory(**kwargs)
+        return self._service
 
-    device = ibm_device(args.env_file, service_factory=recording)
-    controls = [
-        int(c["qubit"]) for c in load_controls(args.controls, backend=BACKEND)[0]["controls"]
-    ]
-    status = device.backend.status()
-    if not status.operational:
-        raise CheckError(f"{BACKEND} is not operational: {status.status_msg}")
-    check_rep_delay(REP_DELAY_S, device.rep_delay_range())
-    lines = [f"{BACKEND} {status.status_msg}, {status.pending_jobs} jobs waiting"]
-    _complete(device.capture(), controls)
-    lines.append("live capture parses, complete for the controls")
-    past = device.properties_at(datetime.now(UTC) - timedelta(hours=24))
-    if past is None:
-        raise CheckError("IBM returned nothing for 24 hours ago")
-    _complete(past, controls)
-    lines.append(f"past-time read parses: {past.get('last_update_date')}")
-    usage = made[-1].usage()
-    left = usage.get("usage_remaining_seconds")
-    if left is None:
-        lines.append(f"READ BY EYE, at least {NEEDED_S} s must be left: {usage}")
-    elif left < NEEDED_S:
-        raise CheckError(f"{left} s of QPU time left, {NEEDED_S} needed")
-    else:
-        lines.append(f"{left} s of QPU time left, {NEEDED_S} needed")
-    return lines
+    @property
+    def device(self) -> Any:
+        if self._failure is not None:
+            raise CheckError("no connection, see above")
+        if self._device is None:
+            try:
+                self._device = ibm_device(self._args.env_file, service_factory=self._connect)
+            except Exception as exc:
+                self._failure = exc
+                raise
+        return self._device
+
+    def _complete(self, document: dict[str, Any]) -> None:
+        loaded, _ = load_controls(self._args.controls, backend=BACKEND)
+        values = _live_record(document, datetime.now(UTC), BACKEND).values
+        qubits = [int(control["qubit"]) for control in loaded["controls"]]
+        missing = [q for q in qubits if q >= len(values) or not np.isfinite(values[q]).all()]
+        if missing:
+            raise CheckError(f"no complete values for control qubits {missing}")
+
+    def status(self) -> str:
+        status = self.device.backend.status()
+        if not status.operational:
+            raise CheckError(f"{BACKEND} is not operational: {status.status_msg}")
+        check_rep_delay(REP_DELAY_S, self.device.rep_delay_range())
+        return f"{BACKEND} {status.status_msg}, {status.pending_jobs} jobs waiting"
+
+    def live(self) -> str:
+        self._complete(self.device.capture())
+        return "parses, complete for the controls"
+
+    def past(self) -> str:
+        document = self.device.properties_at(datetime.now(UTC) - timedelta(hours=24))
+        if document is None:
+            raise CheckError("IBM returned nothing for 24 hours ago")
+        self._complete(document)
+        return f"parses, of {document.get('last_update_date')}"
+
+    def usage(self) -> str:
+        assert self.device is not None
+        usage = self._service.usage()
+        left = usage.get("usage_remaining_seconds")
+        if left is None:
+            raise CheckError(f"read this by eye, {NEEDED_S} s must be left: {usage}")
+        if left < NEEDED_S:
+            raise CheckError(f"{left} s of QPU time left, {NEEDED_S} needed")
+        return f"{left} s of QPU time left, {NEEDED_S} needed"
 
 
 def main(argv: Sequence[str] | None = None, *, factory: Callable[..., Any] | None = None) -> int:
@@ -183,7 +203,7 @@ def main(argv: Sequence[str] | None = None, *, factory: Callable[..., Any] | Non
     args = parser.parse_args(argv)
     secret = dotenv_values(args.env_file).get("IBM_QUANTUM_TOKEN") or ""
 
-    checks: list[tuple[str, Callable[[], str | list[str]]]] = [
+    checks: list[tuple[str, Callable[[], str]]] = [
         ("guard", lambda: check_guard(args)),
         ("first day", lambda: check_first_day(args)),
         ("folders", lambda: check_folders(args)),
@@ -191,14 +211,17 @@ def main(argv: Sequence[str] | None = None, *, factory: Callable[..., Any] | Non
         ("archive", lambda: check_archive(args)),
     ]
     if not args.no_account:
-        checks.append(("account", lambda: check_account(args, factory)))
+        account = Account(args, factory)
+        checks += [
+            ("account", account.status),
+            ("live capture", account.live),
+            ("past-time read", account.past),
+            ("QPU time", account.usage),
+        ]
     failed = 0
     for name, run in checks:
         try:
-            found = run()
-            text = "\n".join(
-                f"ok    {name}: {x}" for x in ([found] if isinstance(found, str) else found)
-            )
+            text = f"ok    {name}: {run()}"
         except Exception as exc:  # every check must be reported, whatever breaks
             failed += 1
             text = f"FAIL  {name}: {type(exc).__name__}: {exc}"

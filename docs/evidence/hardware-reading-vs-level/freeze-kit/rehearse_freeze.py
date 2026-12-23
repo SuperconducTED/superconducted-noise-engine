@@ -154,6 +154,9 @@ def main() -> int:
     expect("too little QPU time fails", 1, run(lambda **_: low), "300 s of QPU time left")
     silent = Service(document, past=False)
     expect("no past-time read fails", 1, run(lambda **_: silent), "returned nothing")
+    both = run(lambda **_: Service(document, remaining=300, past=False))
+    expect("no past-time read does not hide too little QPU time", 1, both, "FAIL  past-time read")
+    results.append(("and both are reported", "FAIL  QPU time" in both[1] and "2 failed" in both[1]))
     ok = lambda **_: Service(document)  # noqa: E731
     expect("a short commit fails", 1, run(ok, frozen_at=head[:8]), "40-character")
     expect("another first day fails", 1, run(ok, first_day="2027-02-01"), "the pre-registration")
