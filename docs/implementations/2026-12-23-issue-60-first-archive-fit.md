@@ -152,3 +152,6 @@ NC-021 is re-measured when this merges.
 
 `docs/roadmap/2026-12-01-issue-161-preregistration.md` section 4; `docs/evidence/first-anfis-fit/README.md`;
 `docs/implementations/2026-10-18-anfis-premise-stage.md`; `docs/implementations/2026-12-07-issue-62-mf-ablation.md`; ADR-014, ADR-024, ADR-027.
+
+**Full suite, alone, at `ac5da9f0`** (laptop, 2026-12-23): 2616 passed, 2 skipped, 1 warning in 1212 s, exit 0. That is `main`'s 2595 at `fa727925` plus the 23 tests here.
+The two skips need `qiskit_experiments`. Only documents changed after that commit.
