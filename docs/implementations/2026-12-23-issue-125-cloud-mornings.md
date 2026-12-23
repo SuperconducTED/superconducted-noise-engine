@@ -1,0 +1,64 @@
+# 2026-12-23: #125, the 14 mornings run on GitHub's runners
+
+**Author:** Mert Efe Şensoy. **Issue:** #125. **Branch:** `mert/issue-125-cloud-mornings`, from `main` @ `fa727925`. This part is committed before any test or code.
+
+## Problem
+
+Burak cannot host the run on his desktop, and Dr. Akba has no machine for it (the lead, 2026-12-23). The laptop slept for three hours the same afternoon. The lead asks for a cloud
+machine and points at the IBM key the repository's Actions already hold (`IBM_QUANTUM_TOKEN`, used by the calibration poller).
+
+## What was measured first
+
+`evidence/hardware-reading-vs-level/cloud-mornings-2026-12-23/poll-scheduled-runs.tsv`: the start of all 1,787 scheduled poll runs from 2026-09-11 to 2026-12-23 (four cron entries an
+hour; 1,786 succeeded). On how many of 103 mornings did GitHub start at least one run early enough to submit between 03:45 and 04:25 UTC?
+
+| A run may start and wait from | Mornings with none | Worst 14 days |
+| --- | ---: | ---: |
+| 03:45, no waiting | 90 | 14 |
+| 01:45 | 38 | 11 |
+| 00:45 | 9 | 6 |
+| 22:45 the evening before | 4 | 4 |
+
+The four are all in the last month. Amendment 28 needs 10 completed days of 14, so **the schedule alone cannot carry the run**.
+
+## Options
+
+| Option | For | Against |
+| --- | --- | --- |
+| Actions, scheduled | nothing to set up | the table above |
+| **Actions, 15 runs queued in advance, each behind an environment's wait timer; the schedule and a person as backups** | does not need the scheduler; the key stays where it is; each morning is independent; 4 CPUs and 16 GB; free for a public repository | the runner is new every day, so state must be carried; a public repository, so nothing unsealed may be stored |
+| A rented server with cron | an ordinary machine | an account and a card, the key copied onto it, one more machine to look after |
+| A run that sleeps and starts the next | no scheduler | a chain breaks once and stays broken; a runner idle all day |
+
+**Chosen: the second.** GitHub's documentation, read 2026-12-23: a wait timer is 1 to 43,200 minutes and is available to public repositories
+(https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments); a run may last 35 days, waiting included, and a job six hours
+(https://docs.github.com/en/actions/reference/limits). A rented server stays the fallback if the cloud rehearsal fails.
+
+## Design
+
+**The run's code does not change.** `scripts/hardware_daily.py` already runs on Linux: Burak's rehearsal of 2026-12-02 was under WSL2. A new `scripts/hardware_cloud.py` wraps one morning, and
+`.github/workflows/hardware-125.yml` starts it.
+
+1. **Three ways to start, one morning.** The queued run for the day, due at 02:45 UTC; backup schedule entries through the night; and a person pressing "Run workflow". Whoever comes first
+   does the morning. A run started early waits for 03:45.
+2. **At most one submission a day.** Runs share one concurrency group. Before the routine starts, the morning is *claimed*: a file for the day is pushed to `data/hardware-125`, and a run that
+   finds the claim, or whose push is refused, does nothing. A morning that dies after its claim is not tried again, as amendment 18 says of any failed morning. A run that dies before its
+   claim (a failed install, no network) leaves the morning to the next one.
+3. **The job id is pushed as soon as it exists**, while the routine is still scoring, so a runner that dies later does not take it along.
+4. **The sealed folder is carried encrypted.** Scores must stay unread until day 15 (amendment 27), and the branch is public. After each morning the folder is packed, encrypted with a key that only
+   the repository's secrets hold (`H125_SEAL_KEY`), and committed; the next morning restores it. If it cannot be restored, nothing is submitted over it: the morning fails before its claim.
+5. **The frozen commit is what runs.** The runner checks out the commit in the repository variable `H125_FREEZE`, and `check_frozen` tests it as on any machine. With the variable unset, nothing runs.
+6. **Rehearsal in the cloud**, on a push to `rehearse-125/**`: archived mornings on Aer, no key, its data on a throwaway repository inside the runner.
+
+## Owed to the pre-registration, before the freeze
+
+Amendment 44 (the freeze kit) names a desktop. It becomes: the machine is a GitHub-hosted Linux runner, a new one each morning; the claim; the encrypted sealed folder on the data branch, which amendment 27's "only job
+ids and that operational summary" does not mention.
+
+## Predictions
+
+1. The tests cannot be collected before the script exists.
+2. With a scripted routine and a real bare repository: two runs for one day make one submission; a claim that is refused submits nothing; a sealed folder comes back byte for byte the next morning; with a wrong key nothing is claimed; no
+   file on the branch but the encrypted one carries a score.
+3. A rehearsal of days 1, 3 and 15 through the wrapper on this laptop passes the committed checker's rules on sealing.
+4. In the cloud: the same rehearsal passes, and a morning's build ends within 20 minutes of its start.
