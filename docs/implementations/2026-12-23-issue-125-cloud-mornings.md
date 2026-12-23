@@ -106,3 +106,40 @@ Under A, Cloudflare asks for the run at 03:15 UTC and looks again at 03:30, 03:4
 schedule in GitHub is not used, and a person can still press the button.
 
 Not yet verified: the permission name a fine-grained GitHub token needs for the request, and the run on Cloudflare itself, which needs the lead's account.
+
+## Final design: Cloudflare is the clock (the lead, 2026-12-23), before any test or code
+
+| Part | File | What it does |
+| --- | --- | --- |
+| The clock | `cloudflare/h125-clock/` | a Worker on cron triggers. On the run's days it asks GitHub for the morning, unless `data/hardware-125` already shows it as claimed |
+| The start | `.github/workflows/hardware-125.yml` | `workflow_dispatch` only, no `schedule`. Prepares two environments and three checkouts (wrapper from `main`, the frozen commit, the data branch) and runs the wrapper. A push to `rehearse-125/**` runs the rehearsal instead, with no secret |
+| The morning | `scripts/hardware_cloud.py` | claims the day, runs the frozen commit's own `hardware_daily.py`, carries its state |
+
+**The clock.** Requests at 03:15, 03:30, 03:46, 04:00, 04:15 and 06:00 UTC. The first is early because a new machine needs minutes to install. The one at 06:00 is after the window: it cannot submit, but a morning nobody claimed is then
+recorded as missed and earlier jobs are scored. If GitHub's answer about the claim is unclear, the clock asks for the run: an extra run finds the claim and stops, a missing one loses a day.
+
+**The wrapper, in order.**
+
+1. The day is the UTC date. Outside days 1 to 15 it does nothing. More than 75 minutes before 03:45 it refuses, without a claim.
+2. A check that costs nothing and claims nothing: the freeze guard, and the device's status with the key. If it fails, the day stays free for the next request.
+3. It waits for 03:45, and only then claims: `claims/<day>.json`, committed and pushed. A push is accepted from one run only. After a push that failed, the branch is fetched: our run's claim, go on; another's, stop with success; none, try again.
+   Run and attempt are both in the claim, so GitHub's "re-run" of a dead morning is another run.
+4. Day 15 may be claimed again when the last claim is two hours old, because the routine is built to repeat that day. The workflow's time limit is two hours too, so two never work at once.
+5. The sealed folder is restored from the encrypted bundles. One that cannot be read makes the run end red, and does not stop the submission.
+6. The frozen routine runs without `--commit-data`. Meanwhile today's folder, and only that, is pushed when `submission.json` appears and again when `job_id.txt` does.
+7. At the end one commit carries everything together: the day's outputs, the `operations.json` of the jobs scored, and the new bundle. So no job can look scored on the branch while its scores are lost. Before day 15 the commit is refused
+   if the unsealed folder is in it.
+8. Exit 0 only if the routine, every bundle and every push were good.
+
+**Encryption.** Fernet from `cryptography` (AES-128-CBC with HMAC-SHA256), which `qiskit-ibm-runtime` already brings. Each morning's bundle holds the whole sealed folder and is never overwritten, so one damaged bundle is covered by the next.
+The key file for IBM is written outside every checkout and removed at the end; the routine is started without either secret in its environment.
+
+**Not covered.** A machine that dies between the claim and `submission.json` loses that day, as on any machine. One that dies between `submission.json` and `job_id.txt` leaves the operator's look-up (amendment 41, PR #173).
+
+### Predictions, replacing the earlier four
+
+1. `tests/test_hardware_cloud.py` and the clock's tests fail before the code exists.
+2. With a stand-in routine and a real bare repository every rule above holds, including: two runs for one day make one submission; a push that landed but reported failure is recognised as ours; a runner dead after `submission.json` or after
+   `job_id.txt` is followed by a clean next morning; no file on the branch before day 15 carries a planted score in the clear.
+3. The real routine of `fc31b7c0`, on Aer, for days 1, 3 and 15, each morning on a **new** set of folders with only the branch carried over, gives the same scores and report as the committed rehearsal on one machine.
+4. On GitHub's machine the same rehearsal passes and day 1's build ends within 20 minutes.
