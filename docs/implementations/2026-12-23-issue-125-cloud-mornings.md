@@ -167,3 +167,14 @@ The key file for IBM is written outside every checkout and removed at the end; t
 Days 1 and "1 again" were good. Day 3 submitted its job and then refused to score day 1's: `sealed.json no longer matches the hash written at submission`. The file day 1 wrote and the file in git are the same (`8c32fa78...`); the clone of day 3 had 6,400
 carriage returns added, by the `core.autocrlf=true` of Git for Windows. GitHub's Linux machines do not set it, so this would probably not have happened there. It must not depend on that: the first claim now commits a `.gitattributes` with
 `* -text`, and the tests clone with the Windows setting on every platform. Prediction 3 did not hold on the first run; rehearsal 2 repeats it.
+
+## Results on the laptop, 2026-12-23 (provisional)
+
+| # | Prediction | Outcome |
+| --- | --- | --- |
+| 1 | the tests fail before the code | held |
+| 2 | every rule holds with a stand-in routine and a real bare repository | held at the end; two faults were found on the way: the order of a day's bundles (review) and the line ends (rehearsal 1) |
+| 3 | days 1, 3 and 15 on new folders give the scores and report of one machine | did not hold in rehearsal 1, held in rehearsal 2 at `75f2ff11` (`rehearsal-2/check.out.txt`). The reference is the run of 2026-12-06 at `a4c6cc5c`, its report made again with `fc31b7c0`'s code |
+| 4 | the same on GitHub's machine, day 1's build within 20 minutes | see the next section |
+
+Planted faults: 26 of 26 killed, as predicted (`mutate.out.txt`, at `1abfea1b`, before the line-end rule). Full suite at `554ae3a5`: 2,641 passed, 2 skipped, 1 warning, in two halves; 48 of the 2,643 are new.
