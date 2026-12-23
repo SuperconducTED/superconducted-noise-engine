@@ -520,3 +520,26 @@ The gates ran on a clean clone of `a1a4e55d`; the commits after it change only `
 
 **Not done here.** CI on the new head. Baha's re-review. P1's reading after the change. NC-021 at this PR's merge
 (Rule 6): amendment 4 adds six tests.
+
+## Baha's two fixes of 2026-12-23 (`4183044f`), checked (plan)
+
+@BahaJarad's review of 2026-12-23 says the earlier findings are solved and names two more, which he fixed on this branch
+in `4183044f`, tests and code in one commit. He asked for the changes to be looked at. Nothing in them is edited here.
+
+1. `capture_lifetimes.py` divided by zero when the selected days hold no document. It now stops with "no documents
+   selected for … after exclusions", and with "capture record contains no days" on an empty record.
+2. `sweep_runs.py` wrote its list even when a run's log could not be read, and exited 1 after. A partial list could
+   overwrite a good one. It now prints the unread runs, leaves the output file alone and exits 1.
+
+**What is checked.**
+
+| # | Criterion |
+| --- | --- |
+| V1 | His four new test cases fail on the scripts at `1e6d3cac` and pass at `4183044f`, where both test files pass whole. |
+| V2 | `mutate_review_2026_12_23.py`, committed with its predictions before its run, takes each new line back out. It uses amendment 4's runner and strict rule; only the mutants and the selected tests are its own. |
+| V3 | ruff, `ruff format --check` and `check_ids.py` are clean. |
+
+**`R07` no longer applies.** Amendment 3's mutant `R07` replaces `return 1 if unread else 0`, which fix 2 removed, so
+`mutate_amendment_3.py` runs only up to `1e6d3cac`. It is dated evidence and is not edited. `V04` takes `R07`'s place, and
+where `R07` was predicted to survive ("the fetch is not under test"), `V04` is predicted killed: his tests cover it.
+(`C07` of the same script has matched two places since amendment 4's code, before this change.)
