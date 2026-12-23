@@ -1,0 +1,31 @@
+# Gates (2026-12-11), at a142c009 (code e8fc3550), laptop, pinned environment
+$ ruff check .
+All checks passed!
+exit=0
+$ ruff format --check .
+180 files already formatted
+exit=0
+$ mypy --strict
+Success: no issues found in 55 source files
+exit=0
+$ python scripts/check_ids.py
+No duplicate or colliding ADR / NC identifiers.
+exit=0
+$ python docs/evidence/hardware-reading-vs-level/amendment-42-2026-12-06/check_old_mutants.py
+stage-3-2026-11-09/mutate_stage_3.py: 42 mutants, 0 not exactly once []
+merge-2026-11-20/mutate_merge.py: 16 mutants, 0 not exactly once []
+day-15-2026-11-23/mutate_day_15.py: 33 mutants, 0 not exactly once []
+day-15-2026-11-25/mutate_f6.py: 8 mutants, 0 not exactly once []
+all apply
+exit=0
+$ mutate_a42.py's 12 mutant texts and its control, each counted in scripts/hardware_submit.py
+13 texts, counts [1]
+$ git diff --name-only a724c021 -- scripts tests src
+scripts/hardware_submit.py
+tests/test_hardware_submit.py
+$ git diff --stat 413786ef -- scripts/hardware_test_predictors.py scripts/hardware_reading_vs_level.py scripts/hardware_t1_check.py
+$ git diff --stat a724c021 -- docs/evidence/hardware-reading-vs-level/rehearsal-2026-11-08/check_rehearsal.py
+(empty above: unchanged; the checker compared with a724c021, the others with 413786ef)
+$ pytest tests -q   (alone on the laptop, nothing beside it)
+1836 passed, 2 skipped in 407.39s (0:06:47)
+exit=0

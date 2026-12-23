@@ -16,6 +16,13 @@ The report's keys are stage 2's (amendments 24 to 30). New here:
   adds ``sealed/``, equal to the sealed folder byte for byte;
 - **the day-15 report** is complete and lists fourteen days.
 
+Checker v3 (2026-12-06, #125 amendment 42, written before its first run): the two "holds
+operations only" checks accept ``archive_sha`` and ``control_file``, with their names unchanged, and
+six checks are appended after the existing 66. On days 1 and 3, ``archive_sha`` is the commit
+``rehearse_1d.sh``'s ``TIP`` names; ``control_file``'s path is in that commit, at or before the
+day's ``t_execute``; and ``properties-at-execution.json`` is ``{"none_returned": true}``, since the
+rehearsal's device returns no historical read.
+
 Prints each check and its evidence; exit 1 on any failure.
 """
 
@@ -28,6 +35,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -402,6 +410,8 @@ for name in ("operations.json",):
                 "queue_seconds",
                 "quantum_seconds",
                 "rows",
+                "archive_sha",
+                "control_file",
             },
             ops["rows"],
         )
@@ -466,6 +476,39 @@ check(
     steps[:2] == ["report", "unseal"] and "build" not in steps,
     (record.name, steps),
 )
+
+# --- checker v3: amendment 42, after the 66 checks above so their order is unchanged ---------------
+print("amendment 42: what each score recorded")
+REHEARSAL_TIP = "b9279b99"  # rehearse_1d.sh's TIP, the archive commit every score here reads
+
+
+def in_clone(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(CLONE), *args], capture_output=True, text=True)
+
+
+tip = in_clone("rev-parse", "--verify", f"{REHEARSAL_TIP}^{{commit}}").stdout.strip()
+for label, folder in (("day 1", day1), ("day 3", day3)):
+    ops = read(folder / "operations.json")
+    check(
+        f"{label}: operations.json names the archive commit the score read",
+        bool(tip) and ops["archive_sha"] == tip,
+        (ops["archive_sha"], tip),
+    )
+    control = ops["control_file"]
+    t_execute = ops["t_execute"]
+    check(
+        f"{label}: the control file is in that commit, at or before t_execute",
+        control is not None
+        and in_clone("cat-file", "-e", f"{ops['archive_sha']}:{control['path']}").returncode == 0
+        and datetime.fromisoformat(control["time"]) <= datetime.fromisoformat(t_execute),
+        (control, t_execute),
+    )
+    historical = read(folder / "properties-at-execution.json")
+    check(
+        f"{label}: properties-at-execution.json says the read returned nothing",
+        historical == {"none_returned": True},
+        historical,
+    )
 
 print()
 print(f"{len(failures)} failures: {failures}" if failures else "all checks pass")

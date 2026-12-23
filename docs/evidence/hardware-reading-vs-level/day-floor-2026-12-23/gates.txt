@@ -1,0 +1,24 @@
+# gates at e6d3664d, laptop, 2026-12-23
+$ mypy --strict
+Success: no issues found in 55 source files
+$ ruff check .
+All checks passed!
+$ ruff format --check .
+181 files already formatted
+$ check_ids.py
+No duplicate or colliding ADR / NC identifiers.
+$ check_old_mutants.py
+stage-3-2026-11-09/mutate_stage_3.py: 42 mutants, 0 not exactly once []
+merge-2026-11-20/mutate_merge.py: 16 mutants, 0 not exactly once []
+day-15-2026-11-23/mutate_day_15.py: 33 mutants, 0 not exactly once []
+day-15-2026-11-25/mutate_f6.py: 8 mutants, 0 not exactly once []
+all apply
+$ mutate_a42.py and mutate_cost.py texts
+amendment-42-2026-12-06/mutate_a42.py 13 texts, not once: []
+cost-field-2026-12-11/mutate_cost.py 6 texts, not once: []
+$ pytest tests -q -rs (alone)
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_hardware_t1_check.py:596: could not import 'qiskit_experiments': No module named 'qiskit_experiments'
+SKIPPED [1] tests\test_hardware_t1_check.py:608: could not import 'qiskit_experiments': No module named 'qiskit_experiments'
+================= 1844 passed, 2 skipped in 423.68s (0:07:03) =================
+exit 0

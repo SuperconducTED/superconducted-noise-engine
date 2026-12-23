@@ -1,0 +1,23 @@
+{
+  "day": "2026-11-04",
+  "job_number": 3,
+  "started": "2026-11-04T03:45:00+00:00",
+  "steps": [
+    {
+      "name": "build",
+      "exit": 0
+    },
+    {
+      "name": "score",
+      "exit": 0
+    },
+    {
+      "name": "t1 score",
+      "exit": 0
+    },
+    {
+      "name": "report",
+      "exit": 0
+    }
+  ]
+}

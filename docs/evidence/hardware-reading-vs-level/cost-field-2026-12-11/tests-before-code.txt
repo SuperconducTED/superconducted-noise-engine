@@ -1,0 +1,38 @@
+# Tests before code (2026-12-11): the cost-field tests, run against b486c7e9's scripts/hardware_submit.py (unchanged since a724c021)
+# PYTHONPATH=src;. python -m pytest <cost-tests.txt> -q -rfE --tb=line -p no:cacheprovider -o addopts=
+# laptop, pinned environment (Python 3.12.10, pytest 9.0.3); pytest's temporary paths shown as <tmp>
+
+FFFFFFFFF.                                                               [100%]
+================================== FAILURES ===================================
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:929: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:929: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:929: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:929: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:929: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:929: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:929: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+tests/test_hardware_submit.py:933: AttributeError: module 'scripts.hardware_submit' has no attribute 'qpu_seconds'
+E   assert None == 7.25
+---------------------------- Captured stdout call -----------------------------
+{"status": "scored", "job_id": "scripted-job", "job_number": 2, "t_s": "2026-10-23T03:50:00+00:00", "t_execute": "2026-10-23T05:50:00+00:00", "queue_seconds": 7200.0, "quantum_seconds": null, "rows": {"arm_a": 84, "arm_b_layouts": 6}, "archive_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "control_file": {"path": "snapshots/022.json", "time": "2026-10-23T00:00:00+00:00"}}
+tests/test_hardware_submit.py:961: assert None == 7.25
+=========================== short test summary info ===========================
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_reads_either_name_the_old_one_first[usage0-12.5]
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_reads_either_name_the_old_one_first[usage1-7.25]
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_reads_either_name_the_old_one_first[usage2-3.0]
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_reads_either_name_the_old_one_first[usage3-0]
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_reads_either_name_the_old_one_first[usage4-7.25]
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_reads_either_name_the_old_one_first[usage5-None]
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_reads_either_name_the_old_one_first[usage6-None]
+FAILED tests/test_hardware_submit.py::test_qpu_seconds_is_none_without_a_usage_entry
+FAILED tests/test_hardware_submit.py::test_a_score_records_the_qpu_time_sent_under_the_new_name
+9 failed, 1 passed in 8.11s
+exit=1

@@ -1,0 +1,18 @@
+{
+  "status": "scored",
+  "job_id": "local-658aeafc-5317-4e52-bbdf-fd7cd2f670eb",
+  "job_number": 1,
+  "t_s": "2026-11-02T03:45:00+00:00",
+  "t_execute": "2026-11-02T05:45:00+00:00",
+  "queue_seconds": 7200.0,
+  "quantum_seconds": 0,
+  "rows": {
+    "arm_a": 84,
+    "arm_b_layouts": 0
+  },
+  "archive_sha": "b9279b994395ad2370ead4a269a037f3e4163266",
+  "control_file": {
+    "path": "snapshots/2026-11/ibm_fez/20261102T053749000000Z.json",
+    "time": "2026-11-02T05:37:49+00:00"
+  }
+}

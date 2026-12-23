@@ -1,0 +1,2 @@
+T1 environment, at a4c6cc5c in /c/t1d: python -m pytest tests/test_hardware_t1_check.py -q -rs -o addopts= -p no:cacheprovider
+43 passed in 82.01s (0:01:22)

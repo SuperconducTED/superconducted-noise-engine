@@ -1,0 +1,773 @@
+FFFFFFFFFFFFFFFFFFFF                                                     [100%]
+================================== FAILURES ===================================
+____________ test_a_job_with_a_control_left_out_scores_on_the_rest ____________
+
+tmp_path = WindowsPath('<tmp>/test_a_job_with_a_control_left0')
+controls_file = WindowsPath('<tmp>/test_a_job_with_a_control_left0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_a_job_with_a_control_left_out_scores_on_the_rest(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        gone = CONTROLS[0]
+        device = ScriptedDevice(_with_gate_error(live_doc, gone, 1.0))
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        before = _state_at(props, 41, T_EXECUTE - timedelta(minutes=5))
+        after = _state_at(props, 42, T_EXECUTE + timedelta(minutes=5))
+        later = [*archive_docs, ("snapshots/before.json", before), ("snapshots/after.json", after)]
+>       assert _score(job_dir, device, later) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:867:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_a_job_with_a_control_left0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177C8D68EF0>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+______ test_score_adds_the_control_from_the_archive_and_scores_both_arms ______
+
+tmp_path = WindowsPath('<tmp>/test_score_adds_the_control_fr0')
+controls_file = WindowsPath('<tmp>/test_score_adds_the_control_fr0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_score_adds_the_control_from_the_archive_and_scores_both_arms(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        before = _state_at(props, 41, T_EXECUTE - timedelta(minutes=5))
+        after = _state_at(props, 42, T_EXECUTE + timedelta(minutes=5))
+        later = [*archive_docs, ("snapshots/before.json", before), ("snapshots/after.json", after)]
+>       assert _score(job_dir, device, later) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:888:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_score_adds_the_control_fr0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177C8F9E000>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+___________ test_incomplete_score_is_excluded_from_the_final_report ___________
+
+tmp_path = WindowsPath('<tmp>/test_incomplete_score_is_exclu0')
+controls_file = WindowsPath('<tmp>/test_incomplete_score_is_exclu0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000177CC78BA70>
+
+    def test_incomplete_score_is_excluded_from_the_final_report(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        later = [
+            *archive_docs,
+            ("snapshots/after.json", _state_at(props, 42, T_EXECUTE + timedelta(minutes=5))),
+        ]
+        sealed = tmp_path / "scores"
+
+        def fail_arm_b(*args: Any, **kwargs: Any) -> None:
+            raise RuntimeError("arm B scoring failed")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(hs, "score_arm_b", fail_arm_b)
+            with pytest.raises(RuntimeError, match="arm B scoring failed"):
+>               hs.run_score(
+                    archive_sha=ARCHIVE_SHA,
+                    job_dir=job_dir,
+                    device=device,
+                    archive=lambda: later,
+                    now=lambda: AFTER,
+                    sealed_dir=sealed,
+                )
+E               TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:932: TypeError
+______ test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout ______
+
+tmp_path = WindowsPath('<tmp>/test_a_scored_day_leaves_no_sc0')
+controls_file = WindowsPath('<tmp>/test_a_scored_day_leaves_no_sc0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+capsys = <_pytest.capture.CaptureFixture object at 0x00000177C8F9C4D0>
+
+    def test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """Criterion 23: counts, ``p_hat``, errors and Arm B's values go to the sealed folder only."""
+        device = PlantedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        before = _state_at(props, 41, T_EXECUTE - timedelta(minutes=5))
+        after = _state_at(props, 42, T_EXECUTE + timedelta(minutes=5))
+        later = [*archive_docs, ("snapshots/before.json", before), ("snapshots/after.json", after)]
+        sealed = tmp_path / "sealed"
+        capsys.readouterr()
+>       code = hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: later,
+            now=lambda: AFTER,
+            sealed_dir=sealed,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:1089: TypeError
+_______________________ test_job_one_scores_arm_a_only ________________________
+
+tmp_path = WindowsPath('<tmp>/test_job_one_scores_arm_a_only0')
+controls_file = WindowsPath('<tmp>/test_job_one_scores_arm_a_only0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_job_one_scores_arm_a_only(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs, job_number=1)
+        newest = ("snapshots/newest.json", _state_at(props, 42, T_EXECUTE + timedelta(minutes=5)))
+>       assert _score(job_dir, device, [*archive_docs, newest]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1191:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_job_one_scores_arm_a_only0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177CB137F80>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+_________ test_score_waits_for_the_archive_to_pass_the_execution_time _________
+
+tmp_path = WindowsPath('<tmp>/test_score_waits_for_the_archi0')
+controls_file = WindowsPath('<tmp>/test_score_waits_for_the_archi0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def test_score_waits_for_the_archive_to_pass_the_execution_time(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+    ) -> None:
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+>       assert _score(job_dir, device, archive_docs) == hs.EXIT_NOT_YET
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1207:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_score_waits_for_the_archi0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177C8DC34D0>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+__________ test_a_queued_job_is_left_alone_until_the_next_submission __________
+
+tmp_path = WindowsPath('<tmp>/test_a_queued_job_is_left_alon0')
+controls_file = WindowsPath('<tmp>/test_a_queued_job_is_left_alon0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def test_a_queued_job_is_left_alone_until_the_next_submission(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+    ) -> None:
+        device = ScriptedDevice(live_doc, status="QUEUED")
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+>       code = hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(archive_docs),
+            now=lambda: T_S + timedelta(hours=20),
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:1219: TypeError
+_ test_a_job_still_queued_at_the_next_submission_is_cancelled_and_the_day_is_empty _
+
+tmp_path = WindowsPath('<tmp>/test_a_job_still_queued_at_the0')
+controls_file = WindowsPath('<tmp>/test_a_job_still_queued_at_the0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def test_a_job_still_queued_at_the_next_submission_is_cancelled_and_the_day_is_empty(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+    ) -> None:
+        device = ScriptedDevice(live_doc, status="QUEUED")
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+>       code = hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(archive_docs),
+            now=lambda: hs.next_submission(T_S),
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:1238: TypeError
+____________________ test_a_running_job_is_never_cancelled ____________________
+
+tmp_path = WindowsPath('<tmp>/test_a_running_job_is_never_ca0')
+controls_file = WindowsPath('<tmp>/test_a_running_job_is_never_ca0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def test_a_running_job_is_never_cancelled(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+    ) -> None:
+        device = ScriptedDevice(live_doc, status="RUNNING")
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+>       code = hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(archive_docs),
+            now=lambda: hs.next_submission(T_S) + timedelta(hours=1),
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:1261: TypeError
+___________ test_a_failed_job_is_an_empty_day_with_no_re_run[ERROR] ___________
+
+tmp_path = WindowsPath('<tmp>/test_a_failed_job_is_an_empty_0')
+controls_file = WindowsPath('<tmp>/test_a_failed_job_is_an_empty_0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+status = 'ERROR'
+
+    @pytest.mark.parametrize("status", ["ERROR", "CANCELLED"])
+    def test_a_failed_job_is_an_empty_day_with_no_re_run(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        status: str,
+    ) -> None:
+        device = ScriptedDevice(live_doc, status=status)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+>       assert _score(job_dir, device, archive_docs) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1282:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_a_failed_job_is_an_empty_0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177C87185C0>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+_________ test_a_failed_job_is_an_empty_day_with_no_re_run[CANCELLED] _________
+
+tmp_path = WindowsPath('<tmp>/test_a_failed_job_is_an_empty_1')
+controls_file = WindowsPath('<tmp>/test_a_failed_job_is_an_empty_1/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+status = 'CANCELLED'
+
+    @pytest.mark.parametrize("status", ["ERROR", "CANCELLED"])
+    def test_a_failed_job_is_an_empty_day_with_no_re_run(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        status: str,
+    ) -> None:
+        device = ScriptedDevice(live_doc, status=status)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+>       assert _score(job_dir, device, archive_docs) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1282:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_a_failed_job_is_an_empty_1/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177CB1B47D0>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+___ test_score_refuses_a_sealed_file_changed_after_submission[sealed.json] ____
+
+tmp_path = WindowsPath('<tmp>/test_score_refuses_a_sealed_fi0')
+controls_file = WindowsPath('<tmp>/test_score_refuses_a_sealed_fi0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+name = 'sealed.json'
+
+    @pytest.mark.parametrize("name", ["sealed.json", "circuits.qpy"])
+    def test_score_refuses_a_sealed_file_changed_after_submission(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        name: str,
+    ) -> None:
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        with (job_dir / name).open("ab") as handle:
+            handle.write(b" ")
+        with pytest.raises(hs.RefusedError, match="no longer matches"):
+>           _score(job_dir, device, archive_docs)
+
+tests\test_hardware_submit.py:1301:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_score_refuses_a_sealed_fi0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177CB002810>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+___ test_score_refuses_a_sealed_file_changed_after_submission[circuits.qpy] ___
+
+tmp_path = WindowsPath('<tmp>/test_score_refuses_a_sealed_fi1')
+controls_file = WindowsPath('<tmp>/test_score_refuses_a_sealed_fi1/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+name = 'circuits.qpy'
+
+    @pytest.mark.parametrize("name", ["sealed.json", "circuits.qpy"])
+    def test_score_refuses_a_sealed_file_changed_after_submission(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        name: str,
+    ) -> None:
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        with (job_dir / name).open("ab") as handle:
+            handle.write(b" ")
+        with pytest.raises(hs.RefusedError, match="no longer matches"):
+>           _score(job_dir, device, archive_docs)
+
+tests\test_hardware_submit.py:1301:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_score_refuses_a_sealed_fi1/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177C8A4B9B0>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+___________________ test_score_refuses_a_folder_with_no_job ___________________
+
+tmp_path = WindowsPath('<tmp>/test_score_refuses_a_folder_wi0')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+
+    def test_score_refuses_a_folder_with_no_job(tmp_path: Path, live_doc: dict[str, Any]) -> None:
+        with pytest.raises(hs.RefusedError, match="no submitted job"):
+>           _score(tmp_path, ScriptedDevice(live_doc), [])
+
+tests\test_hardware_submit.py:1306:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_score_refuses_a_folder_wi0')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177CB06AC00>
+docs = []
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+_________________ test_score_refuses_counts_of_the_wrong_size _________________
+
+tmp_path = WindowsPath('<tmp>/test_score_refuses_counts_of_t0')
+controls_file = WindowsPath('<tmp>/test_score_refuses_counts_of_t0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def test_score_refuses_counts_of_the_wrong_size(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+    ) -> None:
+        class Short(ScriptedDevice):
+            def fetch(self, job_id: str, circuits: Sequence[QuantumCircuit]) -> hs.Fetched:
+                fetched = super().fetch(job_id, circuits)
+                fetched.counts[0]["0" * circuits[0].cregs[0].size] -= 1
+                return fetched
+
+        device = Short(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        with pytest.raises(ValueError, match="not 2048"):
+>           _score(job_dir, device, archive_docs)
+
+tests\test_hardware_submit.py:1324:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_score_refuses_counts_of_t0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.test_score_refuses_counts_of_the_wrong_size.<locals>.Short object at 0x00000177CB41F500>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+________ test_an_unscored_cross_check_failing_does_not_cost_the_scores ________
+
+tmp_path = WindowsPath('<tmp>/test_an_unscored_cross_check_f0')
+controls_file = WindowsPath('<tmp>/test_an_unscored_cross_check_f0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_an_unscored_cross_check_failing_does_not_cost_the_scores(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        class Flaky(ScriptedDevice):
+            def properties_at(self, at: datetime) -> dict[str, Any] | None:
+                raise RuntimeError("historical read failed")
+
+        device = Flaky(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        newest = ("snapshots/newest.json", _state_at(props, 42, T_EXECUTE + timedelta(minutes=5)))
+>       assert _score(job_dir, device, [*archive_docs, newest]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1341:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_an_unscored_cross_check_f0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.test_an_unscored_cross_check_failing_does_not_cost_the_scores.<locals>.Flaky object at 0x00000177CB3301D0>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+___ test_the_score_records_the_archive_commit_and_the_control_file_it_read ____
+
+tmp_path = WindowsPath('<tmp>/test_the_score_records_the_arc0')
+controls_file = WindowsPath('<tmp>/test_the_score_records_the_arc0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_the_score_records_the_archive_commit_and_the_control_file_it_read(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        """Amendment 42: the control file is the last archived file at or before ``t_execute``.
+
+        A file stamped exactly ``t_execute`` is the control; the one five minutes later is not.
+        """
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        later = [
+            *archive_docs,
+            ("snapshots/before.json", _state_at(props, 41, T_EXECUTE - timedelta(minutes=5))),
+            ("snapshots/at.json", _state_at(props, 42, T_EXECUTE)),
+            ("snapshots/after.json", _state_at(props, 43, T_EXECUTE + timedelta(minutes=5))),
+        ]
+>       assert _score(job_dir, device, later) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1369:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_the_score_records_the_arc0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177CB015400>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+_ test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null __
+
+tmp_path = WindowsPath('<tmp>/test_with_no_archived_file_at_0')
+controls_file = WindowsPath('<tmp>/test_with_no_archived_file_at_0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        """The score still completes, with the control's values unusable (amendment 42)."""
+        device = ScriptedDevice(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        only_after = [("snapshots/after.json", _state_at(props, 43, T_EXECUTE + timedelta(minutes=5)))]
+>       assert _score(job_dir, device, only_after) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1389:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_with_no_archived_file_at_0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.ScriptedDevice object at 0x00000177CAFE44A0>
+docs = [('snapshots/after.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8',...15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T05:55:00+00:00'})]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+___________ test_a_read_that_returns_nothing_is_written_as_a_marker ___________
+
+tmp_path = WindowsPath('<tmp>/test_a_read_that_returns_nothi0')
+controls_file = WindowsPath('<tmp>/test_a_read_that_returns_nothi0/controls.json')
+live_doc = {'backend': 'ibm_fez', 'configuration': {'acquisition_latency': [], 'allow_q_object': True, 'backend_name': 'fake_fez'...6 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-23T03:50:00+00:00'}
+archive_docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+props = {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', 'gates': [{'gate': 'id', 'name': 'id0', 'parameters': [{'date'...t': 'GHz', 'value': 0}, {'date': '2025-02-26 15:16:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}
+
+    def test_a_read_that_returns_nothing_is_written_as_a_marker(
+        tmp_path: Path,
+        controls_file: Path,
+        live_doc: dict[str, Any],
+        archive_docs: list[tuple[str, dict[str, Any]]],
+        props: dict[str, Any],
+    ) -> None:
+        """Amendment 42: ``properties-at-execution.json`` is written on every scored day."""
+
+        class Empty(ScriptedDevice):
+            def properties_at(self, at: datetime) -> dict[str, Any] | None:
+                return None
+
+        device = Empty(live_doc)
+        job_dir = _build(tmp_path, controls_file, device, archive_docs)
+        newest = ("snapshots/newest.json", _state_at(props, 42, T_EXECUTE + timedelta(minutes=5)))
+>       assert _score(job_dir, device, [*archive_docs, newest]) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_hardware_submit.py:1411:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+job_dir = WindowsPath('<tmp>/test_a_read_that_returns_nothi0/jobs/2026-10-23')
+device = <tests.test_hardware_submit.test_a_read_that_returns_nothing_is_written_as_a_marker.<locals>.Empty object at 0x00000177CB224A10>
+docs = [('snapshots/000.json', {'backend': 'ibm_fez', 'properties': {'backend_name': 'ibm_fez', 'backend_version': '1.2.8', '...:25-05:00', 'name': 'zz_6768', 'unit': 'GHz', 'value': 0}, ...], ...}, 'timestamp': '2026-10-06T00:00:00+00:00'}), ...]
+
+    def _score(job_dir: Path, device: hs.Device, docs: Iterable[tuple[str, dict[str, Any]]]) -> int:
+>       return hs.run_score(
+            archive_sha=ARCHIVE_SHA,
+            job_dir=job_dir,
+            device=device,
+            archive=lambda: list(docs),
+            now=lambda: AFTER,
+        )
+E       TypeError: run_score() got an unexpected keyword argument 'archive_sha'
+
+tests\test_hardware_submit.py:845: TypeError
+________ test_the_score_command_hands_its_sealed_folder_to_the_scoring ________
+
+tmp_path = WindowsPath('<tmp>/test_the_score_command_hands_i0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017773B90B30>
+
+    def test_the_score_command_hands_its_sealed_folder_to_the_scoring(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        job_dir = tmp_path / "jobs" / "2026-11-10"
+        job_dir.mkdir(parents=True)
+        sealed, clone = tmp_path / "sealed", tmp_path / "clone"
+        device, archive = object(), object()
+        seen: dict[str, Any] = {}
+
+        def run_score(**kwargs: Any) -> int:
+            seen.update(kwargs)
+            return 0
+
+        monkeypatch.setattr(hs, "_fetch_archive", lambda repo: None)
+        monkeypatch.setattr(hs, "resolve_archive_ref", lambda repo, ref: "s" * 40)
+        monkeypatch.setattr(hs, "ibm_device", lambda env_file: device)
+        monkeypatch.setattr(hs, "_archive_for", lambda repo, sha: archive)
+        monkeypatch.setattr(hs, "run_score", run_score)
+        argv = ["score", "--job-dir", str(job_dir), "--sealed-dir", str(sealed), "--repo", str(clone)]
+        assert hs.main(argv) == 0
+>       assert set(seen) == {"job_dir", "device", "archive", "archive_sha", "now", "sealed_dir"}
+E       AssertionError: assert {'archive', '... 'sealed_dir'} == {'archive', '... 'sealed_dir'}
+E
+E         Extra items in the right set:
+E         'archive_sha'
+E         Use -v to get more diff
+
+tests\test_hardware_submit.py:2395: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_hardware_submit.py::test_a_job_with_a_control_left_out_scores_on_the_rest
+FAILED tests/test_hardware_submit.py::test_score_adds_the_control_from_the_archive_and_scores_both_arms
+FAILED tests/test_hardware_submit.py::test_incomplete_score_is_excluded_from_the_final_report
+FAILED tests/test_hardware_submit.py::test_a_scored_day_leaves_no_score_in_the_jobs_folder_or_on_stdout
+FAILED tests/test_hardware_submit.py::test_job_one_scores_arm_a_only - TypeEr...
+FAILED tests/test_hardware_submit.py::test_score_waits_for_the_archive_to_pass_the_execution_time
+FAILED tests/test_hardware_submit.py::test_a_queued_job_is_left_alone_until_the_next_submission
+FAILED tests/test_hardware_submit.py::test_a_job_still_queued_at_the_next_submission_is_cancelled_and_the_day_is_empty
+FAILED tests/test_hardware_submit.py::test_a_running_job_is_never_cancelled
+FAILED tests/test_hardware_submit.py::test_a_failed_job_is_an_empty_day_with_no_re_run[ERROR]
+FAILED tests/test_hardware_submit.py::test_a_failed_job_is_an_empty_day_with_no_re_run[CANCELLED]
+FAILED tests/test_hardware_submit.py::test_score_refuses_a_sealed_file_changed_after_submission[sealed.json]
+FAILED tests/test_hardware_submit.py::test_score_refuses_a_sealed_file_changed_after_submission[circuits.qpy]
+FAILED tests/test_hardware_submit.py::test_score_refuses_a_folder_with_no_job
+FAILED tests/test_hardware_submit.py::test_score_refuses_counts_of_the_wrong_size
+FAILED tests/test_hardware_submit.py::test_an_unscored_cross_check_failing_does_not_cost_the_scores
+FAILED tests/test_hardware_submit.py::test_the_score_records_the_archive_commit_and_the_control_file_it_read
+FAILED tests/test_hardware_submit.py::test_with_no_archived_file_at_or_before_t_execute_the_control_file_is_null
+FAILED tests/test_hardware_submit.py::test_a_read_that_returns_nothing_is_written_as_a_marker
+FAILED tests/test_hardware_submit.py::test_the_score_command_hands_its_sealed_folder_to_the_scoring
+20 failed in 32.67s

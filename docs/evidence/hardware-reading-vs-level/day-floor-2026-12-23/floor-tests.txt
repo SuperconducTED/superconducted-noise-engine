@@ -1,0 +1,4 @@
+tests/test_hardware_submit.py::test_a_condition_needs_ten_days_of_its_own_comparison
+tests/test_hardware_submit.py::test_one_usable_row_keeps_a_day_in_its_condition
+tests/test_hardware_submit.py::test_a_day_scored_without_a_control_file_counts_for_a1_and_not_for_a2
+tests/test_hardware_submit.py::test_s1_needs_ten_completed_days
