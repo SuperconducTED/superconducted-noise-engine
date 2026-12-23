@@ -199,6 +199,9 @@ than that requirement; it is added. The Python version is held to 3.12.16. **The
 **Added after a second review:** the operator's check fetches the archive as a real morning does, which no rehearsal does, and shows only the field names of an unexpected usage answer, because this repository's logs are public. The proposed amendment
 above said that everything is the frozen commit's code, and "one job a day", which days 1 and 14 with their `T1` job are not; both are corrected.
 
+**Second run on GitHub**, [51397927461](https://github.com/SuperconducTED/superconducted-noise-engine/actions/runs/51397927461) at `1bc885ec`: the locked install and the score comparison, both named above as not yet run there, now have. Both environments equal their lists; the
+scores of days 1 and 3 and the report equal the run on one machine to one part in 1e9; every other check held (`github-run-51397927461/output.txt`). Day 1 took 4 min 23 s, day 3 5 min 17 s, day 15 1 min 26 s.
+
 ## What Changed
 
 | File | Change |

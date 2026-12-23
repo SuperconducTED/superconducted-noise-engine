@@ -1,0 +1,32 @@
+No broken requirements found.
+venv: the 81 locked packages
+No broken requirements found.
+venv-t1: the 86 locked packages
+17:45:39 day 1, run one: start
+17:50:02 day 1, run one: exit 0
+17:50:02 day 1, run again: start
+17:50:02 day 1, run again: exit 0
+17:50:02 day 3, run three: start
+17:55:19 day 3, run three: exit 0
+17:55:19 day 15, run fifteen: start
+17:56:45 day 15, run fifteen: exit 0
+17:56:45 tree of the routine's checkout after the run: [0] changed
+pass  2026-11-02 was claimed once  [{'run': 'one', 'at': '2026-11-02T03:45:00+00:00'}]
+pass  2026-11-04 was claimed once  [{'run': 'three', 'at': '2026-11-04T03:45:00+00:00'}]
+pass  2026-11-16 was claimed once  [{'run': 'fifteen', 'at': '2026-11-16T03:45:00+00:00'}]
+pass  the second run of day 1 stopped at the claim  
+pass  no commit before day 15 holds a scored file in the clear  []
+pass  2026-11-02/submission.json was pushed on its own  
+pass  2026-11-02/job_id.txt was pushed on its own  
+pass  2026-11-02's outcome came with its scores  sealed-bundles/2026-11-04.bin
+pass  2026-11-04/submission.json was pushed on its own  
+pass  2026-11-04/job_id.txt was pushed on its own  
+pass  2026-11-04's outcome came with its scores  sealed-bundles/2026-11-16.bin
+pass  day 15 closed the run with nothing unscored  
+pass  day 15 opened both days and the report  ['2026-11-02/arm-a.tsv', '2026-11-02/daily-summary.json', '2026-11-02/results.json', '2026-11-02/t1-check.json', '2026-11-02/t1-results.json', '2026-11-04/arm-a.tsv', '2026-11-04/arm-b.json', '2026-11-04/daily-summary.json', '2026-11-04/results.json', 'report.json']
+pass  2026-11-02/arm-a.tsv equals the run on one machine  
+pass  2026-11-04/arm-a.tsv equals the run on one machine  
+pass  2026-11-04/arm-b.json equals the run on one machine  
+pass  report.json equals the run on one machine  
+0 failed
+17:56:45 RUN END, exit 0
