@@ -813,9 +813,11 @@ scope), Dr. Akba's recommendation recorded in Issue #2 body.
 > - **Bengisu agrees with decisions 1 and 2**, relayed by
 >   @mertefesensoy. The request the note above records as open is
 >   answered.
-> - **Dr. Akba approves changing item 2** from one snapshot to many,
->   recorded in `docs/advisor/2026-09-03-decisions-from-akba.md`, entry
->   of 2026-12-23.
+> - **Changing item 2 from one snapshot to many is approved**, signed
+>   by @mertefesensoy under Dr. Akba's fuzzy-engine delegation of
+>   2026-10-21 and recorded in
+>   `docs/advisor/2026-09-03-decisions-from-akba.md`, entry of
+>   2026-12-23.
 > - **Still open**: the ranking rule itself. It is not written, so
 >   neither approval covers it, and Bengisu reviews it before any
 >   further snapshot is run. Until it is adopted, item 2 stands as

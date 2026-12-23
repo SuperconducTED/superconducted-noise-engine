@@ -81,11 +81,12 @@ clamp and the used qubits' own `T1` and `T2` all change with the snapshot.
 
 ### Update, 2026-12-23: two of the open points are answered
 
-The paragraph above stays as written. The lead reports two answers, both given outside GitHub:
+The paragraph above stays as written. The lead gives two answers in session:
 
 - **@bengisucvd agrees with decisions 1 and 2.** Relayed by the lead; her own review on PR #174 is still requested.
-- **Dr. Akba approves moving item 2 from one snapshot to many.** Recorded in the decisions register, with its date and
-  medium marked as not stated.
+- **Moving item 2 from one snapshot to many is approved**, by the lead's signature under Dr. Akba's delegation of
+  2026-10-21. Recorded in the decisions register. (At `8b517a5e` this line described a separate sign-off from Dr. Akba;
+  there was none.)
 
 One file is added to the table above: `docs/advisor/2026-09-03-decisions-from-akba.md`, one appended entry. Still open: the
 ranking rule and its review, and Burak's desktop run.
