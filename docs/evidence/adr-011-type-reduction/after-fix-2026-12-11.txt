@@ -1,0 +1,14 @@
+# After the fix, laptop, provisional.
+
+## at 17e2fe4e: finding 1's case with the fixed runner
+$ PYTEST_PLUGINS=breaksetup python docs/evidence/adr-011-type-reduction/mutate.py "M1 route_gap=0.0"
+baseline: the unmutated tests do not pass (pytest exit 1, 679 ERROR lines): ============================= 679 errors in 3.35s =============================
+no mutant was run; the environment, not a mutant, decides this outcome
+exit=1
+tree changed files after: 0
+
+## the runbook's step function, its compare step pointed at the planted gap (new-gap100.tsv)
+FAIL: 1 rows where the iterative route misses the exhaustive one by more than
+their tolerance; largest 100 tolerances
+STOPPED: step compare exited 1; its whole output is <scratch>/gapcheck/compare.txt
+exit=1

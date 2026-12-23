@@ -1,0 +1,341 @@
+FFFFFFFF..F.F                                                            [100%]
+================================== FAILURES ===================================
+_________ test_a_kill_needs_a_failed_test_and_no_error[a failed test] _________
+
+code = 1
+stdout = 'FAILED tests/test_type_reduction.py::test_one - AssertionError: assert 1 == 2'
+outcome = 'KILLED'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+______ test_a_kill_needs_a_failed_test_and_no_error[setup errors alone] _______
+
+code = 1
+stdout = 'ERROR tests/test_type_reduction.py::test_two - RuntimeError: setup broken'
+outcome = 'HARNESS ERROR'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+_____ test_a_kill_needs_a_failed_test_and_no_error[errors and a failure] ______
+
+code = 1
+stdout = 'FAILED tests/test_type_reduction.py::test_one - AssertionError: assert 1 == 2\nERROR tests/test_type_reduction.py::test_two - RuntimeError: setup broken'
+outcome = 'HARNESS ERROR'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+__ test_a_kill_needs_a_failed_test_and_no_error[exit 1 with no summary line] __
+
+code = 1, stdout = '', outcome = 'HARNESS ERROR'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+__________ test_a_kill_needs_a_failed_test_and_no_error[all passed] ___________
+
+code = 0, stdout = '', outcome = 'SURVIVED'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+__________ test_a_kill_needs_a_failed_test_and_no_error[interrupted] __________
+
+code = 2
+stdout = 'ERROR tests/test_type_reduction.py::test_two - RuntimeError: setup broken'
+outcome = 'HARNESS ERROR'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+__________ test_a_kill_needs_a_failed_test_and_no_error[usage error] __________
+
+code = 4, stdout = '', outcome = 'HARNESS ERROR'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+______ test_a_kill_needs_a_failed_test_and_no_error[no tests collected] _______
+
+code = 5, stdout = '', outcome = 'HARNESS ERROR'
+
+    @pytest.mark.parametrize(
+        ("code", "stdout", "outcome"),
+        [
+            (1, FAILED_LINE, "KILLED"),
+            (1, ERROR_LINE, "HARNESS ERROR"),
+            (1, f"{FAILED_LINE}\n{ERROR_LINE}", "HARNESS ERROR"),
+            (1, "", "HARNESS ERROR"),
+            (0, "", "SURVIVED"),
+            (2, ERROR_LINE, "HARNESS ERROR"),
+            (4, "", "HARNESS ERROR"),
+            (5, "", "HARNESS ERROR"),
+        ],
+        ids=[
+            "a failed test",
+            "setup errors alone",
+            "errors and a failure",
+            "exit 1 with no summary line",
+            "all passed",
+            "interrupted",
+            "usage error",
+            "no tests collected",
+        ],
+    )
+    def test_a_kill_needs_a_failed_test_and_no_error(code: int, stdout: str, outcome: str) -> None:
+        """Exit 1 is a kill only with a FAILED line and no ERROR line in the -rfE summary."""
+>       assert _runner().classify(code, stdout) == outcome
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: classify() takes 1 positional argument but 2 were given
+
+tests\test_type_reduction_mutate.py:65: TypeError
+___________ test_a_run_whose_setup_is_broken_stops_at_the_baseline ____________
+
+tmp_path = WindowsPath('<pytest tmp>/test_a_run_whose_setup_is_brok0')
+
+    def test_a_run_whose_setup_is_broken_stops_at_the_baseline(tmp_path: Path) -> None:
+        """Burak's review of 08a375a5: a plugin breaking every setup made M1 read KILLED, exit 0."""
+        tree = tmp_path / "tree"
+        tree.mkdir()
+        done = _run_m1(tree, break_setup=True)
+>       assert done.returncode == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = CompletedProcess(args=['C:\\t1d-env\\venv\\Scripts\\python.exe', '<branch root>...0.13s) by test_the_stub_keeps_m1s_text\n1 mutants: 1 killed, 0 survived, 0 harness errors, 0 not applied\n', stderr='').returncode
+
+tests\test_type_reduction_mutate.py:145: AssertionError
+__ test_the_runbook_stops_on_a_failure_and_gives_compare_the_new_sweep_first __
+
+    def test_the_runbook_stops_on_a_failure_and_gives_compare_the_new_sweep_first() -> None:
+        """Burak's review of 08a375a5: the runbook passed the committed file first, and tail hid exits."""
+>       lines = _shell_lines(RUNBOOK)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_type_reduction_mutate.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_type_reduction_mutate.py:167: in _shell_lines
+    lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()]
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\..\Programs\Python\Python312\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<branch root>/docs/evidence/adr-011-type-reduction/runbook-2026-12-11.sh')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<branch root>\\docs\\evidence\\adr-011-type-reduction\\runbook-2026-12-11.sh'
+
+..\..\..\..\..\..\Programs\Python\Python312\Lib\pathlib.py:1013: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[a failed test]
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[setup errors alone]
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[errors and a failure]
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[exit 1 with no summary line]
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[all passed]
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[interrupted]
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[usage error]
+FAILED tests/test_type_reduction_mutate.py::test_a_kill_needs_a_failed_test_and_no_error[no tests collected]
+FAILED tests/test_type_reduction_mutate.py::test_a_run_whose_setup_is_broken_stops_at_the_baseline
+FAILED tests/test_type_reduction_mutate.py::test_the_runbook_stops_on_a_failure_and_gives_compare_the_new_sweep_first
+10 failed, 3 passed in 2.48s

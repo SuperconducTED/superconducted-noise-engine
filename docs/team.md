@@ -33,6 +33,7 @@ collaborator — see "Reviews from outside GitHub" below.
 | `training/dataset.py` | Baha Jarad | Mert Efe Şensoy |
 | `training/public_archive.py`, `scripts/compare_training_sources.py` | Baha Jarad | Mert Efe Şensoy |
 | `scripts/build_training_set.py` | Baha Jarad | Mert Efe Şensoy |
+| `scripts/type_reduction_discrepancy.py` | Bengisu | Burak Öztekin |
 | `training/` (`__init__.py`, `parameters.py`, `targets.py`) | Mert Efe Şensoy | Burak Öztekin |
 | `training/anfis.py` | Burak Öztekin | Bengisu |
 | `fuzzy/membership.py` | Bengisu | Burak Öztekin |
