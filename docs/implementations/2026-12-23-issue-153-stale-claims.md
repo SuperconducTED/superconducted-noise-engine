@@ -129,6 +129,7 @@ The next rows to cross are NC-075 on 16 January, NC-087 on 23 January, NC-095 an
 
 - **Not yet run on GitHub.** The step has only run on this laptop.
 - `docs/state-of-the-project/2026-05-25-bootstrap-to-cycle-1.md` and `2026-09-09-cycle-2-close.md` say NC-022 is pinned to `dfee09c`. They are dated and are not edited.
+- NC-R003 and `2026-11-14-issue-92-rows.md` quote NC-008's "see NC-009", so that wording is kept. No other active row relies on the corrected values.
 - The suite grows by 38 tests, so NC-021 is re-measured at the merge.
 
 ## Related docs
