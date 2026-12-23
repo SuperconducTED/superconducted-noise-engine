@@ -1,0 +1,19 @@
+name = "h125-clock"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# UTC. 03:15 to 04:15: the morning's submission. 06:00: records a missed morning, repeats day 15.
+[triggers]
+crons = ["15,30,46 3 * * *", "0,15 4 * * *", "0 6 * * *"]
+
+[vars]
+FIRST_DAY = "2026-12-29"
+REPO = "SuperconducTED/superconducted-noise-engine"
+WORKFLOW = "hardware-125.yml"
+DATA_BRANCH = "data/hardware-125"
+
+# GITHUB_TOKEN is a secret: npx wrangler secret put GITHUB_TOKEN
+
+[observability]
+enabled = true

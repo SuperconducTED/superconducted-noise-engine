@@ -1,0 +1,116 @@
+name: Hardware test 125
+
+# One morning of the 14-day run on ibm_fez (issue #125), on a new machine each time.
+# Plan: docs/implementations/2026-12-23-issue-125-cloud-mornings.md
+#
+# There is no `schedule` here on purpose. GitHub drops scheduled runs (4 of 103 mornings had none that
+# could have submitted in time), so the clock is a Cloudflare Worker, cloudflare/h125-clock, which
+# asks for this workflow by request. A person can press "Run workflow" as well: one run claims the
+# day and every other run stops. There is no `concurrency` group either, because a newer pending run
+# would cancel an older one.
+#
+# Nothing real runs until the repository variables H125_FREEZE (the frozen commit, 40 characters)
+# and H125_FIRST_DAY (YYYY-MM-DD) are set.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'morning: one day of the run. check: the freeze, the key and the branch, claims nothing'
+        type: choice
+        options: [check, morning]
+        default: check
+  push:
+    branches: ['rehearse-125/**']
+
+permissions: {}
+
+env:
+  T1_PACKAGES: qiskit-experiments==0.14.2 asteval==1.0.10 lmfit==1.3.4 pandas==3.1.1 uncertainties==3.2.3
+  OMP_NUM_THREADS: '4'
+
+jobs:
+  morning:
+    if: github.event_name == 'workflow_dispatch' && vars.H125_FREEZE != '' && vars.H125_FIRST_DAY != ''
+    runs-on: ubuntu-24.04
+    # The wrapper lets a second run claim day 15 only after the same two hours.
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      # The wrapper comes from main, so it can be repaired without a new freeze.
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+          persist-credentials: false
+      # Everything the pre-registration fixes comes from the frozen commit. The whole history is
+      # needed: the routine reads the calibration-data branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ vars.H125_FREEZE }}
+          fetch-depth: 0
+          path: frozen
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: data/hardware-125
+          fetch-depth: 0
+          path: jobs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: frozen/requirements*.txt
+      - name: Install the two environments
+        run: bash tool/scripts/hardware_cloud_install.sh frozen "$RUNNER_TEMP"
+      - name: The morning
+        working-directory: tool
+        env:
+          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+          H125_SEAL_KEY: ${{ secrets.H125_SEAL_KEY }}
+          FREEZE: ${{ vars.H125_FREEZE }}
+          FIRST_DAY: ${{ vars.H125_FIRST_DAY }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          cd ../frozen
+          CONTROLS=$(ls -d docs/evidence/hardware-reading-vs-level/freeze-20*/controls.json)
+          cd ../tool
+          EXTRA=(); [ "$MODE" = morning ] || EXTRA=(--check-only)
+          "$RUNNER_TEMP/venv/bin/python" scripts/hardware_cloud.py \
+            --first-day "$FIRST_DAY" --frozen-repo ../frozen --frozen-at "$FREEZE" \
+            --prereg docs/roadmap/2026-10-24-issue-125-preregistration.md --controls "$CONTROLS" \
+            --t1-python "$RUNNER_TEMP/venv-t1/bin/python" --jobs-dir ../jobs --work "$RUNNER_TEMP/h125" \
+            --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${EXTRA[@]}"
+
+  # Archived mornings on a simulator. No secret, no device, and its data branch is a folder on the
+  # runner: nothing is written to this repository.
+  rehearsal:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      # PR #169's head: the routine under review.
+      REHEARSED: fc31b7c0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: frozen
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check out the routine under review
+        run: git -C frozen checkout -q --detach "$REHEARSED"
+      - name: Install the two environments
+        run: bash tool/scripts/hardware_cloud_install.sh frozen "$RUNNER_TEMP"
+      - name: Days 1, 3 and 15, each on new folders
+        run: |
+          bash tool/docs/evidence/hardware-reading-vs-level/cloud-mornings-2026-12-23/rehearse_cloud.sh \
+            "$PWD/tool" "$PWD/frozen" "$RUNNER_TEMP/out" \
+            "$RUNNER_TEMP/venv/bin/python" "$RUNNER_TEMP/venv-t1/bin/python"

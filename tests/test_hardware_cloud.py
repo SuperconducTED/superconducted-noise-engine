@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -16,7 +17,6 @@ from pathlib import Path
 
 import pytest
 from cryptography.fernet import Fernet
-
 from scripts import hardware_cloud as hc
 
 FIRST = date(2026, 12, 29)
@@ -134,6 +134,7 @@ class Bench:
 def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Bench:
     for name in SECRETS:
         monkeypatch.setenv(name, "secret-value")
+    monkeypatch.setattr(hc, "BACKOFF_S", 0.0)
     return Bench(tmp_path)
 
 
@@ -314,6 +315,25 @@ def test_day_15_opens_the_scores_and_can_be_repeated_after_two_hours(bench: Benc
     later = datetime(2027, 1, 12, 5, 46, tzinfo=UTC)
     assert bench.go(bench.runner(15, at=later)) == 0
     assert {"sealed-bundles/2027-01-12.bin", "sealed-bundles/2027-01-12.2.bin"} <= bench.names()
+
+
+def test_check_only_tries_everything_and_claims_nothing(bench: Bench) -> None:
+    bench.morning(1)
+    before = git(bench.remote, "rev-parse", hc.DATA_BRANCH)
+    assert hc.check_only(bench.runner(2), lambda: True) == 0
+    assert hc.check_only(bench.runner(2), lambda: False) == 1
+    assert git(bench.remote, "rev-parse", hc.DATA_BRANCH) == before
+    assert len(bench.submissions()) == 1
+
+
+def test_the_check_reads_the_first_day_the_freeze_declares() -> None:
+    """The text is code for another process: it must at least compile, escapes included."""
+    compile(hc.CHECK, "check", "exec")
+    header = "**First day**: `2026-12-29` · **Job 14**: `2027-01-11`"
+    pattern = next(line for line in hc.CHECK.splitlines() if "findall" in line)
+    scope = {"re": re, "text": header}
+    exec(pattern, scope)
+    assert scope["declared"] == ["2026-12-29"]
 
 
 # --- the command line ----------------------------------------------------------------------------
