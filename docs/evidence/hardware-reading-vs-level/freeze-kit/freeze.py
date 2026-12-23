@@ -88,7 +88,7 @@ def frozen_text(text: str, values: dict[str, str]) -> str:
 
 Appended by the freezing commit, before any QPU job. No decision rule, threshold or null value changes.
 
-44. **The machine.** The 14 mornings run on {machine}, natively on Windows (the lead's decision, 2026-12-23;
+44. **The machine.** The 14 mornings run on {machine}, natively on Windows (the lead's decision, {decided};
     agreed by its owner on {agreed}). Where amendment 18 says "the laptop", it now means this machine, under the same
     conditions: on mains, logged in, awake every night. Heavy applications are closed the evening before, and nothing
     else runs on it from 06:30 until the morning's routine has ended. A morning it loses is a missed or failed day under amendment 18.
