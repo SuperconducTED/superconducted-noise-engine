@@ -144,7 +144,7 @@ def main() -> int:
             "scripts",
             "tests",
             "pyproject.toml",
-            "docs/evidence/feature-distribution",
+            "docs/numerical-claims.md",
         ]
     )
     with ThreadPoolExecutor(3) as pool:
