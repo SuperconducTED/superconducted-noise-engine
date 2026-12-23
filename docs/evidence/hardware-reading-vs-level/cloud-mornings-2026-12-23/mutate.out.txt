@@ -1,0 +1,27 @@
+at 1abfea1bd93cb0fe185ce12d0aad9fd36bd21fae, laptop, 2026-12-23
+ 1 killed  another run's claim is ignored
+ 2 killed  our own landed claim is not recognised
+ 3 killed  day 15 is claimed once and for all
+ 4 killed  day 15 can be claimed again at once
+ 5 killed  every day can be claimed again
+ 6 killed  the claim comes before the check
+ 7 killed  a failed check is ignored
+ 8 killed  no wait for the window
+ 9 killed  an unreachable branch is a claim
+10 killed  no early pushes
+11 killed  the early push takes the whole folder
+12 killed  a leaked sealed folder is committed
+13 killed  the bundle is not encrypted
+14 killed  an unreadable bundle is forgotten
+15 killed  a day's second bundle is read first
+16 killed  the second bundle replaces the first
+17 killed  the routine sees the secrets
+18 killed  a failed routine ends green
+19 killed  the key file stays behind
+20 killed  a morning asks for the optional checks
+21 killed  the first day is read from the whole text
+22 killed  another first day passes
+23 killed  the freeze guard is skipped
+24 killed  the key is printed
+25 killed  too little QPU time passes
+26 killed  a missing past reading passes
