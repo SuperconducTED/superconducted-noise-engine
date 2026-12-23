@@ -1,0 +1,35 @@
+16:45:42 day 1, run one: start
+16:49:19 day 1, run one: exit 0
+16:49:19 day 1, run again: start
+16:49:19 day 1, run again: exit 0
+16:49:19 day 3, run three: start
+16:53:43 day 3, run three: exit 0
+16:53:43 day 15, run fifteen: start
+16:54:56 day 15, run fifteen: exit 0
+16:54:56 tree of the routine's checkout after the run: [0] changed
+      2f2cdd1d data: empty
+      f4eefa1e claim(issue-125): 2026-11-02
+      daa18367 data(issue-125): 2026-11-02, submission.json
+      f4d52eba data(issue-125): 2026-11-02, job_id.txt
+      8537d18d data(issue-125): morning of 2026-11-02
+      6e397cbb claim(issue-125): 2026-11-04
+      8e16a87e data(issue-125): 2026-11-04, submission.json
+      55423bc2 data(issue-125): 2026-11-04, job_id.txt
+      32f9f3fb data(issue-125): morning of 2026-11-04
+      3be81eba claim(issue-125): 2026-11-16
+      2f28b0a0 data(issue-125): morning of 2026-11-16
+pass  2026-11-02 was claimed once  [{'run': 'one', 'at': '2026-11-02T03:45:00+00:00'}]
+pass  2026-11-04 was claimed once  [{'run': 'three', 'at': '2026-11-04T03:45:00+00:00'}]
+pass  2026-11-16 was claimed once  [{'run': 'fifteen', 'at': '2026-11-16T03:45:00+00:00'}]
+pass  the second run of day 1 stopped at the claim  
+pass  no commit before day 15 holds a scored file in the clear  []
+pass  2026-11-02/submission.json was pushed on its own  
+pass  2026-11-02/job_id.txt was pushed on its own  
+pass  2026-11-02's outcome came with its scores  sealed-bundles/2026-11-04.bin
+pass  2026-11-04/submission.json was pushed on its own  
+pass  2026-11-04/job_id.txt was pushed on its own  
+pass  2026-11-04's outcome came with its scores  sealed-bundles/2026-11-16.bin
+pass  day 15 closed the run with nothing unscored  
+pass  day 15 opened both days and the report  ['2026-11-02/arm-a.tsv', '2026-11-02/daily-summary.json', '2026-11-02/results.json', '2026-11-02/t1-check.json', '2026-11-02/t1-results.json', '2026-11-04/arm-a.tsv', '2026-11-04/arm-b.json', '2026-11-04/daily-summary.json', '2026-11-04/results.json', 'report.json']
+0 failed
+16:54:56 RUN END, exit 0

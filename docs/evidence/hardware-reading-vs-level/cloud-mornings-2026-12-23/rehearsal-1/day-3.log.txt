@@ -1,0 +1,3 @@
+submitted: 2026-11-04
+refused: sealed.json no longer matches the hash written at submission
+report written: report.json

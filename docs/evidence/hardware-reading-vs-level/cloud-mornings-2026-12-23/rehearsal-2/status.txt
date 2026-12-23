@@ -1,0 +1,10 @@
+16:10:37 day 1, run one: start
+16:21:05 day 1, run one: exit 0
+16:21:06 day 1, run again: start
+16:21:07 day 1, run again: exit 0
+16:21:07 day 3, run three: start
+16:36:49 day 3, run three: exit 0
+16:36:50 day 15, run fifteen: start
+16:44:16 day 15, run fifteen: exit 0
+16:44:17 tree of the routine's checkout after the run: [0] changed
+16:44:21 RUN END, exit 0

@@ -1,0 +1,29 @@
+      0b5a127d data: empty
+      3c2640c4 claim(issue-125): 2026-11-02
+      2560a214 data(issue-125): 2026-11-02, submission.json
+      52229b7e data(issue-125): 2026-11-02, job_id.txt
+      7b9cc661 data(issue-125): morning of 2026-11-02
+      55be0a8a claim(issue-125): 2026-11-04
+      a719dd0e data(issue-125): 2026-11-04, submission.json
+      97eb1fe8 data(issue-125): 2026-11-04, job_id.txt
+      0f1bf959 data(issue-125): morning of 2026-11-04
+      43f42085 claim(issue-125): 2026-11-16
+      d2f3e0bc data(issue-125): morning of 2026-11-16
+pass  2026-11-02 was claimed once  [{'run': 'one', 'at': '2026-11-02T03:45:00+00:00'}]
+pass  2026-11-04 was claimed once  [{'run': 'three', 'at': '2026-11-04T03:45:00+00:00'}]
+pass  2026-11-16 was claimed once  [{'run': 'fifteen', 'at': '2026-11-16T03:45:00+00:00'}]
+pass  the second run of day 1 stopped at the claim  
+pass  no commit before day 15 holds a scored file in the clear  []
+pass  2026-11-02/submission.json was pushed on its own  
+pass  2026-11-02/job_id.txt was pushed on its own  
+pass  2026-11-02's outcome came with its scores  sealed-bundles/2026-11-04.bin
+pass  2026-11-04/submission.json was pushed on its own  
+pass  2026-11-04/job_id.txt was pushed on its own  
+pass  2026-11-04's outcome came with its scores  sealed-bundles/2026-11-16.bin
+pass  day 15 closed the run with nothing unscored  
+pass  day 15 opened both days and the report  ['2026-11-02/arm-a.tsv', '2026-11-02/daily-summary.json', '2026-11-02/results.json', '2026-11-02/t1-check.json', '2026-11-02/t1-results.json', '2026-11-04/arm-a.tsv', '2026-11-04/arm-b.json', '2026-11-04/daily-summary.json', '2026-11-04/results.json', 'report.json']
+pass  2026-11-02/arm-a.tsv equals the run on one machine  
+pass  2026-11-04/arm-a.tsv equals the run on one machine  
+pass  2026-11-04/arm-b.json equals the run on one machine  
+pass  report.json equals the run on one machine  
+0 failed
