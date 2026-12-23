@@ -390,6 +390,20 @@ information passes 0.045 to 0.081 (N2 at `1a220220`). For A2, a day with no usab
 5. `check_ids.py`, `ruff check .` and `ruff format --check .` pass; no file under `src/`, `scripts/` or `tests/` changes.
 6. Nothing is pushed until the lead says so.
 
+### Results, 2026-12-23 (laptop, provisional)
+
+| # | Result |
+| --- | --- |
+| 1 | **Holds.** `git diff --numstat da4bbdc7` on the pre-registration shows 0 removed lines. |
+| 2 | **Holds.** Inclusion, reasons, denominator and "no comparable day" are in part 1. |
+| 3 | **Holds.** Section 3.17's first paragraph separates the two uses of "control". |
+| 4 | **Holds.** The run gives the predicted figures. The open question is answered: every file with a missing value marks qubit 72 not operational, so no missing value falls on an operational qubit (`missing_values.out.txt`). After the run the script's imports were re-sorted by ruff; nothing else in it changed. |
+| 5 | **Holds.** `check_ids.py`, `ruff check .` and `ruff format --check .` clean. Only `docs/` changes. |
+| 6 | Holds at this commit. |
+
+**Still open.** Bengisu's review, now with part 2 in it; Burak's re-review; part 2's code on PR #169; part 1's count
+script before day 15's report.
+
 ## Related docs
 
 - Issue #125; comments 7047051597, 7047937649 and 7102582590

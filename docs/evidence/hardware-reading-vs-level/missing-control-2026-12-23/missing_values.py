@@ -25,7 +25,6 @@ import numpy as np
 from qiskit.circuit import Measure
 from qiskit.circuit.library import SXGate, XGate
 from qiskit.transpiler import Target
-
 from scripts.hardware_reading_vs_level import not_operational_qubits
 from scripts.hardware_test_predictors import QUANTITIES, collect
 

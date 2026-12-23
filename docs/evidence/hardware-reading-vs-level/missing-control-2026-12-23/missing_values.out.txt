@@ -1,0 +1,7 @@
+calibration-data 50b69d3c6c77528d1278c829a7ac478b76c9329c
+ibm_fez files 3962; skipped {}
+first 2026-05-13T12:13:22+00:00, last 2026-12-23T01:22:49+00:00
+days with a file: 214
+non-finite cells by quantity: {'T1': 36, 'T2': 3962}
+non-finite cells by qubit: {72: 3998}
+of those, on a qubit its own file marks operational: 0

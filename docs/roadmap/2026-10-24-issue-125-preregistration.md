@@ -63,6 +63,7 @@ draft stays unfrozen until the rest of section 6 is done.
 | Where the control is read | `reading_at_execution` from the latest file at or before `t_execute` in the archive as fetched when the job is scored; a later file changes nothing; `properties-at-execution.json` compared after day 15, as a description | section 3.15 | **amendment 40, 2026-12-01** (the lead's decision of 2026-11-23) |
 | A submit that dies before its job id is written | a day with `submission.json` and no `job_id.txt`, or a `T1` check with `t1-sealed.json` and no `t1-job_id.txt`, is a failed day, never scored; the morning is not run again; the operator looks the job up by its tag (`issue-125-job-NN`, or `issue-125-t1-NN` for a check) and cancels it if still queued | section 3.15 | **amendment 41, 2026-12-01** (the lead's decision of 2026-12-01) |
 | What a score records; IBM's read compared | `operations.json` gets the `calibration-data` commit the score read and the control file's path and time; `properties-at-execution.json` always written (the read, the error, or nothing returned); amendment 40's description counts whole days holding all five quantities for every qubit with Arm A rows, out of those days, the rest listed by reason | section 3.16 | **amendment 42, 2026-12-05** (the lead's decision of 2026-12-05, after Burak's review of `e475394e`) |
+| A day without the execution-time reading | amendment 40's description compares a day only when IBM's read and the control both hold all five quantities for every qubit with Arm A rows; every other scored day listed with its reasons; no comparable day gives no figure. **A1 and A2 are each inconclusive below 10 days on which `level` and that condition's other predictor both have a usable row** | section 3.17 | **amendment 43, 2026-12-23** (the lead's decision); part 2 changes the decision rule, beside amendments 28 and 36; under Bengisu's review of PR #165 |
 
 ## 3. The four proposals
 
@@ -863,6 +864,58 @@ section.
     depend on which qubits IBM happened to return. **Not built yet:** the code (the follow-up PR, before the freezing
     commit) and the count script (owed before day 15's report, section 6.5).
 
+### 3.17 Amendment of 2026-12-23, a day without the execution-time reading
+
+Appended 2026-12-23, before the freezing commit and before any QPU job. **Part 2 changes the decision rule**: it adds a
+floor to A1 and A2, and no other threshold or null value changes. Section 2's foot gains its row. In this section "the
+control" is `reading_at_execution` (amendment 40), read from the control file. It is not proposal D's four control
+qubits, which A3 uses.
+
+43. **A day without the execution-time reading.**
+    - **Part 1, amendment 40's description.** This replaces amendment 42's sentence on when a day is *compared*. A
+      scored day is compared when IBM's read at `t_execute` **and the control** each hold a finite value of each of the
+      five quantities for every qubit with Arm A rows that day. The figure is the number of compared days on which any of
+      those values differs, out of the compared days, with the number of scored days beside it.
+      Every scored day not compared is listed once, with each reason that applies. For IBM's read: nothing returned, an
+      error, missing values, or no file. For the control: no control file (`control_file` null), or missing values.
+      When no day can be compared, the report says "no comparable day" and gives no figure (null, not 0). It still lists
+      the days and their reasons.
+    - **Part 2, the decision rule.** A1 is decided only on at least 10 days, and so is A2. For A1, a day counts when it
+      has at least one discriminating row that both `level` and `reading` predicted; for A2, one that both `level` and
+      `reading_at_execution` predicted. With fewer than 10 such days that condition is inconclusive, and S1 reads
+      amendment 29's first row: inconclusive, nothing is read. The report gives each condition's number of days.
+    - **What stays.** Amendment 28's floor of 10 completed days, amendment 36's definition of a completed day, and
+      amendment 25's three non-empty batches all still apply. A day without the control stays completed, and its rows
+      still count for A1, A4 and `c`. A3 is unchanged: it uses the control-qubit rows that exist, and with none it is not
+      met. Arm B's decision does not use the control.
+
+    This is the lead's decision of 2026-12-23. Part 1 answers @BurakOztekin's reviews 6362174718 of `da4bbdc7` (this PR)
+    and 6362217965 of `d2197cad` (PR #169). Part 2 was found while answering them.
+
+    **Why part 1.** Amendment 42 asked for whole days from IBM's side only. The two reads are compared with each other,
+    so a day needs both, and a day with no control has nothing to compare. A figure of 0 out of 0 days would read as
+    agreement.
+
+    **Why part 2.** Amendment 36 counts a day as completed when it has one scored discriminating row, whichever
+    predictors were usable, while A1 and A2 drop a row without both predictions. Amendment 37 accepts such partial days
+    and says they are not measured. So a run could keep 14 completed days and decide A2 on three of them: with
+    PR #169's code at `d2197cad`, on constructed days on which `level` is clearly closer, the control missing on 11 of the 14
+    days left A2 decided on 24 rows and S1 passing. For A2, a day with no usable control is a missed day. Amendment 28
+    took its 10 of 14 from what was measured: with up to four missed days a predictor with no information passes 0.045
+    to 0.081 (amendment 25, N2 at `1a220220`). The floor keeps each condition inside that range. It is amendment 28's
+    number, not a new one, so it owes no new no-information value (section 3.8). It can only turn a decided result into
+    an inconclusive one.
+
+    **How likely it is.** In every archived `ibm_fez` file at `calibration-data` `50b69d3c` (3,962 files on 214 days, 2026-05-13
+    to 2026-12-23), the only missing values of the five quantities are qubit 72's (`T2` in all 3,962, `T1` in 36), and every
+    one of those files marks qubit 72 not operational, so amendment 20 gives it no rows. A null control file needs an
+    archive with no file at or before `t_execute`. The archive holds no case of either
+    (`docs/evidence/hardware-reading-vs-level/missing-control-2026-12-23/`, laptop, provisional, no register row). The
+    rule is fixed now because after job 1 it would be a choice made with results in hand.
+
+    **Where it is built.** Part 2 in `run_report` on PR #169, before the freezing commit. Part 1 with amendment 40's
+    count script, still owed before day 15's report (section 6.5).
+
 ## 4. The budget
 
 The lead stated on 2026-10-24 that the QPU budget is covered. The design's usage-page check of
@@ -984,6 +1037,18 @@ Appended; the tables above are not edited.
 | The controls re-run at the freezing ref (proposal D, with amendment 37's test) | Mert | unblocked by PR #142's merge; in the freezing commit |
 | The IBM token in the run's clone, the data branch `data/hardware-125`, the scheduled task | Mert | none of the three is set up, checked on 2026-12-05: no `.env` in the laptop's clones, no `data/` branch on GitHub or the laptop, no project task in Task Scheduler |
 | The second account for the daily cadence | Mert names it | before job 2 (section 5) |
+
+### 6.7 As of 2026-12-23
+
+Appended; the tables above are not edited. The items not named here stand as in section 6.6.
+
+| Item | Owner | State on 2026-12-23 |
+| --- | --- | --- |
+| Amendments 39 to 43 (PR #165) | Mert; Bengisu and Burak review | Burak's review 6362174718 of 2026-12-15 answered by amendment 43; his re-review and Bengisu's review not yet given. Amendment 43's part 2 changes the decision rule. Amendment 39 is open to her objection on power until the freezing commit |
+| The code of amendment 42 and of amendment 43's part 2 | Mert; Burak reviews | PR #169, open. Burak's desktop reproduction is owed at the head that holds both |
+| Amendment 40's count after day 15, by amendment 43's part 1 | Mert | no code yet; owed before day 15's report, not before the freezing commit |
+| The operator's step for a submit that dies (amendment 41) | Mert; Burak reviews | PR #173, open: `scripts/hardware_lookup.py` and the operator's instructions |
+| The IBM token in the run's clone, the data branch `data/hardware-125`, the scheduled task | Mert | none of the three is set up, checked on 2026-12-23 |
 
 ## 7. Related
 
