@@ -55,7 +55,7 @@ submit inside the window. The token never reaches its output.
 | 4 | the preflight passes on a fake service with reads only, prints no token, and exits 1 when the service fails | held |
 | 5 | `freeze.py` before its instant is refused | held |
 
-`rehearsal-output.txt` lists the 14 cases. The mock freezes were made in a throwaway worktree and are not pushed.
+`rehearsal-output.txt` lists the 16 cases. The mock freezes were made in a throwaway worktree and are not pushed.
 
 ## Found on the way
 
@@ -65,6 +65,13 @@ submit inside the window. The token never reaches its output.
 - **A task registered before day 1 is harmless:** the routine prints "nothing to do" outside the run's 15 days.
 - Creating the empty `data/hardware-125` branch, adding it as a worktree and a dry push were tried on a throwaway remote. No workflow runs on a push to it.
 - Monday's PowerShell block was printed with its real arguments and not registered.
+
+## Corrected after a review of the first version (`069e8647`)
+
+- Step 3 of the runbook did not name a folder. In the main checkout, which holds untracked files, `freeze.py` would have refused. It now runs in a new worktree.
+- The account was one check, so a failed past-time read, which does not block the run, hid the QPU time, which does. They are separate lines now, with a case for both failing.
+- Amendment 45 credited @bengisucvd's approval of `ae2f4884` with rules decided later. It now separates her approval from the lead's decisions after it.
+- `freeze.py` refuses when section 3.19, amendment 44 or 45, or section 6.9 is already taken, because Burak's re-review may add an amendment.
 
 ## What Changed
 
