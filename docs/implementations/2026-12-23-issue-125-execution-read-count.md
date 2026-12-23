@@ -108,3 +108,6 @@ python -m scripts.hardware_execution_read --jobs-dir <jobs folder> --repo . --ou
 ## Related docs
 
 Pre-registration sections 3.15 to 3.17 (PR #165); `docs/implementations/2026-11-05-hardware-test-submission.md`; PR #169.
+
+**Full suite, alone, at `6ed6723c`** (laptop, 2026-12-23): 1873 passed, 2 skipped in 290 s, exit 0. That is PR #169's 1846 at `fc31b7c0` plus the 29
+tests here. The two skips need `qiskit_experiments`. Only documents changed after that commit.
