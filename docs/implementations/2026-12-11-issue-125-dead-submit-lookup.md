@@ -363,3 +363,15 @@ not a history. The old text stays in git at `c1fad47b`.
 3. `git diff c1fad47b -- scripts tests` is empty; `tests/test_hardware_lookup.py` passes; `check_ids.py`, `ruff check`
    and `ruff format --check` pass.
 4. The branch merges cleanly with `main`, and with PR #143's branch, which also adds a row to `docs/team.md`.
+
+### Results, Burak's review 6362331229 (2026-12-23, laptop, provisional)
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | No stale instruction above "Tests before code" | **Holds**, by a search of that part of the file. |
+| 2 | The step's table matches the script | **Holds**, row by row against `run_lookup` and `settle` at `c1fad47b`. |
+| 3 | Code and tests unchanged; gates | **Holds.** The diff of `scripts` and `tests` against `c1fad47b` is empty; 40 passed; ruff, format (180 files) and `check_ids.py` clean. |
+| 4 | Merges cleanly | **Holds**, by trial merges with `main` at `e418900c`, and with `main` plus PR #143's `93d742c1`. |
+
+Where a dated section below the first results says question 6 stays open, it was open when written; "The lead's
+answers" above is the current state. The live check (criterion 7 of the first table) still waits for job 1.
