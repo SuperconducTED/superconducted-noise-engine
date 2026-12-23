@@ -539,10 +539,11 @@ in `4183044f`, tests and code in one commit. He asked for the changes to be look
 | V2 | `mutate_review_2026_12_23.py`, committed with its predictions before its run, takes each new line back out. It uses amendment 4's runner and strict rule; only the mutants and the selected tests are its own. |
 | V3 | ruff, `ruff format --check` and `check_ids.py` are clean. |
 
-**`R07` no longer applies.** Amendment 3's mutant `R07` replaces `return 1 if unread else 0`, which fix 2 removed, so
-`mutate_amendment_3.py` runs only up to `1e6d3cac`. It is dated evidence and is not edited. `V04` takes `R07`'s place, and
+**`R07` no longer applies.** Amendment 3's mutant `R07` replaces `return 1 if unread else 0`, which fix 2 removed. *Corrected
+2026-12-23:* this paragraph first said the script ran up to `1e6d3cac`. It did not. It stops on a text that does not
+occur exactly once, and since amendment 4's code (`5da66757`) `C07` has occurred twice, so its last full run is on the
+code before `5da66757`. Fix 2 only adds an earlier stop. It is dated evidence and is not edited. `V04` takes `R07`'s place, and
 where `R07` was predicted to survive ("the fetch is not under test"), `V04` is predicted killed: his tests cover it.
-(`C07` of the same script has matched two places since amendment 4's code, before this change.)
 
 ### Results (2026-12-23, laptop, provisional)
 
