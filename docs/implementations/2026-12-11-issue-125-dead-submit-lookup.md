@@ -28,7 +28,7 @@ Branch `mert/issue-125-dead-submit-lookup` from `origin/main` at `413786ef`. **N
 
 | File | What it will do |
 | --- | --- |
-| `scripts/hardware_lookup.py` | The operator's look-up: reads the tag from the day's folder, lists every job on `ibm_fez` that carries it, and with `--cancel-waiting` cancels the one job if it is still waiting. |
+| `scripts/hardware_lookup.py` | The operator's look-up: reads the tag from the day's folder, lists every job on `ibm_fez` that carries it, and with `--cancel-waiting` cancels each one that is still waiting. |
 | `tests/test_hardware_lookup.py` | Tests against a fake service: what is refused before any network, what the service is asked, what is cancelled and what is left, more than one job, none found, the token, the day's folder left as it was. |
 | `docs/evidence/hardware-reading-vs-level/dead-submit-lookup-2026-12-11/` | The mutation script with its predictions, committed before its run, then its output. |
 | this file | Plan and criteria first; then the tests-before-code record, the mutation predictions and the results, appended in that order. |
@@ -38,6 +38,8 @@ Command, from the run clone's root, as the other `hardware_*` scripts are run:
     python scripts/hardware_lookup.py --day-dir <jobs>/<YYYY-MM-DD> [--t1-check] [--env-file .env] [--cancel-waiting]
 
 ### Behaviour
+
+*Corrected 2026-12-23, after Burak's review 6362331229: this section now states the lead's answers of 2026-12-11.*
 
 1. **The folder decides, before any network and before the token is read.**
    - The folder's name must be a date (`YYYY-MM-DD`), as `run_build` names it.
@@ -62,7 +64,7 @@ Command, from the run clone's root, as the other `hardware_*` scripts are run:
    day's job. Each job returned must carry the tag. A job without it stops the run (refused): the filter is the
    service's, and the script checks it.
 4. **It prints each job**: id, status, creation time in UTC, tags, and the whole `usage` entry of the job's
-   `metrics()`, so whichever field the service fills with QPU time is on the screen (question 6). It never calls
+   `metrics()`, so whichever field the service fills with QPU time is on the screen. It never calls
    `result()`.
 5. **Outcomes**, each with its own exit code:
    - **one job**: exit 0. With `--cancel-waiting` its status is read again. If it is in `WAITING` (`INITIALIZING`,
@@ -71,11 +73,14 @@ Command, from the run clone's root, as the other `hardware_*` scripts are run:
      and printed. A cancel the service refuses exits 2.
    - **none**: exit 4, printed as "none found, which is not proof": the filters run on the service. The operator looks
      once at IBM's web list for the tag.
-   - **more than one**: exit 5. Every job is listed and **nothing is cancelled**, even with `--cancel-waiting`. What
-     to do then is the lead's ruling (question 2).
-   - **refused**: exit 2 (`EXIT_REFUSED`).
+   - **more than one**: exit 5. Every job is listed. With `--cancel-waiting` the one-job rule is applied to **each** of
+     them: its status is read again, it is cancelled if it is in `WAITING`, and left otherwise. The exit stays 5, so
+     the case stands out. Without the flag nothing is cancelled, as for one job.
+   - **refused**: exit 2 (`EXIT_REFUSED`). This includes a cancel the service refused; with more than one job it is
+     raised after every job has been tried.
 6. **It writes nothing.** The day's folder and the jobs folder around it are left byte for byte (amendment 41:
-   "Nothing is written into the day's folder"). The operator keeps the printed output; where is question 3.
+   "Nothing is written into the day's folder"). The operator posts the whole printed output in a comment on issue #125
+   the same morning.
 
 ### No duplicates
 
@@ -84,15 +89,17 @@ The lead's instruction covers two things, and both are planned for:
 - **No second job for one day.** The prevention already in the code stays where it is. `run_build` refuses a second
   build on a day with `job_id.txt`, with `missed.json`, or with an unconfirmed submit (F6, corrected 2026-12-05, PR
   #142). `hardware_t1_check.py` refuses a second check the same way. The look-up adds detection: it lists every job
-  carrying the tag with no limit, and more than one is its own outcome (exit 5), which cancels nothing and is never
-  read as the single job.
+  carrying the tag with no limit, and more than one is its own outcome (exit 5), never
+  read as the single job: with `--cancel-waiting` each one still waiting is cancelled, so no second job is left to run.
 - **No second copy of the code.** The script imports from `hardware_submit.py`, as `hardware_t1_check.py` does:
   `BACKEND`, `WAITING`, `EXIT_REFUSED`, `RefusedError`, `IbmDevice`, `ibm_device`, `submit_unconfirmed`,
   `check_submit_unconfirmed`, `_read_json`. The tag comes from the day's record, so its format is not written a
   second time; the two prefixes in the guard are the only repeated text. The draft of 2026-12-11 in
   `C:\t1d-local\operator-dead-submit\` (never in the repo) is superseded by this branch.
 
-### The operator's step (as planned)
+### The operator's step
+
+*Corrected 2026-12-23, after Burak's review 6362331229: this section now states the lead's answers of 2026-12-11.*
 
 The morning after a crash, before 03:45 UTC:
 
@@ -113,35 +120,38 @@ The morning after a crash, before 03:45 UTC:
    | --- | --- | --- |
    | one job, `INITIALIZING`, `QUEUED` or `VALIDATING` | 0 | run the same command with `--cancel-waiting` |
    | one job, `DONE`, `ERROR` or `CANCELLED` | 0 | leave it; keep its `usage` line for the run's costs |
-   | one job, `RUNNING` | 0 | leave it (question 1); keep its `usage` line once it ends |
+   | one job, `RUNNING` | 0 | leave it: it is a job that ran; list it again once it ends, for its `usage` line |
    | none found | 4 | look once at IBM's web list for the tag; the day stays a failed day either way |
-   | more than one | 5 | cancel nothing; tell the lead (question 2) |
-   | refused | 2 | read the reason; the folder does not show a dead submit, or the record is not ours |
+   | more than one | 5 | run the same command with `--cancel-waiting`: it cancels each one still waiting and leaves the rest, and exits 5 again |
+   | refused | 2 | read the reason: the folder does not show a dead submit, the record is not ours, or the service refused a cancel; for the last, run the command again without `--cancel-waiting` to see each job's status |
 
-5. **Keep the printed output** (question 3).
+5. **Post the whole printed output in a comment on issue #125 the same morning**, whatever the outcome. For exit 5, say
+   that one day had more than one submit.
 
-### Questions still open for the lead
+### The lead's answers
 
-The script encodes a suggested answer to questions 1 and 4. A different ruling changes the script and its tests.
+*Corrected 2026-12-23: this section listed six open questions; all are answered.* The reasons for 1 to 4 are in "The
+lead's answers to questions 1 to 4" below.
 
-1. A job already `RUNNING`: leave it (encoded) or cancel it?
-2. More than one job with the tag: the script cancels nothing and stops (exit 5). Then what?
-3. Where the operator keeps the printed output.
-4. "Still queued" read as the scorer's `WAITING` set (encoded), or as `QUEUED` alone?
-5. *Answered 2026-12-11:* the helper is in the repo with full tests.
-6. QPU time: the script prints the whole `usage` entry. Whether the scoring code should read
-   `qpu_charge_time_seconds` beside `quantum_seconds` is a separate decision before the freeze, not part of this
-   change.
+1. A job already `RUNNING` is left.
+2. More than one job with the tag: the same rule for each job, and exit 5.
+3. The printed output is posted in a comment on issue #125 the same morning.
+4. "Still queued" is the scorer's `WAITING` set.
+5. The helper is in the repo with full tests.
+6. The script prints the whole `usage` entry. The scoring code reads either of IBM's names for the QPU time (the lead's
+   decision of 2026-12-11, built in PR #169).
 
 ## Acceptance criteria
 
-1. **Tests before code.** Every behaviour above has a test. The tests are committed before the script and fail
+1. **Tests before code.** Every behaviour above has a test, the one for several jobs included (each one waiting is
+   cancelled, the rest left, exit 5). The tests are committed before the script and fail
    without it; the failing run is recorded.
 2. **After the code:** the new tests pass; `ruff check .`, `ruff format --check .`, `mypy --strict` and
    `scripts/check_ids.py` pass; the full suite passes, with the count recorded (laptop, provisional).
 3. **Mutation check:** the script, with one prediction per mutant and a control, is committed before its run. Every
    mutant comes out as predicted, and the control as predicted.
-4. **New files only:** `git diff 413786ef -- scripts/hardware_submit.py` is empty, and no existing test file changes.
+4. **New code files only:** `git diff 413786ef -- scripts/hardware_submit.py` is empty, and no existing test file changes.
+   The one existing file changed is `docs/team.md`, for the script's ownership row.
 5. **No network, no token, no results:** every test runs against a fake service; the token is in no printed output;
    `result()` is never called.
 6. **Nothing written:** after a cancel, the day's folder and the jobs folder hold the same files with the same bytes

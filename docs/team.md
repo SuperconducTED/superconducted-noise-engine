@@ -47,6 +47,7 @@ collaborator — see "Reviews from outside GitHub" below.
 | `benchmarks/metrics.py` | Bengisu | Mert Efe Şensoy |
 | `benchmarks/harness.py` | Burak Öztekin | Mert Efe Şensoy |
 | `benchmarks/reference.py` | Bengisu | Burak Öztekin |
+| `scripts/hardware_lookup.py` | Mert Efe Şensoy | Burak Öztekin |
 | `tests/*` | Owner of the implementation under test | — |
 | `docs/architecture.md` | Dr. Fırat Akba | Mert Efe Şensoy |
 | `docs/decisions.md` (ADR ledger) | Dr. Fırat Akba | Mert Efe Şensoy |
