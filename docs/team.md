@@ -34,6 +34,7 @@ collaborator — see "Reviews from outside GitHub" below.
 | `scripts/build_training_set.py` | Baha Jarad | Mert Efe Şensoy |
 | `training/` (`__init__.py`, `parameters.py`, `targets.py`) | Mert Efe Şensoy | Burak Öztekin |
 | `training/anfis.py` | Burak Öztekin | Bengisu |
+| `scripts/hardware_execution_read.py` | Mert Efe Şensoy | Burak Öztekin |
 | `fuzzy/membership.py` | Bengisu | Burak Öztekin |
 | `fuzzy/parameterization.py` | Baha Jarad | Burak Öztekin |
 | `fuzzy/tsk.py` (LOCKED) | Burak Öztekin | Mert Efe Şensoy + Bengisu |
