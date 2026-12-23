@@ -71,6 +71,21 @@ def test_the_job_limit_is_the_wait_before_a_second_claim() -> None:
     assert int(minutes.group(1)) * 60 == hc.CLAIM_AGAIN_AFTER.total_seconds()
 
 
+@pytest.mark.parametrize("name", ["venv", "venv-t1"])
+def test_the_locked_packages_agree_with_the_projects_pins(name: str) -> None:
+    lines = (ROOT / f"scripts/hardware_cloud_lock/{name}.txt").read_text(encoding="utf-8").split()
+    locked = dict(line.lower().split("==") for line in lines)
+    assert "cryptography" in locked
+    pins = re.findall(
+        r"^([\w-]+)==([\w.]+)",
+        (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        + (ROOT / "requirements-dev.txt").read_text(encoding="utf-8"),
+        re.M,
+    )
+    assert pins and {n.lower(): v for n, v in pins}.items() <= locked.items()
+    assert ("qiskit-experiments" in locked) == (name == "venv-t1")
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
 def test_the_clocks_own_tests_pass() -> None:
     node = shutil.which("node")

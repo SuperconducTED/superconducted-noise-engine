@@ -43,6 +43,6 @@ morning 1 2026-11-02 $A 03:46:00 again
 morning 3 2026-11-04 $B 03:45:00 three
 morning 15 2026-11-16 $B 03:45:00 fifteen
 status "tree of the routine's checkout after the run: [$(git -C "$FROZEN" status --porcelain | wc -l)] changed"
-"$PY" "$(dirname "$0")/check_cloud.py" "$OUT" || BAD=1
+"$PY" "$(dirname "$0")/check_cloud.py" "$OUT" "$(dirname "$0")/one-machine" || BAD=1
 status "RUN END, exit $BAD"
 exit $BAD

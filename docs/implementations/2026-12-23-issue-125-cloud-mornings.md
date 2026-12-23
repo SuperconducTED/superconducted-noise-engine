@@ -178,3 +178,45 @@ carriage returns added, by the `core.autocrlf=true` of Git for Windows. GitHub's
 | 4 | the same on GitHub's machine, day 1's build within 20 minutes | see the next section |
 
 Planted faults: 26 of 26 killed, as predicted (`mutate.out.txt`, at `1abfea1b`, before the line-end rule). Full suite at `554ae3a5`: 2,641 passed, 2 skipped, 1 warning, in two halves; 48 of the 2,643 are new.
+
+## Results on GitHub's machine, 2026-12-23
+
+[Run 51385400557](https://github.com/SuperconducTED/superconducted-noise-engine/actions/runs/51385400557) at `75f2ff11`, a push to `rehearse-125/cloud-mornings`, the routine at `fc31b7c0`: every check held (`github-run-51385400557/output.txt`). **Prediction 4 held.**
+
+| Part | GitHub | Laptop, rehearsal 2 |
+| --- | ---: | ---: |
+| both environments installed | 38 s | |
+| day 1, build, submit and the `T1` check | 3 min 37 s | 10 min 28 s |
+| day 3, both arms, day 1 scored | 4 min 24 s | 15 min 42 s |
+| day 15, day 3 scored, the report, the seal opened | 1 min 13 s | 7 min 26 s |
+
+That run did not compare the scores with the run on one machine. The expected ones are now in `one-machine/` and the rehearsal compares them, to one part in 1e9; **on GitHub this comparison has not run yet.**
+
+**Package versions.** The run printed both environments. They are now `scripts/hardware_cloud_lock/` and every morning installs exactly that list or stops before its claim. A test found that the list lacked `pyarrow`, because the rehearsed commit is older
+than that requirement; it is added. The Python version is held to 3.12.16. **The locked install has not run on GitHub yet either.**
+
+## What Changed
+
+| File | Change |
+| --- | --- |
+| `scripts/hardware_cloud.py` | the wrapper: claim, sealed bundles, early pushes, the frozen routine |
+| `scripts/hardware_cloud_check.py` | the check before a claim, and the operator's fuller check |
+| `scripts/hardware_cloud_install.sh`, `scripts/hardware_cloud_lock/` | the two environments, every package pinned |
+| `.github/workflows/hardware-125.yml` | the morning and the check by request; the rehearsal on `rehearse-125/**` |
+| `cloudflare/h125-clock/` | the Worker, its tests, the lead's setup steps |
+| `tests/test_hardware_cloud.py`, `_check.py`, `_clock.py` | 50 tests |
+| `docs/evidence/hardware-reading-vs-level/cloud-mornings-2026-12-23/` | GitHub's schedule history, both rehearsals, the planted faults |
+
+## Mathematical / Statistical Details
+
+None changes: the frozen routine computes everything. The schedule table counts, for each of 103 mornings, the scheduled runs that started between the given time and 04:25 UTC.
+
+## Not checked
+
+- Anything on Cloudflare, and anything with the IBM key or on the device.
+- A real morning's wait for 03:45 on a runner, and a push to this repository's own data branch, which does not exist yet.
+- Whether Cloudflare asks on time. The README's trial measures it before the freeze.
+
+## Related Docs
+
+Pre-registration amendments 18, 27, 28, 39 and 41; PR #177 (the desktop runbook, superseded if this is adopted); PRs #165, #169, #173; Issue #125.

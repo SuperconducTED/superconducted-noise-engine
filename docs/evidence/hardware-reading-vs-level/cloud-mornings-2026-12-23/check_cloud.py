@@ -65,6 +65,17 @@ wanted = {"report.json", "2026-11-02/arm-a.tsv", "2026-11-04/arm-a.tsv", "2026-1
 expect("day 15 opened both days and the report", wanted <= opened, sorted(opened))
 
 
+def cells(text: str) -> list[Any]:
+    """A table's cells, numbers as numbers: another machine may differ in the last printed digit."""
+    out: list[Any] = []
+    for word in text.split():
+        try:
+            out.append(float(word))
+        except ValueError:
+            out.append(word)
+    return out
+
+
 def close(a: Any, b: Any) -> bool:
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(close(a[k], b[k]) for k in a)
@@ -82,7 +93,7 @@ if len(sys.argv) > 2:
         if name.endswith(".json"):
             same = close(json.loads(ours), json.loads(theirs))
         else:
-            same = ours.split() == theirs.split()
+            same = close(cells(ours), cells(theirs))
         expect(f"{name} equals the run on one machine", same)
 print(f"{bad} failed")
 raise SystemExit(bool(bad))
