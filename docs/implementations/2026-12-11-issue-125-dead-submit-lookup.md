@@ -322,3 +322,34 @@ Laptop, pinned environment, provisional until a second machine repeats them (`ga
 
 **For the merge.** The test file now holds 40 items, 4 more than at `f4c6a9ac`; the suite grows by 40 for NC-021 at
 this branch's merge (Rule 6). Question 6 and criterion 7 (the live listing after job 1) stay open.
+
+## Burak's review 6362331229 (2026-12-15), plan (2026-12-23)
+
+@BurakOztekin asked for changes at `c1fad47b`: the code and CI are fine, but this file still carries the instructions
+from before the lead's answers of 2026-12-11, so an operator reading "Behaviour" or "The operator's step" would do
+something else than the script does. He also asked for the script's row in `docs/team.md`.
+
+**Checked against the script at `c1fad47b`.** He is right on each point. Five places disagree with it: the first table's
+row for the script ("the one job"), Behaviour item 5 ("nothing is cancelled"), "No duplicates" ("which cancels
+nothing"), the step's table (the more-than-one row) and its step 5, and the open-questions list. Question 6 is also
+answered now (PR #169, 2026-12-11), and the table does not say that exit 2 can be the service refusing a cancel.
+
+**The change.** Documentation only; `scripts/hardware_lookup.py` and its tests do not change.
+
+| File | Change |
+| --- | --- |
+| this file | The sections above the first results are corrected **in place**, so there is one set of instructions, each corrected section with a dated note. The dated results and plan sections below them keep their text. The acceptance criteria name the resolved rule for several jobs. |
+| `docs/team.md` | One row: `scripts/hardware_lookup.py`, owner Mert Efe Şensoy, reviewer Burak Öztekin. |
+
+**Why in place.** The house rule that dated documents are append-only covers `docs/roadmap/` and
+`docs/state-of-the-project/`. This is an implementation record, and its reader at 06:00 after a crash needs one answer,
+not a history. The old text stays in git at `c1fad47b`.
+
+**Acceptance criteria (for this change).**
+
+1. No sentence above "Tests before code" says that several jobs cancel nothing, that the output's place is open, or
+   that questions 1 to 4 or 6 are open.
+2. Each row of the step's table matches the script: its exit code and what the script does.
+3. `git diff c1fad47b -- scripts tests` is empty; `tests/test_hardware_lookup.py` passes; `check_ids.py`, `ruff check`
+   and `ruff format --check` pass.
+4. The branch merges cleanly with `main`, and with PR #143's branch, which also adds a row to `docs/team.md`.
