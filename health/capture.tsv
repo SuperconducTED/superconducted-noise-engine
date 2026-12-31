@@ -3243,3 +3243,4 @@ day	last_update_date	served	held	retrieved	status	step_hours	run_id
 2026-12-27	20261227T093346000000Z	yes	yes	yes	captured	0.25	52735179572
 2026-12-27	20261227T110902000000Z	yes	yes	yes	captured	0.25	52735179572
 2026-12-27	20261227T115708000000Z	yes	yes	yes	captured	0.25	52735179572
+2026-12-28	-	no	no	no	no_documents	0.25	52954451188
